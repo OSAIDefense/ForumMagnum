@@ -19,21 +19,33 @@ export const sendRenderedEmail = async (email: RenderedEmail): Promise<boolean> 
   return sendMailgunEmail(email);
 }
 
+// Resend rate-limits per team (a few requests a second), and notification
+// fan-out sends many emails at once. Retry 429s instead of dropping mail.
+const RESEND_MAX_ATTEMPTS = 4;
+
 const sendResendEmail = async (email: RenderedEmail, apiKey: string): Promise<boolean> => {
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: email.from,
-      to: email.to,
-      subject: email.subject,
-      text: email.text,
-      html: email.html,
-    }),
+  const body = JSON.stringify({
+    from: email.from,
+    to: email.to,
+    subject: email.subject,
+    text: email.text,
+    html: email.html,
   });
+  let response: Response;
+  for (let attempt = 1; ; attempt++) {
+    response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body,
+    });
+    if (response.status !== 429 || attempt >= RESEND_MAX_ATTEMPTS) break;
+    const retryAfterSeconds = Number(response.headers.get("retry-after"));
+    const delayMs = retryAfterSeconds > 0 ? retryAfterSeconds * 1000 : attempt * 1000;
+    await new Promise(resolve => setTimeout(resolve, delayMs));
+  }
 
   if (!response.ok) {
     // eslint-disable-next-line no-console
