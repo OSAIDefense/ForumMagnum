@@ -25,6 +25,9 @@ export const prodOsai = {
   analytics: {
     environment: siteHost,
   },
+  // OSAI Defense's colours, fonts and tab icon, matching osaidefense.org.
+  siteTheme: "osai",
+  faviconUrl: "/osai-favicon.svg",
   debug: false,
   testServer: false,
   hasEvents: false,

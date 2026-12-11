@@ -6,6 +6,8 @@
  * The color is exposed as --page-background so that elements which need to
  * blend into whatever is behind them (eg the fade at the bottom of a truncated
  * sidenote) can match it.
+ *
+ * The light "grey" background is OSAI Defense's ivory (upstream: #f8f4ee).
 */
 body {
   background: var(--page-background);
@@ -16,7 +18,7 @@ body.whiteBackground.theme-default {
 }
 body.greyBackground.theme-default{
   color-scheme: light only;
-  --page-background: #f8f4ee;
+  --page-background: #fbf8f1;
 }
 body.creamBackground.theme-default {
   color-scheme: light only;
@@ -45,7 +47,7 @@ body.creamBackground.theme-dark {
     --page-background: white;
   }
   body.greyBackground.theme-auto {
-    --page-background: #f8f4ee;
+    --page-background: #fbf8f1;
   }
   body.creamBackground.theme-auto {
     --page-background: #fcfbf8;
