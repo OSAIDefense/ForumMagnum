@@ -38,6 +38,8 @@ export const prodOsai = {
   },
   // No social-share image yet; empty omits the og:image and twitter:image tags.
   siteImage: "",
+  // Only offered once the key that connects it to osaidefense.org is set.
+  osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
   annualReview: {
     enabled: false,
   },

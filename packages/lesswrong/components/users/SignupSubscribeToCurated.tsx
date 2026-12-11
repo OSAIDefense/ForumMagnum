@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import Info from '@/lib/vendor/@material-ui/icons/src/Info';
 import InputLabel from '@/lib/vendor/@material-ui/core/src/InputLabel';
@@ -18,6 +19,10 @@ const styles = defineStyles('SignupSubscribeToCurated', (theme: ThemeType) => ({
     marginTop: 4,
     cursor: 'pointer'
   },
+  wrap: {
+    whiteSpace: 'normal',
+    alignItems: 'flex-start',
+  },
   checkbox: {
     paddingLeft: 0,
     paddingTop: 0,
@@ -32,6 +37,21 @@ const styles = defineStyles('SignupSubscribeToCurated', (theme: ThemeType) => ({
     marginLeft: 6,
   },
 }));
+
+export const SignupOsaiUpdates = ({checked, onChange}: {
+  checked: boolean,
+  onChange: (checked: boolean) => void,
+}) => {
+  const classes = useStyles(styles);
+  return <InputLabel className={classNames(classes.checkboxLabel, classes.wrap)}>
+    <Checkbox
+      checked={checked}
+      className={classes.checkbox}
+      onChange={(_ev, newChecked) => onChange(newChecked)}
+    />
+    Also email me OSAI Defense policy updates and action alerts
+  </InputLabel>
+}
 
 const SignupSubscribeToCurated = ({defaultValue, onChange}: {
   defaultValue: boolean,
