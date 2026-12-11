@@ -1,0 +1,29 @@
+# Checks for the OSAI Defense fork: the parts of upstream's runTests that
+# need no secrets. Upstream's own workflows (runTests,
+# createPreviewDeployment, deployLWAFProd) need LessWrong's secrets; disable
+# them in this repository's Actions settings.
+name: OSAI checks
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+env:
+  BROWSERSLIST_IGNORE_OLD_DATA: 1
+concurrency:
+  group: osai-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./.github/actions/setupEnvironment
+    - run: npm run eslint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./.github/actions/setupEnvironment
+    - run: npm run tsc
