@@ -4,6 +4,9 @@
 // service accounts (Sentry, Intercom, LogRocket, Stripe, Mapbox, Recombee,
 // CKEditor Cloud), which must not receive this site's traffic.
 //
+// Elasticsearch is switched off by the private_elasticsearch_disableElastic
+// environment variable, not by a public setting.
+//
 // SITE_URL is a bare host name, the same convention the mutations that read
 // it use.
 const siteHost = process.env.SITE_URL ?? "osaidefense.org";
@@ -24,14 +27,9 @@ export const prodOsai = {
   },
   debug: false,
   testServer: false,
-  disallowCrawlers: true,
-  disableElastic: true,
   hasEvents: false,
   hasCuratedPosts: true,
   hasRejectedContentSection: true,
-  googleVertex: {
-    enabled: false,
-  },
   recombee: {
     enabled: false,
   },
