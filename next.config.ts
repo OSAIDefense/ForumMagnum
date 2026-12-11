@@ -65,6 +65,9 @@ const nextConfig: NextConfig = {
       'process.env.FORUM_TYPE': process.env.FORUM_TYPE ?? 'LessWrong',
       ...(process.env.VERCEL_DEPLOYMENT_ID ? { 'process.env.VERCEL_DEPLOYMENT_ID': 'true' } : {}),
       ...(process.env.HOCUSPOCUS_URL ? { 'process.env.NEXT_PUBLIC_HOCUSPOCUS_URL': process.env.HOCUSPOCUS_URL } : {}),
+      // isElasticEnabled() runs in the browser too; without this the client
+      // thinks search is on while the server has it off.
+      ...(process.env.private_elasticsearch_disableElastic ? { 'process.env.private_elasticsearch_disableElastic': process.env.private_elasticsearch_disableElastic } : {}),
     },
   },
   // The post page cache renders once for every logged-out visitor, crawlers
