@@ -39,6 +39,11 @@ export const prodOsai = {
     enabled: false,
   },
   lessWrongCommunityContent: false,
+  // Upstream posts a seasonal open thread with LessWrong's text as the user
+  // with this slug. No user has an empty slug, so the cron skips.
+  seasonalOpenThread: {
+    authorSlug: "",
+  },
   // Unsigned upload presets in the OSAI Cloudinary account (cloud name from
   // NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME), one folder per image type.
   cloudinary: {

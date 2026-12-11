@@ -3,6 +3,8 @@ import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import Info from '@/lib/vendor/@material-ui/icons/src/Info';
 import InputLabel from '@/lib/vendor/@material-ui/core/src/InputLabel';
 import { TooltipSpan } from '../common/FMTooltip';
+import { useForumType } from '@/components/hooks/useForumType';
+import { siteNameWithArticleSetting } from '@/lib/instanceSettings';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -39,6 +41,7 @@ const SignupSubscribeToCurated = ({defaultValue, onChange}: {
   const [checked, setChecked] = useState(defaultValue);
 
   const emailType = 'Curated posts';
+  const { forumType } = useForumType();
 
   return <div>
     <InputLabel className={classes.checkboxLabel}>
@@ -51,7 +54,7 @@ const SignupSubscribeToCurated = ({defaultValue, onChange}: {
         }}
       />
       Subscribe to {emailType}
-        <TooltipSpan title="Emails 2-3 times per week with the best posts, chosen by the LessWrong moderation team.">
+        <TooltipSpan title={`Emails 2-3 times per week with the best posts, chosen by the ${siteNameWithArticleSetting.get(forumType)} moderation team.`}>
           <Info className={classes.infoIcon}/>
         </TooltipSpan>
     </InputLabel>
