@@ -46,7 +46,7 @@ import { updateNotification } from "../collections/notifications/mutations";
 import { EmailCuratedAuthors } from "../emailComponents/EmailCuratedAuthors";
 import { EventUpdatedEmail } from "../emailComponents/EventUpdatedEmail";
 import { backgroundTask } from "../utils/backgroundTask";
-import { createAutomatedContentEvaluation, rejectionWasReversedByModerator } from "../collections/automatedContentEvaluations/helpers";
+import { createAutomatedContentEvaluation, isPangramConfigured, rejectionWasReversedByModerator } from "../collections/automatedContentEvaluations/helpers";
 import CurationEmails from "../collections/curationEmails/collection";
 import { maybeAutoFrontpagePost } from "../frontpageClassifier/predictions";
 import { escapeHtml } from "@/lib/utils/sanitize";
@@ -1040,7 +1040,7 @@ function shouldPerformAutomatedContentEvaluationOnPost(post: DbPost, oldPost: Db
   if (post.draft || !oldPost.draft) return false;
 
   // Skip for AF
-  if (context.forumType !== 'LessWrong') return false;
+  if (context.forumType !== 'LessWrong' || !isPangramConfigured()) return false;
 
   // Not for event posts (which can legitimately have trivial bodies)
   if (post.isEvent) return false;
