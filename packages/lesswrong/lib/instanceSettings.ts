@@ -197,7 +197,7 @@ export const homepagePostFeedsSetting = new PublicInstanceSetting<PostFeedDetail
     {
       'name': 'forum-classic',
       'label': 'Latest',
-      'description': 'The classic LessWrong frontpage algorithm that combines karma with time discounting, plus any tag-based weighting if applied.',
+      'description': 'The classic frontpage algorithm that combines karma with time discounting, plus any tag-based weighting if applied.',
     },
     {
       'name': 'forum-bookmarks',
