@@ -157,7 +157,7 @@ export const getContentTypes = (forumType: ForumTypeString): ForumOptions<Conten
           </div>
           <ul>
             <li>Niche topics</li>
-            <li>Meta-discussion of LessWrong (site features, interpersonal community dynamics)</li>
+            <li>Meta-discussion of {siteName} (site features, interpersonal community dynamics)</li>
             <li>Topics that are difficult to discuss rationally</li>
             <li>Personal ramblings</li>
           </ul>
@@ -216,7 +216,7 @@ export const getContentTypes = (forumType: ForumTypeString): ForumOptions<Conten
           </div>
           <ul>
             <li>Niche topics</li>
-            <li>Meta-discussion of LessWrong (site features, interpersonal community dynamics)</li>
+            <li>Meta-discussion of {siteName} (site features, interpersonal community dynamics)</li>
             <li>Topics that are difficult to discuss rationally</li>
             <li>Personal ramblings</li>
           </ul>

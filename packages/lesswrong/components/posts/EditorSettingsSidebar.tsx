@@ -5,7 +5,7 @@ import classNames from "classnames";
 import { EditablePost, PostSubmitMeta, extractGoogleDocId, googleDocIdToUrl, postGetEditUrl, postGetAbsoluteEditUrl, userCanEditPostSharingSettings } from "@/lib/collections/posts/helpers";
 import { postStatusLabels, MODERATION_GUIDELINES_OPTIONS } from "@/lib/collections/posts/constants";
 import { getDefaultEditorPlaceholder } from "@/lib/editor/defaultEditorPlaceholder";
-import { hasGoogleDocImportSetting, siteNameWithArticleSetting } from "@/lib/instanceSettings";
+import { hasGoogleDocImportSetting, lessWrongCommunityContentSetting, siteNameWithArticleSetting } from "@/lib/instanceSettings";
 import { getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { getVotingSystems } from "@/lib/voting/getVotingSystem";
 import { userIsAdmin, userIsAdminOrMod, userIsMemberOf } from "@/lib/vulcan-users/permissions";
@@ -1871,7 +1871,7 @@ const EditorSettingsSidebar = ({
       </div>
       }
 
-      {mode === "settings" && <Link to={tagGetUrl({ slug: "guide-to-the-lesswrong-editor" })} className={classes.editorGuideLink}>
+      {mode === "settings" && lessWrongCommunityContentSetting.get(forumType) && <Link to={tagGetUrl({ slug: "guide-to-the-lesswrong-editor" })} className={classes.editorGuideLink}>
         <ForumIcon icon="QuestionMarkCircle" className={classes.editorGuideIcon} />
         Editor Guide
       </Link>}
