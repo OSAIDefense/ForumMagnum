@@ -83,6 +83,10 @@ const nextConfig: NextConfig = {
     // LW/AF metadata intentionally reads request headers and cookies. Only
     // validate instant navigations for routes that explicitly opt in.
     instantInsights: { validationLevel: 'manual-warning' },
+    // Each build worker holds its own copy of the server bundle, so worker
+    // count drives peak build memory. Vercel's 8 GB build machine runs out of
+    // memory at 3 workers; NEXT_BUILD_CPUS caps it there.
+    ...(process.env.NEXT_BUILD_CPUS ? { cpus: Number(process.env.NEXT_BUILD_CPUS) } : {}),
     serverSourceMaps: true,
     turbopackFileSystemCacheForDev: true,
   },
