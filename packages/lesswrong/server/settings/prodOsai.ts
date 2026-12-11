@@ -39,6 +39,9 @@ export const prodOsai = {
     enabled: false,
   },
   lessWrongCommunityContent: false,
+  // Empty: the default is LessWrong's Intercom workspace, which would receive
+  // our users' names and email addresses.
+  intercomAppId: "",
   // Upstream posts a seasonal open thread with LessWrong's text as the user
   // with this slug. No user has an empty slug, so the cron skips.
   seasonalOpenThread: {
