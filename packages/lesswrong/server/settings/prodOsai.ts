@@ -33,4 +33,6 @@ export const prodOsai = {
   recombee: {
     enabled: false,
   },
+  // No social-share image yet; empty omits the og:image and twitter:image tags.
+  siteImage: "",
 };

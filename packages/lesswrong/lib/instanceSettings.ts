@@ -257,8 +257,10 @@ export const accessTokenSecretSetting = new PublicInstanceSetting<string | null>
   Public Database Settings
 */
 
-export const googleTagManagerId: string = "GTM-TRC765W"; // Google Tag Manager ID
-export const reCaptchaSiteKey: string = "6LfFgqEUAAAAAHKdMgzGO-1BRBhHw1x6_8Ly1cXc"; // ReCaptcha API Key
+// Empty: LessWrong's container must not receive this site's traffic.
+export const googleTagManagerId: string = ""; // Google Tag Manager ID
+// Empty: the upstream key is registered to LessWrong's domains.
+export const reCaptchaSiteKey: string = ""; // ReCaptcha API Key
 // Despite the name, this setting is also used to set the index prefix for Elasticsearch for legacy reasons
 export const algoliaIndexPrefix: string = "test_";
 
@@ -349,7 +351,8 @@ export const lightconeFundraiserActive = new PublicInstanceSetting<boolean>('lig
 export const postsListViewTypeSetting = new PublicInstanceSetting<string>('posts.viewType', 'list', "optional");
 export const quickTakesMaxAgeDaysSetting = new PublicInstanceSetting<number>('feed.quickTakesMaxAgeDays', 5, "optional");
 
-export const mapsAPIKey: string = "AIzaSyA3C48rl26gynG3qIuNuS-3Bh_Zz9jFXkY";
+// Empty: the upstream key belongs to LessWrong's Google account.
+export const mapsAPIKey: string = "";
 
 export const siteImageSetting = new PublicInstanceSetting<string>('siteImage', 'https://res.cloudinary.com/lesswrong-2-0/image/upload/v1654295382/new_mississippi_river_fjdmww.jpg', "optional"); // An image used to represent the site on social media
 

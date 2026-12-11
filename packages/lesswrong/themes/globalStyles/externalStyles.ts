@@ -1,5 +1,3 @@
-
-export const globalExternalStylesheets = [
-  "https://use.typekit.net/jvr1gjm.css",
-  "https://use.typekit.net/tqv5rhd.css"
-];
+// Upstream loads LessWrong's licensed Adobe Typekit kits here. This site has
+// no kit, so the theme's font stacks fall back to system fonts.
+export const globalExternalStylesheets: string[] = [];
