@@ -44,6 +44,9 @@ export const prodOsai = {
   lessWrongCommunityContent: false,
   // Everyone starts near 0 karma here; keep only downvote-driven rate limits.
   newcomerRateLimits: false,
+  // Comments posted after this date by members no moderator has approved yet
+  // are only visible to them and to moderators, as their posts already are.
+  hideUnreviewedAuthorComments: "2026-12-12T00:00:00.000Z",
   // No ElevenLabs key: hide the narration voice settings and players.
   narrationEnabled: false,
   // Show personal blogposts on the home page; nobody promotes to frontpage daily yet.
