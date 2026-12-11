@@ -39,6 +39,18 @@ export const prodOsai = {
     enabled: false,
   },
   lessWrongCommunityContent: false,
+  // Unsigned upload presets in the OSAI Cloudinary account (cloud name from
+  // NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME), one folder per image type.
+  cloudinary: {
+    uploadPresetEditor: "osai_editor",
+    uploadPresetProfile: "osai_profile",
+    uploadPresetBanner: "osai_banner",
+    uploadPresetSocialPreview: "osai_social_preview",
+    uploadPresetGridImage: "osai_grid_image",
+    uploadPresetSpotlight: "osai_spotlight",
+    uploadPresetEventImage: "osai_event_image",
+    uploadPresetDigest: "osai_digest",
+  },
   // No OAuth apps are registered for this site yet.
   oAuthLoginProviders: [],
 };

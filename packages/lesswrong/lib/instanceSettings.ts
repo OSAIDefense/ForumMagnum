@@ -268,7 +268,10 @@ export const ckEditorUploadUrlSetting = new PublicInstanceSetting<string | null>
 export const ckEditorWebsocketUrlSetting = new PublicInstanceSetting<string | null>('ckEditor.webSocketUrl', null, "optional"); // Websocket URL for CKEditor (for collaboration)
 
 export const hideUnreviewedAuthorCommentsSettings = new PublicInstanceSetting<string | null>('hideUnreviewedAuthorComments', null, "optional"); // Hide comments by unreviewed authors after date provided (prevents spam / flaming / makes moderation easier, but delays new user engagement)
-export const cloudinaryCloudName: string = "lesswrong-2-0"; // Cloud name for cloudinary hosting
+// Cloud name for cloudinary hosting. A constant rather than a setting because
+// it is read in many places without a forum type; NEXT_PUBLIC_ variables are
+// inlined into the client bundle at build time.
+export const cloudinaryCloudName: string = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "lesswrong-2-0";
 
 export const nofollowKarmaThreshold = new PublicInstanceSetting<number>('nofollowKarmaThreshold', 10, "optional"); // Users with less than this much karma have their links marked as nofollow
 
