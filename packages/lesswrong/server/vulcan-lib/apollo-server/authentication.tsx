@@ -3,6 +3,7 @@ import React from 'react'
 import { randomBytes } from "crypto";
 import sha1 from 'crypto-js/sha1';
 import { getClientIP } from '@/server/utils/getClientIP';
+import { assertLoginNotThrottled, recordFailedLogin } from '@/server/users/loginThrottle';
 import Users from "../../../server/collections/users/collection";
 import { hashLoginToken, userIsBanned } from "../../loginTokens";
 import { LegacyData } from '../../../server/collections/legacyData/collection';
@@ -143,8 +144,11 @@ export const loginDataGraphQLTypeDefs = gql`
 
 export const loginDataGraphQLMutations = {
   async login(root: void, { username, password }: {username: string, password: string}, { headers, forumType }: ResolverContext) {
+    const ip = getClientIP(headers);
+    await assertLoginNotThrottled(username, ip);
     const result = await authenticateWithPassword(username, password);
     if (!result.success) {
+      await recordFailedLogin(username, ip);
       throw new Error(result.message);
     }
 
