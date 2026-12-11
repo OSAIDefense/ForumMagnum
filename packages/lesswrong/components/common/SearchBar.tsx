@@ -160,7 +160,8 @@ const SearchBar = ({onSetIsActive, searchResultsArea}: {
     }
   }, [currentQuery, captureSearch])
   if (!isSearchEnabled()) {
-    return <div>Search is disabled (ElasticSearch not configured on server)</div>
+    // The search page explains why; the header just leaves the box out.
+    return null;
   }
 
   return <div className={classes.root} onKeyDown={handleKeyDown}>
