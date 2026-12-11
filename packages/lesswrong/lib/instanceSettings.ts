@@ -298,6 +298,10 @@ export const showReviewOnFrontPageIfActive = new PublicInstanceSetting<boolean>(
 export const annualReviewEnabledSetting = new PublicInstanceSetting<boolean>('annualReview.enabled', true, "optional");
 // False replaces LessWrong's own navigation (Library sequences, Community,
 // album, About/FAQ posts) and home-page artwork with a neutral set.
+// How the home page treats personal blogposts for users who haven't changed
+// their filters. "Hidden" relies on moderators promoting posts to the
+// frontpage; a small forum without daily curation wants "Default".
+export const personalBlogDefaultFilterModeSetting = new PublicInstanceSetting<"Hidden" | "Default" | "Reduced">('personalBlogDefaultFilterMode', "Hidden", "optional");
 // Sign-in providers shown on the login form. Each needs its oAuth.* server
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
