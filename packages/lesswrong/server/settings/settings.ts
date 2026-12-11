@@ -6,13 +6,14 @@ import { localLwDevDb } from "./localLwDevDb";
 import { localLwProdDb } from "./localLwProdDb";
 import { prodAf } from "./prodAf";
 import { prodLw } from "./prodLw";
+import { prodOsai } from "./prodOsai";
 import { testSettings } from "./test";
 import { testCrosspostSettings } from "./testCrosspost";
 import { z } from "zod";
 import { isAnyTest, isProduction } from "@/lib/executionEnvironment";
 import type { ForumTypeString } from "@/lib/instanceSettings";
 
-const validEnvNames = z.enum(["test", "testCrosspost", "baserates","localLwDevDb", "prodLw"]);
+const validEnvNames = z.enum(["test", "testCrosspost", "baserates","localLwDevDb", "prodLw", "prodOsai"]);
 
 function getPublicSettings(forumType: ForumTypeString) {
   if (isAnyTest) {
@@ -55,6 +56,8 @@ function getPublicSettings(forumType: ForumTypeString) {
       // We're running a local dev instance against the prod db
       return forumType === 'AlignmentForum' ? localAfProdDb : localLwProdDb;
     }
+    case "prodOsai":
+      return prodOsai;
   }
 }
 
