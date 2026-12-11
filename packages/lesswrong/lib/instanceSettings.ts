@@ -312,6 +312,9 @@ export const homeIntroSetting = new PublicInstanceSetting<{
   aboutLabel: string,
   aboutUrl: string,
 } | null>('homeIntro', null, "optional");
+// The organisation's main website, without a trailing slash. Adds its links to
+// the OSAI header and its bills and action links beside the home page posts.
+export const mainSiteUrlSetting = new PublicInstanceSetting<string | null>('mainSiteUrl', null, "optional");
 // Audio narration of posts (ElevenLabs voices, podcast feeds) and its
 // settings. Off where no narration service is set up.
 export const narrationEnabledSetting = new PublicInstanceSetting<boolean>('narrationEnabled', true, "optional");

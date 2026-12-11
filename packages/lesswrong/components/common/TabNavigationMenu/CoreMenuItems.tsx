@@ -3,7 +3,7 @@ import { getAllTagsPath } from '@/lib/pathConstants';
 import { homeIntroSetting, siteNameWithArticleSetting } from '@/lib/instanceSettings';
 import { useForumType } from '@/components/hooks/useForumType';
 
-import { compassIcon } from '../../icons/compassIcon';
+import { homeIcon } from '../../osai/homeIcon';
 import { conceptsIcon } from '../../icons/conceptsIcon';
 import { allPostsIcon } from '../../icons/allPostsIcon';
 import { AboutQuestionIcon } from '../../icons/aboutQuestionIcon';
@@ -20,7 +20,7 @@ const CoreMenuItems = () => {
       id="home"
       title="Home"
       link="/"
-      icon={compassIcon}
+      icon={homeIcon}
       tooltip="Latest posts, comments and curated content."
     />
     <TabNavigationItem
@@ -32,10 +32,10 @@ const CoreMenuItems = () => {
     />
     <TabNavigationItem
       id="concepts"
-      title="Concepts"
+      title="Wiki"
       link={getAllTagsPath()}
       icon={conceptsIcon}
-      tooltip={`Get an overview over all the concepts used on ${siteNameWithArticleSetting.get(forumType)}`}
+      tooltip={`Reference pages written by the ${siteNameWithArticleSetting.get(forumType)} community`}
     />
     {intro && <TabNavigationItem
       id="about"

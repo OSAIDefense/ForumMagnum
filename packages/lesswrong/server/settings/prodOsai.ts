@@ -36,6 +36,7 @@ export const prodOsai = {
   recombee: {
     enabled: false,
   },
+  mainSiteUrl: "https://osaidefense.org",
   homeIntro: {
     title: "Join the debate over open AI",
     text: "Anyone can read. Create a free account to post, reply and vote.",
