@@ -307,6 +307,11 @@ export const siteThemeSetting = new PublicInstanceSetting<"default" | "osai">('s
 // Audio narration of posts (ElevenLabs voices, podcast feeds) and its
 // settings. Off where no narration service is set up.
 export const narrationEnabledSetting = new PublicInstanceSetting<boolean>('narrationEnabled', true, "optional");
+// LessWrong's rate limits for users who are merely new or not yet upvoted
+// (under 5 karma: 2 posts a week, 3 comments a day). On a young forum where
+// everyone starts near 0 karma they throttle everyone. Limits driven by
+// downvotes stay on either way.
+export const newcomerRateLimitsSetting = new PublicInstanceSetting<boolean>('newcomerRateLimits', true, "optional");
 // Sign-in providers shown on the login form. Each needs its oAuth.* server
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");

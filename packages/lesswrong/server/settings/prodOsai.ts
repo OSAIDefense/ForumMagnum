@@ -42,6 +42,8 @@ export const prodOsai = {
     enabled: false,
   },
   lessWrongCommunityContent: false,
+  // Everyone starts near 0 karma here; keep only downvote-driven rate limits.
+  newcomerRateLimits: false,
   // No ElevenLabs key: hide the narration voice settings and players.
   narrationEnabled: false,
   // Show personal blogposts on the home page; nobody promotes to frontpage daily yet.
