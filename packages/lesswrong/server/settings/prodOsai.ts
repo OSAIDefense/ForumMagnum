@@ -38,12 +38,14 @@ export const prodOsai = {
   },
   // No social-share image yet; empty omits the og:image and twitter:image tags.
   siteImage: "",
-  // Only offered once the key that connects it to osaidefense.org is set.
-  osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
   annualReview: {
     enabled: false,
   },
   lessWrongCommunityContent: false,
+  // Everyone starts near 0 karma here; keep only downvote-driven rate limits.
+  newcomerRateLimits: false,
+  // No ElevenLabs key: hide the narration voice settings and players.
+  narrationEnabled: false,
   // Show personal blogposts on the home page; nobody promotes to frontpage daily yet.
   personalBlogDefaultFilterMode: "Default",
   // Empty: the default is LessWrong's Intercom workspace, which would receive
@@ -68,4 +70,6 @@ export const prodOsai = {
   },
   // No OAuth apps are registered for this site yet.
   oAuthLoginProviders: [],
+  // Only offered once the key that connects it to osaidefense.org is set.
+  osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
 };
