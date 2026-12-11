@@ -35,4 +35,8 @@ export const prodOsai = {
   },
   // No social-share image yet; empty omits the og:image and twitter:image tags.
   siteImage: "",
+  annualReview: {
+    enabled: false,
+  },
+  lessWrongCommunityContent: false,
 };

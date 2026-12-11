@@ -291,6 +291,11 @@ export const mapboxAPIKeySetting = new PublicInstanceSetting<string | null>('map
 export const isProductionDBSetting = new PublicInstanceSetting<boolean>('isProductionDB', false, "optional");
 
 export const showReviewOnFrontPageIfActive = new PublicInstanceSetting<boolean>('annualReview.showReviewOnFrontPageIfActive', true, "optional");
+// False keeps the Annual Review in its UNSTARTED phase all year.
+export const annualReviewEnabledSetting = new PublicInstanceSetting<boolean>('annualReview.enabled', true, "optional");
+// False replaces LessWrong's own navigation (Library sequences, Community,
+// album, About/FAQ posts) and home-page artwork with a neutral set.
+export const lessWrongCommunityContentSetting = new PublicInstanceSetting<boolean>('lessWrongCommunityContent', true, "optional");
 
 // these are deprecated, but preserved for now in case we want to revert
 // export const annualReviewStart = new PublicInstanceSetting('annualReview.start', "2021-11-30", "optional")
