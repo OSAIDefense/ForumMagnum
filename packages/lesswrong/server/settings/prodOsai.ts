@@ -42,6 +42,8 @@ export const prodOsai = {
     enabled: false,
   },
   lessWrongCommunityContent: false,
+  // No ElevenLabs key: hide the narration voice settings and players.
+  narrationEnabled: false,
   // Show personal blogposts on the home page; nobody promotes to frontpage daily yet.
   personalBlogDefaultFilterMode: "Default",
   // Empty: the default is LessWrong's Intercom workspace, which would receive
