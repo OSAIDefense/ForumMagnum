@@ -9,7 +9,7 @@
 //
 // SITE_URL is a bare host name, the same convention the mutations that read
 // it use.
-const siteHost = process.env.SITE_URL ?? "osaidefense.org";
+const siteHost = process.env.SITE_URL ?? "forum.osaidefense.org";
 
 export const prodOsai = {
   forumType: "LessWrong",
