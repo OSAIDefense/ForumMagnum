@@ -295,6 +295,9 @@ export const showReviewOnFrontPageIfActive = new PublicInstanceSetting<boolean>(
 export const annualReviewEnabledSetting = new PublicInstanceSetting<boolean>('annualReview.enabled', true, "optional");
 // False replaces LessWrong's own navigation (Library sequences, Community,
 // album, About/FAQ posts) and home-page artwork with a neutral set.
+// Sign-in providers shown on the login form. Each needs its oAuth.* server
+// credentials; an empty list hides the "continue with" block.
+export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
 export const lessWrongCommunityContentSetting = new PublicInstanceSetting<boolean>('lessWrongCommunityContent', true, "optional");
 
 // these are deprecated, but preserved for now in case we want to revert

@@ -39,4 +39,6 @@ export const prodOsai = {
     enabled: false,
   },
   lessWrongCommunityContent: false,
+  // No OAuth apps are registered for this site yet.
+  oAuthLoginProviders: [],
 };
