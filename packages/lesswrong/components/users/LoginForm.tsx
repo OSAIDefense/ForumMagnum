@@ -9,12 +9,12 @@ import { useClientId } from '../hooks/useClientId.ts';
 import { useLocation } from '../../lib/routeUtil';
 import ContentStyles from "../common/ContentStyles";
 import ReCaptcha from "../common/ReCaptcha";
-import LoginFormHeading from "../osai/LoginFormHeading";
 import SignupSubscribeToCurated from "./SignupSubscribeToCurated";
 import DeferRender from '../common/DeferRender';
 import { ErrorLike } from '@apollo/client';
 import { defineStyles, useStyles } from '../hooks/useStyles.tsx';
 import { sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
+import LoginFormHeading from '../osai/LoginFormHeading';
 
 const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
   root: {
