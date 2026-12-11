@@ -304,8 +304,6 @@ export const annualReviewEnabledSetting = new PublicInstanceSetting<boolean>('an
 export const personalBlogDefaultFilterModeSetting = new PublicInstanceSetting<"Hidden" | "Default" | "Reduced">('personalBlogDefaultFilterMode', "Hidden", "optional");
 // Colours and fonts. "osai" swaps LessWrong's for OSAI Defense's (themes/osaiTheme.ts).
 export const siteThemeSetting = new PublicInstanceSetting<"default" | "osai">('siteTheme', "default", "optional");
-// Offer OSAI Defense's mailing list on the sign-up form (server/osaiUpdates.ts).
-export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('osaiUpdatesCheckbox', false, "optional");
 // Audio narration of posts (ElevenLabs voices, podcast feeds) and its
 // settings. Off where no narration service is set up.
 export const narrationEnabledSetting = new PublicInstanceSetting<boolean>('narrationEnabled', true, "optional");
@@ -314,6 +312,8 @@ export const narrationEnabledSetting = new PublicInstanceSetting<boolean>('narra
 // everyone starts near 0 karma they throttle everyone. Limits driven by
 // downvotes stay on either way.
 export const newcomerRateLimitsSetting = new PublicInstanceSetting<boolean>('newcomerRateLimits', true, "optional");
+// Offer OSAI Defense's mailing list on the sign-up form (server/osaiUpdates.ts).
+export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('osaiUpdatesCheckbox', false, "optional");
 // Sign-in providers shown on the login form. Each needs its oAuth.* server
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
