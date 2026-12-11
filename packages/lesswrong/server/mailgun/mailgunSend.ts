@@ -20,9 +20,12 @@ export async function sendMailgunBatchEmail(args: {
   recipientVariables: Record<string, { unsubscribeUrl: string }>;
   from?: string;
 }): Promise<{ ok: boolean; status: number; json: unknown }> {
+  if (process.env.RESEND_API_KEY) {
+    return sendResendBatchEmail(args, process.env.RESEND_API_KEY);
+  }
   const client = getMailgunClient();
   if (!client) {
-    throw new Error("MAILGUN_LESSWRONG_API_KEY is not set");
+    throw new Error("Neither RESEND_API_KEY nor MAILGUN_LESSWRONG_API_KEY is set");
   }
   const from = args.from ?? (process.env.private_defaultEmail ?? "hello@world.com");
 
@@ -62,4 +65,53 @@ export async function sendMailgunBatchEmail(args: {
 
     return { ok: false, status, json };
   }
+}
+
+// Resend's batch endpoint takes at most 100 messages per request.
+const RESEND_BATCH_LIMIT = 100;
+
+/**
+ * Resend has no recipient variables, so each recipient gets their own
+ * message with the Mailgun-style %recipient.unsubscribeUrl% placeholder
+ * filled in.
+ */
+async function sendResendBatchEmail(args: {
+  subject: string;
+  html?: string | null;
+  text?: string | null;
+  to: string[];
+  recipientVariables: Record<string, { unsubscribeUrl: string }>;
+  from?: string;
+}, apiKey: string): Promise<{ ok: boolean; status: number; json: unknown }> {
+  if (!args.text && !args.html) {
+    throw new Error("Either text or html must be provided");
+  }
+  const from = args.from ?? process.env.private_defaultEmail;
+  if (!from) {
+    throw new Error("private_defaultEmail is not set");
+  }
+  const fill = (template: string, email: string) =>
+    template.replaceAll("%recipient.unsubscribeUrl%", args.recipientVariables[email]?.unsubscribeUrl ?? "");
+
+  const results: unknown[] = [];
+  for (let i = 0; i < args.to.length; i += RESEND_BATCH_LIMIT) {
+    const messages = args.to.slice(i, i + RESEND_BATCH_LIMIT).map(email => ({
+      from,
+      to: [email],
+      subject: args.subject,
+      ...(args.text ? { text: fill(args.text, email) } : {}),
+      ...(args.html ? { html: fill(args.html, email) } : {}),
+    }));
+    const response = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify(messages),
+    });
+    const json: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      return { ok: false, status: response.status, json };
+    }
+    results.push(json);
+  }
+  return { ok: true, status: 200, json: results };
 }
