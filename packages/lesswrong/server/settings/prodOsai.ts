@@ -14,7 +14,7 @@ const siteHost = process.env.SITE_URL ?? "forum.osaidefense.org";
 export const prodOsai = {
   forumType: "LessWrong",
   title: "OSAI Defense",
-  tagline: "OSAI Defense",
+  tagline: "The community forum for keeping AI open, affordable and competitive. Follow the policy, debate the evidence and decide what to do next.",
   siteNameWithArticle: "OSAI Defense",
   siteUrl: `https://${siteHost}`,
   forumSettings: {
@@ -36,8 +36,14 @@ export const prodOsai = {
   recombee: {
     enabled: false,
   },
-  // No social-share image yet; empty omits the og:image and twitter:image tags.
-  siteImage: "",
+  homeIntro: {
+    title: "Join the debate over open AI",
+    text: "Anyone can read. Create a free account to post, reply and vote.",
+    aboutLabel: "About OSAI Defense",
+    aboutUrl: "https://osaidefense.org/about/",
+  },
+  // The main site's 1200x630 share image.
+  siteImage: "https://osaidefense.org/og/home.png",
   annualReview: {
     enabled: false,
   },

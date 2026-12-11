@@ -9,6 +9,7 @@ import { useClientId } from '../hooks/useClientId.ts';
 import { useLocation } from '../../lib/routeUtil';
 import ContentStyles from "../common/ContentStyles";
 import ReCaptcha from "../common/ReCaptcha";
+import LoginFormHeading from "../osai/LoginFormHeading";
 import SignupSubscribeToCurated from "./SignupSubscribeToCurated";
 import DeferRender from '../common/DeferRender';
 import { ErrorLike } from '@apollo/client';
@@ -35,12 +36,12 @@ const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
   },
   submit: {
     font: 'inherit',
-    color: 'inherit',
-    background: theme.palette.grey[200],
+    color: theme.palette.text.alwaysWhite,
+    background: theme.palette.buttons.alwaysPrimary,
     display: 'block',
     textTransform: 'uppercase',
     width: '100%',
-    height: 32,
+    height: 40,
     marginTop: 16,
     cursor: 'pointer',
     fontSize: '1rem'
@@ -85,6 +86,11 @@ const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
     borderRadius: 4
   },
   toggle: {
+    font: 'inherit',
+    color: 'inherit',
+    background: 'none',
+    border: 'none',
+    padding: '8px 0',
     cursor: 'pointer',
     '&:hover': {
       color: theme.palette.link.dim,
@@ -214,13 +220,15 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
       <ReCaptcha verifyCallback={(token) => reCaptchaToken.current = token} action="login/signup"/>
     </DeferRender>}
     <form className={classes.root} onSubmit={submitFunction}>
-      {["signup", "pwReset"].includes(currentAction) && <input value={email} type="text" name="email" placeholder="email" className={classes.input} onChange={event => setEmail(event.target.value)} />}
+      <LoginFormHeading action={currentAction} />
+      {["signup", "pwReset"].includes(currentAction) && <input value={email} type="email" name="email" autoComplete="email" aria-label="email" placeholder="email" className={classes.input} onChange={event => setEmail(event.target.value)} />}
       {["signup", "login"].includes(currentAction) && <>
         <input
           value={username} type="text" name="username"
           autoComplete="username"
           autoFocus={autoFocus}
           placeholder={currentAction === "signup" ? "username" : "username or email"}
+          aria-label={currentAction === "signup" ? "username" : "username or email"}
           className={classes.input}
           onChange={event => setUsername(event.target.value)}
         />
@@ -228,6 +236,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
           value={password} type="password" name="password"
           autoComplete={currentAction==="signup" ? "new-password" : "current-password"}
           placeholder={(currentAction==="signup") ? "create password" : "password"}
+          aria-label={(currentAction==="signup") ? "create password" : "password"}
           className={classes.input}
           onChange={event => setPassword(event.target.value)}
         />
@@ -238,9 +247,9 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
         <SignupSubscribeToCurated defaultValue={subscribeToCurated} onChange={(checked: boolean) => setSubscribeToCurated(checked)} />
       }
       <div className={classes.options}>
-        {currentAction !== "login" && <span className={classes.toggle} onClick={() => setCurrentAction("login")}> Log In </span>}
-        {currentAction !== "signup" && <span className={classes.toggle} onClick={() => setCurrentAction("signup")}> Sign Up </span>}
-        {currentAction !== "pwReset" && <span className={classes.toggle} onClick={() => setCurrentAction("pwReset")}> Reset Password </span>}
+        {currentAction !== "login" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("login")}>Log In</button>}
+        {currentAction !== "signup" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("signup")}>Sign Up</button>}
+        {currentAction !== "pwReset" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("pwReset")}>Reset Password</button>}
       </div>
       {oAuthProviders.length > 0 && <>
         <div className={classes.oAuthComment}>...or continue with</div>

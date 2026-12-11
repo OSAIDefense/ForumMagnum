@@ -1,11 +1,12 @@
 import React from 'react';
 import { getAllTagsPath } from '@/lib/pathConstants';
-import { siteNameWithArticleSetting } from '@/lib/instanceSettings';
+import { homeIntroSetting, siteNameWithArticleSetting } from '@/lib/instanceSettings';
 import { useForumType } from '@/components/hooks/useForumType';
 
 import { compassIcon } from '../../icons/compassIcon';
 import { conceptsIcon } from '../../icons/conceptsIcon';
 import { allPostsIcon } from '../../icons/allPostsIcon';
+import { AboutQuestionIcon } from '../../icons/aboutQuestionIcon';
 
 import TabNavigationItem from './TabNavigationItem';
 
@@ -13,6 +14,7 @@ import TabNavigationItem from './TabNavigationItem';
 // that hold the site's own content.
 const CoreMenuItems = () => {
   const { forumType } = useForumType();
+  const intro = homeIntroSetting.get(forumType);
   return <>
     <TabNavigationItem
       id="home"
@@ -35,6 +37,13 @@ const CoreMenuItems = () => {
       icon={conceptsIcon}
       tooltip={`Get an overview over all the concepts used on ${siteNameWithArticleSetting.get(forumType)}`}
     />
+    {intro && <TabNavigationItem
+      id="about"
+      title={intro.aboutLabel}
+      shortTitle="About"
+      link={intro.aboutUrl}
+      icon={<AboutQuestionIcon />}
+    />}
   </>;
 };
 

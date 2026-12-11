@@ -304,6 +304,14 @@ export const annualReviewEnabledSetting = new PublicInstanceSetting<boolean>('an
 export const personalBlogDefaultFilterModeSetting = new PublicInstanceSetting<"Hidden" | "Default" | "Reduced">('personalBlogDefaultFilterMode', "Hidden", "optional");
 // Colours and fonts. "osai" swaps LessWrong's for OSAI Defense's (themes/osaiTheme.ts).
 export const siteThemeSetting = new PublicInstanceSetting<"default" | "osai">('siteTheme', "default", "optional");
+// What signed-out visitors see at the top of the home page, above the posts
+// (components/osai/HomeIntro.tsx). Also turns on headings on the login form.
+export const homeIntroSetting = new PublicInstanceSetting<{
+  title: string,
+  text: string,
+  aboutLabel: string,
+  aboutUrl: string,
+} | null>('homeIntro', null, "optional");
 // Audio narration of posts (ElevenLabs voices, podcast feeds) and its
 // settings. Off where no narration service is set up.
 export const narrationEnabledSetting = new PublicInstanceSetting<boolean>('narrationEnabled', true, "optional");
