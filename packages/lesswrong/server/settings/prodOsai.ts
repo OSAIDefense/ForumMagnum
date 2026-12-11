@@ -46,6 +46,8 @@ export const prodOsai = {
   newcomerRateLimits: false,
   // No ElevenLabs key: hide the narration voice settings and players.
   narrationEnabled: false,
+  // Sign-up spam check. Off unless both keys are set.
+  turnstileSiteKey: (process.env.TURNSTILE_SECRET_KEY && process.env.TURNSTILE_SITE_KEY) || null,
   // Show personal blogposts on the home page; nobody promotes to frontpage daily yet.
   personalBlogDefaultFilterMode: "Default",
   // Empty: the default is LessWrong's Intercom workspace, which would receive
