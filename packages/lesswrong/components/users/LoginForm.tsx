@@ -245,13 +245,13 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
     </DeferRender>}
     <form className={classes.root} onSubmit={submitFunction}>
       <LoginFormHeading action={currentAction} />
-      {["signup", "pwReset"].includes(currentAction) && <input value={email} type="email" name="email" autoComplete="email" aria-label="email" placeholder="email" className={classes.input} onChange={event => setEmail(event.target.value)} />}
+      {["signup", "pwReset"].includes(currentAction) && <input value={email} type="email" name="email" autoComplete="email" aria-label="email" placeholder="Email" className={classes.input} onChange={event => setEmail(event.target.value)} />}
       {["signup", "login"].includes(currentAction) && <>
         <input
           value={username} type="text" name="username"
           autoComplete="username"
           autoFocus={autoFocus}
-          placeholder={currentAction === "signup" ? "username" : "username or email"}
+          placeholder={currentAction === "signup" ? "Username" : "Username or email"}
           aria-label={currentAction === "signup" ? "username" : "username or email"}
           className={classes.input}
           onChange={event => setUsername(event.target.value)}
@@ -259,21 +259,20 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
         <input
           value={password} type="password" name="password"
           autoComplete={currentAction==="signup" ? "new-password" : "current-password"}
-          placeholder={(currentAction==="signup") ? "create password" : "password"}
+          placeholder={(currentAction==="signup") ? "Create a password" : "Password"}
           aria-label={(currentAction==="signup") ? "create password" : "password"}
           className={classes.input}
           onChange={event => setPassword(event.target.value)}
         />
       </>}
       {currentAction === "signup" && <SignupHumanCheck key={humanCheckKey} onToken={(token) => reCaptchaToken.current = token} />}
-      <input type="submit" className={classes.submit} value={currentActionToButtonText[currentAction]} />
-      
       {currentAction === "signup" && hasSubscribeToCuratedCheckbox &&
         <SignupSubscribeToCurated defaultValue={subscribeToCurated} onChange={(checked: boolean) => setSubscribeToCurated(checked)} />
       }
       {currentAction === "signup" && osaiUpdatesCheckboxSetting.get(forumType) &&
         <SignupOsaiUpdates checked={osaiUpdates} onChange={setOsaiUpdates} />
       }
+      <input type="submit" className={classes.submit} value={currentActionToButtonText[currentAction]} />
       <div className={classes.options}>
         {currentAction !== "login" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("login")}>Log In</button>}
         {currentAction !== "signup" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("signup")}>Sign Up</button>}
