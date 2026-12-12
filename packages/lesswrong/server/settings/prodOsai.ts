@@ -52,6 +52,8 @@ export const prodOsai = {
   lessWrongCommunityContent: false,
   // Everyone starts near 0 karma here; keep only downvote-driven rate limits.
   newcomerRateLimits: false,
+  // Email subscriptions start unticked: a pre-ticked box isn't consent everywhere.
+  curatedSignupDefault: false,
   // No ElevenLabs key: hide the narration voice settings and players.
   narrationEnabled: false,
   // Sign-up spam check. Off unless both keys are set.
