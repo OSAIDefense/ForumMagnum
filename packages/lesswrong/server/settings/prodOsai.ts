@@ -38,7 +38,7 @@ export const prodOsai = {
   },
   mainSiteUrl: "https://osaidefense.org",
   homeIntro: {
-    title: "Join the debate over open AI",
+    title: "Join the debate over open models",
     text: "Anyone can read. Create a free account to post, reply and vote.",
     aboutLabel: "About OSAI Defense",
     aboutUrl: "https://osaidefense.org/about/",
