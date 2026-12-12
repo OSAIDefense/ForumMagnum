@@ -10,6 +10,7 @@ import { LegacyData } from '../../../server/collections/legacyData/collection';
 import { wrapAndSendEmail } from '../../emails/renderEmail';
 import SimpleSchema from '@/lib/utils/simpleSchema';
 import { reCaptchaSecretSetting } from "../../databaseSettings";
+import { checkSignupIsHuman } from "../../osai/checkSignupIsHuman";
 import {userFindOneByEmail} from "../../commonQueries";
 import UsersRepo from '../../repos/UsersRepo';
 import gql from 'graphql-tag';
@@ -193,6 +194,7 @@ export const loginDataGraphQLMutations = {
       throw Error("Username is already taken");
     }
 
+    await checkSignupIsHuman(reCaptchaToken, context);
     const reCaptchaResponse = await getCaptchaRating(reCaptchaToken, context)
     let recaptchaScore: number | undefined = undefined
     if (reCaptchaResponse) {

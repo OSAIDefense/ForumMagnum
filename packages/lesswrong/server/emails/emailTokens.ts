@@ -13,6 +13,7 @@ import { userEmailAddressIsVerified } from '@/lib/collections/users/helpers';
 import UsersRepo from '../repos/UsersRepo';
 import { createPasswordHash, validatePassword } from '../vulcan-lib/apollo-server/passwordHelpers';
 import { invalidateLoginTokensFor } from '../vulcan-lib/apollo-server/authentication';
+import { sendRequestedOsaiUpdates } from '../osaiUpdates';
 
 type emailTokenResultComponents = {
   EmailTokenResult: typeof EmailTokenResult,
@@ -205,6 +206,7 @@ export const emailTokenTypesByName = {
     onUseAction: async (user) => {
       if (userEmailAddressIsVerified(user)) return {message: "Your email address is already verified"}
       await new UsersRepo().verifyEmail(user._id);
+      await sendRequestedOsaiUpdates(user);
       return {message: "Your email has been verified" };
     },
     resultComponentName: "EmailTokenResult"
