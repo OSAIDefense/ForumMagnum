@@ -7,6 +7,7 @@ import { useMessages } from '../common/withMessages';
 import { getUserABTestKey } from '../../lib/abTestImpl';
 import { useClientId } from '../hooks/useClientId.ts';
 import { useLocation } from '../../lib/routeUtil';
+import SignupHumanCheck from '../osai/SignupHumanCheck';
 import ContentStyles from "../common/ContentStyles";
 import ReCaptcha from "../common/ReCaptcha";
 import SignupSubscribeToCurated, { SignupOsaiUpdates } from "./SignupSubscribeToCurated";
@@ -127,6 +128,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
 
   const { pathname } = useLocation()
   const reCaptchaToken = useRef<string|null>(null);
+  const [humanCheckKey, setHumanCheckKey] = useState(0);
   const [username, setUsername] = useState<string>("")
   const [password, setPassword] = useState<string>("")
   const [email, setEmail] = useState<string>("")
@@ -206,6 +208,10 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
       })
       if (error) {
         showError(error);
+        if (reCaptchaToken.current) {
+          reCaptchaToken.current = null;
+          setHumanCheckKey(key => key + 1);
+        }
       }
       if (data?.signup?.token) {
         if (osaiUpdates) await requestOsaiUpdates();
@@ -250,6 +256,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
           onChange={event => setPassword(event.target.value)}
         />
       </>}
+      {currentAction === "signup" && <SignupHumanCheck key={humanCheckKey} onToken={(token) => reCaptchaToken.current = token} />}
       <input type="submit" className={classes.submit} value={currentActionToButtonText[currentAction]} />
       
       {currentAction === "signup" && hasSubscribeToCuratedCheckbox &&
