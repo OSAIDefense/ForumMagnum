@@ -72,4 +72,6 @@ export const prodOsai = {
   },
   // No OAuth apps are registered for this site yet.
   oAuthLoginProviders: [],
+  // Only offered once the key that connects it to osaidefense.org is set.
+  osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
 };

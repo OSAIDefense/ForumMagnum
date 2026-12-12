@@ -1,6 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback, useRef, useState } from 'react';
-import { oAuthLoginProvidersSetting, reCaptchaSiteKey } from '../../lib/instanceSettings';
+import { oAuthLoginProvidersSetting, osaiUpdatesCheckboxSetting, reCaptchaSiteKey } from '../../lib/instanceSettings';
 import { useMutation } from "@apollo/client/react";
 import { gql } from '@/lib/generated/gql-codegen';
 import { useMessages } from '../common/withMessages';
@@ -10,7 +10,7 @@ import { useLocation } from '../../lib/routeUtil';
 import SignupHumanCheck from '../osai/SignupHumanCheck';
 import ContentStyles from "../common/ContentStyles";
 import ReCaptcha from "../common/ReCaptcha";
-import SignupSubscribeToCurated from "./SignupSubscribeToCurated";
+import SignupSubscribeToCurated, { SignupOsaiUpdates } from "./SignupSubscribeToCurated";
 import DeferRender from '../common/DeferRender';
 import { ErrorLike } from '@apollo/client';
 import { defineStyles, useStyles } from '../hooks/useStyles.tsx';
@@ -101,6 +101,21 @@ const currentActionToButtonText: Record<possibleActions, string> = {
   pwReset: "Request Password Reset"
 }
 
+/** The account already exists by now, so a failure here shouldn't look like a failed sign-up. */
+async function requestOsaiUpdates() {
+  try {
+    const response = await fetch("/api/osaiUpdates", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.error("Could not request OSAI Defense updates:", e);
+  }
+}
+
 const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
   startingState?: possibleActions,
   returnTo?: string,
@@ -120,6 +135,8 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
   const { flash } = useMessages();
   const [currentAction, setCurrentAction] = useState<possibleActions>(startingState)
   const [subscribeToCurated, setSubscribeToCurated] = useState<boolean>(hasSubscribeToCuratedCheckbox)
+  // Starts unticked: joining the mailing list should be a choice.
+  const [osaiUpdates, setOsaiUpdates] = useState(false);
 
   const [loginMutation] = useMutation(gql(`
     mutation login($username: String, $password: String) {
@@ -197,6 +214,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
         }
       }
       if (data?.signup?.token) {
+        if (osaiUpdates) await requestOsaiUpdates();
         loginSuccess();
       }
     } else if (currentAction === 'pwReset') {
@@ -243,6 +261,9 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
       
       {currentAction === "signup" && hasSubscribeToCuratedCheckbox &&
         <SignupSubscribeToCurated defaultValue={subscribeToCurated} onChange={(checked: boolean) => setSubscribeToCurated(checked)} />
+      }
+      {currentAction === "signup" && osaiUpdatesCheckboxSetting.get(forumType) &&
+        <SignupOsaiUpdates checked={osaiUpdates} onChange={setOsaiUpdates} />
       }
       <div className={classes.options}>
         {currentAction !== "login" && <span className={classes.toggle} onClick={() => setCurrentAction("login")}> Log In </span>}
