@@ -8,16 +8,116 @@ as before.
 
 ## External pieces
 
-Until these move into OSAIDefense repositories they live in forks:
+Until their pull requests to the OSAIDefense repositories are merged, these
+live in forks:
 
-- Mattermost with the OSAI SSO plugin and sign-in pages:
-  https://github.com/csaftoiu/mattermost/tree/main/osai. The contract this
-  forum implements is pinned at
+- Mattermost with the OSAI sign-in plugin (`org.osaidefense.sso`) and its
+  operator guide:
+  https://github.com/csaftoiu/mattermost/blob/osai/upstream-integration/osai/README.md
+  ("One origin per role", "A. Connect a site to an existing provider",
+  "B. Run your own provider").
+  The contract this forum implements is pinned at
   https://github.com/csaftoiu/mattermost/blob/6c8b75e0c9b2322a60923538d856e4097f706692/osai/SSO-CONTRACT.md
   (endpoints, the profiles feed, the sign-out trip, the return-URL rules).
   Rocket.Chat is §4a there. §0 still says "the three sites, no port"; this
   forum also accepts the Rocket.Chat site and origins with ports.
-- Optional Rocket.Chat: https://github.com/csaftoiu/Rocket.Chat/tree/main/osai.
+- Optional Rocket.Chat:
+  https://github.com/csaftoiu/Rocket.Chat/blob/osai/upstream-integration/osai/README.md.
+- The main site (osaidefense.org) implements the same `/auth/osai/*`
+  endpoints; the chat's sign-in trip passes through it (below). Its guide:
+  https://github.com/csaftoiu/www/blob/osai/upstream-integration/docs/community-sso.md
+  (pull request https://github.com/OSAIDefense/www/pull/8).
+
+## The existing chat: https://osai-defense-chat.zapto.org
+
+A chat that already provides this sign-in runs at
+**https://osai-defense-chat.zapto.org**. Today its sign-in trip serves the
+demonstration sites https://osai-defenders.zapto.org (forum) and
+https://osai-defense.zapto.org (main site). Two people are involved:
+
+- the **chat operator**, who administers that Mattermost server, and
+- the **forum owner**, who controls this forum's Vercel project and database.
+
+### One site per role (current limit)
+
+The chat's sign-in plugin knows exactly **one forum origin, one main-site
+origin and, optionally, one Rocket.Chat origin** (its `ForumOrigin`,
+`WWWOrigin` and `RocketOrigin` settings). Every sign-in and sign-out walks
+through all of them in that order: chat → forum `/auth/osai/login` → main
+site `/auth/osai/login` → [Rocket.Chat] → the page the person started on. So:
+
+- Pointing the chat at https://forum.osaidefense.org **replaces** the
+  demonstration forum in the trip; the two cannot both be served. Either the
+  chat operator and both forum owners agree a switch-over time, and the
+  demonstration forum turns its chat sign-in off at that moment, or the chat
+  operator runs a **separate copy** of the chat for the new sites. The
+  operator must never repoint the existing chat without that agreement: people
+  signed in to the demonstration sites would silently land on other sites.
+- The main site is part of every trip. The forum cannot join on its own: the
+  main site named in `WWWOrigin` must serve `/auth/osai/login` and
+  `/auth/osai/logout`, and this forum's `OSAI_WWW_URL` must be that same
+  origin. In practice osaidefense.org and forum.osaidefense.org switch
+  together.
+
+### Steps (example: forum.osaidefense.org)
+
+Do them in this order. Secrets go from the chat operator to the forum owner
+privately (a password manager share or another end-to-end encrypted channel),
+never in email, chat, tickets, git or pull requests.
+
+1. **Agree the switch-over** between the chat operator and the owners of this
+   forum, the main site and the demonstration sites (or decide on a separate
+   copy of the chat, which then takes the place of osai-defense-chat.zapto.org
+   below).
+2. **Chat operator:** in the System Console, under Integrations → OAuth 2.0
+   Applications → Add (with "Enable OAuth 2.0 Service Provider" on), create
+   the forum's application. A system admin must do this, because only a
+   system admin can set "Is Trusted":
+   - Is Trusted: yes (no consent screen)
+   - Homepage: `https://forum.osaidefense.org`
+   - Callback URL, exactly: `https://forum.osaidefense.org/auth/osai/callback`
+   Then, under Plugins → "OSAI Defense sign-in", add its client id to "OAuth
+   app ids allowed to read profiles" (`ProfileClientIDs`, comma-separated), so
+   the forum may read the profiles feed. Do this before the forum goes live:
+   until then its name sync is refused. The demonstration host's own
+   provisioning script hardcodes the zapto origins; do not use it here.
+   Hand the forum owner, privately: the client id, the client secret, and the
+   chat user ids of the people who should be forum admins.
+3. **Forum owner:** bind existing accounts and admins (below, "Turn it on",
+   step 2), then set in Vercel (Production):
+   ```
+   OSAI_CHAT_URL=https://osai-defense-chat.zapto.org
+   OSAI_SSO_CLIENT_ID=<from the operator>
+   OSAI_SSO_CLIENT_SECRET=<from the operator, Sensitive>
+   OSAI_ADMIN_MM_ID=<chat user ids, comma-separated>
+   OSAI_WWW_URL=https://osaidefense.org
+   ```
+   `OSAI_FORUM_URL` is not needed when `SITE_URL` is `forum.osaidefense.org`.
+   The main site does the same on its side with its own client, callback
+   `https://osaidefense.org/auth/osai/callback` (its guide).
+   Redeploy both at the agreed time. Until step 4 the chat does not know the
+   new origins yet, so a sign-in started there ends on the chat's front page;
+   do step 4 right after, at a quiet hour.
+4. **Chat operator, straight after:** in the System Console, Plugins → "OSAI
+   Defense sign-in", set "Forum origin" (`ForumOrigin`) to
+   `https://forum.osaidefense.org` and "Website origin" (`WWWOrigin`) to
+   `https://osaidefense.org`.
+   The chat now accepts these origins as return targets and walks them in its
+   sign-in and sign-out trips. The demonstration forum and main site turn their
+   chat sign-in off at the same time.
+5. **Test** as in "Turn it on", step 4, starting once from the forum, once from
+   the main site and once from the chat.
+6. **Rocket.Chat** (optional, later): Rocket.Chat serves its `/auth/osai/*`
+   endpoints first; then forum and main site set `OSAI_ROCKET_URL`; the chat
+   operator sets `RocketOrigin` last (its guide above).
+
+**Rollback** is the reverse order: the chat operator restores `ForumOrigin`
+and `WWWOrigin` (or `RocketOrigin` to empty) first, so no trip is sent to a
+site that is turning sign-in off; then the forum and the main site both go
+back to their previous matching releases and settings (for the forum: remove
+the `OSAI_*` variables and redeploy, or Instant Rollback; see "Turn it off");
+last, the chat operator deletes the forum's OAuth application and removes its
+id from `ProfileClientIDs`.
 
 ## What changes when it is on
 
@@ -56,12 +156,12 @@ Vercel environment variables (Production). Mark the secret ones Sensitive.
 
 | Variable | | Meaning |
 |---|---|---|
-| `OSAI_CHAT_URL` | required | The chat's public URL, e.g. `https://chat.osaidefense.org` |
+| `OSAI_CHAT_URL` | required | The chat's public origin, e.g. `https://osai-defense-chat.zapto.org`. Browsers are sent to its `/sso/signin`, `/sso/signup`, `/sso/signout` and `/sso/account`, which its reverse proxy provides (operator guide) |
 | `OSAI_SSO_CLIENT_ID` | required | This forum's OAuth client id at the chat |
 | `OSAI_SSO_CLIENT_SECRET` | required, secret | Its client secret. Also keys the short sign-in cookie |
 | `OSAI_ADMIN_MM_ID` | optional | Chat user ids, comma-separated, made forum admins when they sign in. Never removes admin rights |
 | `OSAI_ROCKET_URL` | optional | Rocket.Chat's public URL: menu link and allowed return target |
-| `OSAI_CHAT_BACKEND_URL` | optional | Where the server reaches the chat, if not `OSAI_CHAT_URL` |
+| `OSAI_CHAT_BACKEND_URL` | optional | Where the server calls the chat (token exchange, profiles feed at `/plugins/org.osaidefense.sso/api/v1/profiles`), if not `OSAI_CHAT_URL`; only for a forum on the chat's own host. On Vercel leave it unset |
 | `OSAI_FORUM_URL` | optional | This forum's public URL, if not `https://$SITE_URL` |
 | `OSAI_WWW_URL` | optional | The main site's URL, if not `https://osaidefense.org`. Also moves the header's main-site links (for staging) |
 | `CRON_SECRET` | required for name sync | Already needed by upstream's crons |
@@ -83,9 +183,10 @@ store (not from a command line, where other processes can read it).
 
 ## Turn it on
 
-1. **At the chat:** register this forum as a confidential OAuth client with
-   callback `https://<forum>/auth/osai/callback`, and add the forum's origin to
-   the chat's allowed return targets and sign-out trip (SSO-CONTRACT.md).
+1. **At the chat:** register this forum as a trusted, confidential OAuth
+   client with callback `https://<forum>/auth/osai/callback`, allow it to read
+   profiles, and set the forum's origin in the chat's sign-in plugin. With
+   the existing chat, follow "Steps" above for the order.
 2. **Bind existing accounts you want to keep, admins first.** Once it is on,
    nobody can use a forum password. A person's first chat sign-in creates a new
    forum account unless their existing one is bound to their chat user id; if
@@ -96,9 +197,10 @@ store (not from a command line, where other processes can read it).
    - **Back up the database**, e.g. take a Neon branch or `pg_dump` of
      production, so a wrong binding can be undone.
    - **Verify each identity.** Confirm that the chat user and the forum account
-     belong to the same person, for example by having them tell you their chat
-     user id from the chat's profile while signed in to the forum account, or
-     through another channel you already trust. Do not bind because the emails
+     belong to the same person, for example: send them a one-time phrase as a
+     forum private message to the forum account, and have them send it back to
+     the chat operator as a chat direct message from their chat account; or use
+     another channel you already trust. Do not bind because the emails
      or names match: either can belong to someone else.
 
    Then run this against the production database (connect as in `OSAI.md`,
@@ -120,8 +222,9 @@ store (not from a command line, where other processes can read it).
    forum creates it itself (`CREATE UNIQUE INDEX IF NOT EXISTS`) at the first
    chat sign-in, before it looks up or creates the account; no migration does. The line above
    creates it early because you bind before the forum has run with sign-in on. Find a forum id with
-   `SELECT _id FROM "Users" WHERE username = '...'`, and a chat id in the
-   Mattermost System Console (Users) or with `mmctl user search <name> --json`.
+   `SELECT _id FROM "Users" WHERE username = '...'`; the chat operator looks up
+   a chat id in the Mattermost System Console (Users) or with
+   `mmctl user search <name> --json` and passes it on.
    At their next sign-in the account takes the chat's username and display name.
    Existing forum admins stay admins once bound.
 3. **Set the variables** above in Vercel and redeploy (environment changes take
