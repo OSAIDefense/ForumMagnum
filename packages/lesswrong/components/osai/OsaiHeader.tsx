@@ -91,12 +91,17 @@ export const OsaiHeaderBrand = () => {
   const { forumType } = useForumType();
   const mainSiteUrl = mainSiteUrlSetting.get(forumType);
 
+  const brand = <>
+    <OsaiLogo size={32} />
+    <span><span className={classes.osai}>OSAI</span><span className={classes.defense}>Defense</span></span>
+  </>;
+
   return <div className={classes.root}>
-    <Link to="/" className={classes.brand} aria-label="OSAI Defense forum, home">
-      <OsaiLogo size={32} />
-      <span><span className={classes.osai}>OSAI</span><span className={classes.defense}>Defense</span></span>
-    </Link>
+    {mainSiteUrl
+      ? <a href={`${mainSiteUrl}/`} className={classes.brand} aria-label="OSAI Defense main site">{brand}</a>
+      : <Link to="/" className={classes.brand} aria-label="OSAI Defense forum, home">{brand}</Link>}
     <nav className={classes.links} aria-label="OSAI Defense">
+      <Link to="/" className={classes.link}>Forum</Link>
       <Link to={getAllTagsPath()} className={classes.link}>Wiki</Link>
       {mainSiteUrl && <>
         <a href={`${mainSiteUrl}/policy-tracker/`} className={classes.link}>Policy tracker</a>
