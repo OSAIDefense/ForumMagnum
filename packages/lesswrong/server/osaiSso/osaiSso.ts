@@ -45,6 +45,7 @@ export type OsaiSsoConfig = NonNullable<ReturnType<typeof getOsaiSsoConfig>>;
  */
 export function validateReturnUrl(raw: string | null | undefined, config: OsaiSsoConfig): string {
   const fallback = `${config.forumUrl}/`;
+  // eslint-disable-next-line no-control-regex -- rejecting control characters is the point
   if (!raw || raw.length > 2048 || /[\u0000-\u001f\u007f\\]/.test(raw)) {
     return fallback;
   }

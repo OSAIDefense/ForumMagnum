@@ -20,6 +20,8 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
   `packages/lesswrong/server/mailgun/mailgunSend.ts`).
 - The post editor falls back to Markdown when `HOCUSPOCUS_URL` is unset at
   build time (`packages/lesswrong/components/editor/Editor.tsx`).
+- Optional sign-in through OSAI Defense's chat (Mattermost), off unless its
+  environment variables are set: [OSAI-CHAT-SIGN-IN.md](OSAI-CHAT-SIGN-IN.md).
 - CI: `.github/workflows/osaiChecks.yaml` runs lint and typecheck. Upstream's
   three workflows are disabled in the repository's Actions settings, because
   they need LessWrong's secrets and one deploys LessWrong.
