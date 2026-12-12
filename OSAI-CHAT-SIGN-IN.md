@@ -135,6 +135,28 @@ store (not from a command line, where other processes can read it).
    - Log out ends the chat session too.
    - The Vercel logs show no `OSAI SSO:` errors from the minute cron.
 
+## If a sign-in fails
+
+The person is sent back to the page they started on, still signed out, with
+no message. The reason is only in the logs, as `OSAI SSO: sign-in failed: …`:
+
+- `username "…" already belongs to forum user …`: the chat user is not bound
+  to a forum account, and a forum account already has their chat username. The
+  forum never binds by name or email, so it refuses to create a second account.
+  This also happens if a forum database was copied from another site (staging,
+  a restored backup) and its accounts are bound to that site's chat ids.
+  Remedy: confirm the forum account belongs to this chat user, then bind it
+  with the SQL in "Turn it on", step 2. If an account is bound to the wrong
+  chat id, change the id the same way: back up, verify the identity, then
+  run the `UPDATE` without the `AND services->'osai'->>'id' IS NULL` guard.
+  If it is someone else's account, rename one of the two.
+- `chat account is deactivated`, `forum user … is deleted or banned`: as
+  intended.
+- `no pending sign-in`, `missing code or state mismatch`: the sign-in took
+  over ten minutes, or cookies are blocked. The person tries again.
+- `the chat refused the sign-in`, or an HTTP error from the chat: check the
+  client id, secret, callback URL and `OSAI_CHAT_BACKEND_URL`.
+
 ## Turn it off (rollback)
 
 Remove the `OSAI_*` variables and redeploy, or use Vercel's Instant Rollback to
