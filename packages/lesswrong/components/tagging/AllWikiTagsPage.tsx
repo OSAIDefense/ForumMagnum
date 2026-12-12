@@ -57,6 +57,7 @@ const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
     }
   },
   titleClass: {
+    fontFamily: theme.palette.fonts.headerStack,
     fontSize: "4rem",
     fontWeight: 300,
     marginBottom: 0,

@@ -5,7 +5,7 @@ import { turnstileSiteKeySetting } from '@/lib/instanceSettings';
 interface TurnstileApi {
   render: (element: HTMLElement, options: {
     sitekey: string,
-    size: "flexible",
+    size: "compact",
     appearance: "interaction-only",
     callback: (token: string) => void,
     "expired-callback": () => void,
@@ -60,7 +60,7 @@ const SignupHumanCheck = ({ onToken }: {
       if (unmounted || !containerRef.current) return;
       widgetId = getTurnstile()?.render(containerRef.current, {
         sitekey: siteKey,
-        size: "flexible",
+        size: "compact",
         appearance: "interaction-only",
         callback: (token) => onTokenRef.current(token),
         "expired-callback": () => onTokenRef.current(null),
