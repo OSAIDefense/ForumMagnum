@@ -67,8 +67,11 @@ Vercel environment variables (Production). Mark the secret ones Sensitive.
 | `CRON_SECRET` | required for name sync | Already needed by upstream's crons |
 
 All three required variables turn it on. Setting only some of them, or an
-optional one without them, makes the server refuse to start with an error
-naming the variables, so a half-configured sign-in never goes live.
+optional one without them, makes every page of that deployment fail with HTTP
+500, and the logs say `Chat sign-in is half configured: … not set` (or
+`… set without …`), naming the variables. A half-configured sign-in never goes
+live; open the deployment once after changing these variables, and roll back if
+it shows that error.
 
 Name sync rides on the existing `/api/cron/every-minute` entry in
 `vercel.json`. Vercel runs per-minute crons only on paid plans; on Hobby,
