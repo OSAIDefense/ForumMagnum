@@ -17,10 +17,10 @@ live in forks:
   ("One origin per role", "A. Connect a site to an existing provider",
   "B. Run your own provider").
   The contract this forum implements is pinned at
-  https://github.com/csaftoiu/mattermost/blob/6c8b75e0c9b2322a60923538d856e4097f706692/osai/SSO-CONTRACT.md
+  https://github.com/csaftoiu/mattermost/blob/6a5e3493ce4a0ad473de25bae3ff9b101b7ab117/osai/SSO-CONTRACT.md
   (endpoints, the profiles feed, the sign-out trip, the return-URL rules).
-  Rocket.Chat is §4a there. §0 still says "the three sites, no port"; this
-  forum also accepts the Rocket.Chat site and origins with ports.
+  Rocket.Chat is §4a there. Where §6 names one admin id, this forum's
+  `OSAI_ADMIN_MM_ID` also takes a comma-separated list.
 - Optional Rocket.Chat:
   https://github.com/csaftoiu/Rocket.Chat/blob/osai/upstream-integration/osai/README.md.
 - The main site (osaidefense.org) implements the same `/auth/osai/*`
