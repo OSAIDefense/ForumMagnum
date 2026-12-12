@@ -10,7 +10,8 @@ import { SidebarsContext } from './SidebarsWrapper';
 import withErrorBoundary from '../common/withErrorBoundary';
 import classNames from 'classnames';
 import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
-import { forumHeaderTitleSetting, forumShortTitleSetting } from '@/lib/instanceSettings';
+import { forumHeaderTitleSetting, forumShortTitleSetting, siteThemeSetting } from '@/lib/instanceSettings';
+import { OsaiHeaderBrand, OsaiJoinButton } from '../osai/OsaiHeader';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { useLocation } from '../../lib/routeUtil';
 import SearchBar from "@/components/common/SearchBar";
@@ -370,6 +371,7 @@ const Header = ({
   const getCurrentUser = useGetCurrentUser();
   const currentUserId = useCurrentUserId();
   const isLoggedIn = !!currentUserId;
+  const isOsai = siteThemeSetting.get(forumType) === 'osai';
   const toc = useGetToC();
   const { captureEvent } = useTracking()
   const { notificationsOpened } = useUnreadNotifications();
@@ -506,6 +508,7 @@ const Header = ({
     <SearchBar onSetIsActive={setSearchOpen} searchResultsArea={searchResultsArea} />
 
     {!isLoggedIn && <LWUsersAccountMenu />}
+    {!isLoggedIn && isOsai && <OsaiJoinButton />}
 
     {isLoggedIn && <>
       <div className={searchOpen ? classes.hideMdDown : undefined}>
@@ -576,7 +579,7 @@ const Header = ({
             <div className={classes.toolbar}>
               {navigationMenuButton}
 
-              <Typography className={classNames(classes.title, classes.hideXsDown)} variant="title">
+              {isOsai ? <OsaiHeaderBrand /> : <><Typography className={classNames(classes.title, classes.hideXsDown)} variant="title">
                 <Link to="/" className={classes.titleLink}>
                   {forumHeaderTitleSetting.get(forumType)}
                 </Link>
@@ -586,7 +589,7 @@ const Header = ({
                 <Link to="/" className={classes.titleLink}>
                   {forumShortTitleSetting.get(forumType)}
                 </Link>
-              </Typography>
+              </Typography></>}
               {rightHeaderItemsNode}
             </div>
           </header>

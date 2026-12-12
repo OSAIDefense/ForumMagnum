@@ -7,7 +7,8 @@
  * blend into whatever is behind them (eg the fade at the bottom of a truncated
  * sidenote) can match it.
  *
- * The light "grey" background is OSAI Defense's ivory (upstream: #f8f4ee).
+ * The light "grey" background is OSAI Defense's ivory (upstream: #f8f4ee), and
+ * the header on cream pages is its navy (upstream: rgba(252, 251, 248, 0.65)).
 */
 body {
   background: var(--page-background);
@@ -25,7 +26,7 @@ body.creamBackground.theme-default {
   --page-background: #fcfbf8;
 }
 body.creamBackground.theme-default header {
-  background-color: rgba(252, 251, 248, 0.65) !important;
+  background-color: #0a1730 !important;
 }
 body.whiteBackground.theme-dark {
   color-scheme: dark only;
@@ -53,7 +54,7 @@ body.creamBackground.theme-dark {
     --page-background: #fcfbf8;
   }
   body.creamBackground.theme-auto header {
-    background-color: rgba(252, 251, 248, 0.65) !important;
+    background-color: #0a1730 !important;
   }
 }
 @media (prefers-color-scheme: dark) {

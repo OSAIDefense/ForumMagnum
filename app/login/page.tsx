@@ -19,10 +19,10 @@ assertRouteAttributes("/login", {
 });
 
 export default async function Page({ searchParams }: {
-  searchParams: Promise<{ returnTo?: string }>
+  searchParams: Promise<{ returnTo?: string, signup?: string }>
 }) {
-  const { returnTo } = await searchParams;
+  const { returnTo, signup } = await searchParams;
   return <RouteRoot>
-    <LoginPage returnTo={returnTo} />
+    <LoginPage returnTo={returnTo} signup={!!signup} />
   </RouteRoot>;
 }

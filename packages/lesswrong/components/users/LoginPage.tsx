@@ -15,7 +15,7 @@ const styles = defineStyles("LoginPage", (theme: ThemeType) => ({
   },
 }));
 
-const LoginPage = ({ returnTo }: { returnTo?: string }) => {
+const LoginPage = ({ returnTo, signup }: { returnTo?: string, signup?: boolean }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const navigate = useNavigate();
@@ -38,7 +38,7 @@ const LoginPage = ({ returnTo }: { returnTo?: string }) => {
     return <div />;
   } else {
     return <div className={classes.root}>
-      <LoginForm returnTo={returnTo} />
+      <LoginForm returnTo={returnTo} startingState={signup ? "signup" : "login"} />
     </div>;
   }
 }
