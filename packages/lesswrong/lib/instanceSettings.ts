@@ -312,6 +312,8 @@ export const narrationEnabledSetting = new PublicInstanceSetting<boolean>('narra
 // everyone starts near 0 karma they throttle everyone. Limits driven by
 // downvotes stay on either way.
 export const newcomerRateLimitsSetting = new PublicInstanceSetting<boolean>('newcomerRateLimits', true, "optional");
+// Offer OSAI Defense's mailing list on the sign-up form (server/osaiUpdates.ts).
+export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('osaiUpdatesCheckbox', false, "optional");
 // Sign-in providers shown on the login form. Each needs its oAuth.* server
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
