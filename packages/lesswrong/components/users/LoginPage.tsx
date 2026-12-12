@@ -12,7 +12,7 @@ const styles = defineStyles("LoginPage", (theme: ThemeType) => ({
     display: "flex",
     justifyContent: "center",
     alignItems: "flex-start",
-    minHeight: "100vh",
+    minHeight: "calc(100vh - var(--header-height))",
   },
 }));
 

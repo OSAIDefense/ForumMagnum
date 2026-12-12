@@ -6,16 +6,23 @@ import { siteThemeSetting } from '@/lib/instanceSettings';
 import { osaiNavy, osaiNavyAccent, osaiNavyText } from './osaiColors';
 import OpenNetwork from './OpenNetwork';
 
+const fullHeight = 'calc(100vh - var(--header-height))';
+
 const styles = defineStyles('LoginLayout', (theme: ThemeType) => ({
   root: {
     display: 'flex',
     alignItems: 'stretch',
+    flexShrink: 0,
     width: '100%',
-    minHeight: 'calc(100vh - 64px)',
+    minHeight: fullHeight,
+    // Cancels the page padding (see RouteRootClient), so the panel meets the header.
+    marginTop: -theme.spacing.mainLayoutPaddingTop,
     background: theme.palette.background.default,
     fontFamily: theme.palette.fonts.sansSerifStack,
     [breakpoints.down('sm')]: {
       display: 'block',
+      width: 'calc(100% + 16px)',
+      margin: '-10px -8px 0',
     },
   },
   panel: {
@@ -37,6 +44,11 @@ const styles = defineStyles('LoginLayout', (theme: ThemeType) => ({
     inset: 0,
     width: '100%',
     height: '100%',
+    // Fades out behind the words.
+    maskImage: 'linear-gradient(100deg, rgba(0,0,0,0.12) 45%, #000 85%)',
+    [breakpoints.down('sm')]: {
+      maskImage: 'linear-gradient(90deg, #000, rgba(0,0,0,0.12) 25%, rgba(0,0,0,0.12) 75%, #000)',
+    },
   },
   content: {
     position: 'relative',
@@ -124,7 +136,9 @@ const styles = defineStyles('LoginLayout', (theme: ThemeType) => ({
       padding: 0,
     },
     '& h1': {
-      fontSize: 30,
+      fontFamily: theme.palette.fonts.headerStack,
+      fontSize: 32,
+      color: theme.palette.text.normal,
     },
     '& h1 + p': {
       fontSize: 16,
