@@ -4,6 +4,7 @@ import { useCurrentUser } from '../common/withUser';
 import { useNavigate } from '../../lib/routeUtil';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import LoginForm from "./LoginForm";
+import LoginLayout from '../osai/LoginLayout';
 import { sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
 
 const styles = defineStyles("LoginPage", (theme: ThemeType) => ({
@@ -11,7 +12,7 @@ const styles = defineStyles("LoginPage", (theme: ThemeType) => ({
     display: "flex",
     justifyContent: "center",
     alignItems: "flex-start",
-    height: "100vh",
+    minHeight: "calc(100vh - var(--header-height))",
   },
 }));
 
@@ -38,7 +39,7 @@ const LoginPage = ({ returnTo, signup }: { returnTo?: string, signup?: boolean }
     return <div />;
   } else {
     return <div className={classes.root}>
-      <LoginForm returnTo={returnTo} startingState={signup ? "signup" : "login"} />
+      <LoginLayout><LoginForm returnTo={returnTo} startingState={signup ? "signup" : "login"} /></LoginLayout>
     </div>;
   }
 }
