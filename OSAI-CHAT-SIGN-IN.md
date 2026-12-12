@@ -73,9 +73,10 @@ naming the variables, so a half-configured sign-in never goes live.
 Name sync rides on the existing `/api/cron/every-minute` entry in
 `vercel.json`. Vercel runs per-minute crons only on paid plans; on Hobby,
 crons run at most once a day, and names then update on each sign-in only. Check
-**Settings → Cron Jobs** in Vercel after deploying. Elsewhere, call it every
-minute yourself:
-`curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<forum>/api/cron/every-minute`.
+**Settings → Cron Jobs** in Vercel after deploying. Elsewhere, have a scheduler
+call `GET https://<forum>/api/cron/every-minute` every minute with the header
+`Authorization: Bearer <CRON_SECRET>`, taking the secret from its own secret
+store (not from a command line, where other processes can read it).
 
 ## Turn it on
 
@@ -86,9 +87,19 @@ minute yourself:
    nobody can use a forum password. A person's first chat sign-in creates a new
    forum account unless their existing one is bound to their chat user id; if
    their chat username is already a forum username, sign-in fails until that
-   account is bound or renamed. Bind at least one admin before enabling. Run
-   this against the production database (connect as in `OSAI.md`, step 5 of
-   "Merge upstream"), once per person:
+   account is bound or renamed. Bind at least one admin before enabling.
+
+   Before binding:
+   - **Back up the database**, e.g. take a Neon branch or `pg_dump` of
+     production, so a wrong binding can be undone.
+   - **Verify each identity.** Confirm that the chat user and the forum account
+     belong to the same person, for example by having them tell you their chat
+     user id from the chat's profile while signed in to the forum account, or
+     through another channel you already trust. Do not bind because the emails
+     or names match: either can belong to someone else.
+
+   Then run this against the production database (connect as in `OSAI.md`,
+   step 5 of "Merge upstream"), once per person:
    ```sql
    \set forum_id 'the forum user _id (17 characters)'
    \set chat_id 'the Mattermost user id (26 characters)'
@@ -102,7 +113,10 @@ minute yourself:
    COMMIT;
    ```
    Expect `UPDATE 1`; the index refuses a chat id that is already bound to
-   someone else. Find a forum id with
+   someone else. The unique index is required, also on a fresh install: the
+   forum creates it itself (`CREATE UNIQUE INDEX IF NOT EXISTS`) at the first
+   chat sign-in, before it looks up or creates the account; no migration does. The line above
+   creates it early because you bind before the forum has run with sign-in on. Find a forum id with
    `SELECT _id FROM "Users" WHERE username = '...'`, and a chat id in the
    Mattermost System Console (Users) or with `mmctl user search <name> --json`.
    At their next sign-in the account takes the chat's username and display name.
