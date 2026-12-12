@@ -60,6 +60,14 @@ export const prodOsai = {
   turnstileSiteKey: (process.env.TURNSTILE_SECRET_KEY && process.env.TURNSTILE_SITE_KEY) || null,
   // Show personal blogposts on the home page; nobody promotes to frontpage daily yet.
   personalBlogDefaultFilterMode: "Default",
+  // One name for the wiki, matching "community wiki" on osaidefense.org.
+  wikiLabels: {
+    section: "Wiki",
+    page: "Wiki page",
+    pages: "Wiki pages",
+    tag: "Tag",
+    tags: "Tags",
+  },
   // Empty: the default is LessWrong's Intercom workspace, which would receive
   // our users' names and email addresses.
   intercomAppId: "",

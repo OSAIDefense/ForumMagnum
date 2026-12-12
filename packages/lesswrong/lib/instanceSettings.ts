@@ -336,6 +336,15 @@ export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('os
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
 export const lessWrongCommunityContentSetting = new PublicInstanceSetting<boolean>('lessWrongCommunityContent', true, "optional");
+// Visitor-facing names for the wiki and its tags (lib/wikiLabels.ts). Null
+// keeps LessWrong's "Concepts" and "Wikitag".
+export const wikiLabelsSetting = new PublicInstanceSetting<{
+  section: string,
+  page: string,
+  pages: string,
+  tag: string,
+  tags: string,
+} | null>('wikiLabels', null, "optional");
 
 // these are deprecated, but preserved for now in case we want to revert
 // export const annualReviewStart = new PublicInstanceSetting('annualReview.start', "2021-11-30", "optional")
