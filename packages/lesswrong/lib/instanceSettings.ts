@@ -336,6 +336,10 @@ export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('os
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
 export const lessWrongCommunityContentSetting = new PublicInstanceSetting<boolean>('lessWrongCommunityContent', true, "optional");
+// Put every published post on the frontpage, unless its author unticks
+// "Moderators may promote to Frontpage" (lib/collections/posts/frontpageEveryPost.ts).
+// Off: moderators promote posts by hand, as on LessWrong.
+export const frontpageEveryPostSetting = new PublicInstanceSetting<boolean>('frontpageEveryPost', false, "optional");
 // Visitor-facing names for the wiki and its tags (lib/wikiLabels.ts). Null
 // keeps LessWrong's "Concepts" and "Wikitag".
 export const wikiLabelsSetting = new PublicInstanceSetting<{

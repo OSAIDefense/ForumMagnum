@@ -58,7 +58,9 @@ export const prodOsai = {
   narrationEnabled: false,
   // Sign-up spam check. Off unless both keys are set.
   turnstileSiteKey: (process.env.TURNSTILE_SECRET_KEY && process.env.TURNSTILE_SITE_KEY) || null,
-  // Show personal blogposts on the home page; nobody promotes to frontpage daily yet.
+  // Every published post goes on the frontpage; moderators only pick Curated.
+  frontpageEveryPost: true,
+  // Posts whose authors opt out of the frontpage still show on the home page.
   personalBlogDefaultFilterMode: "Default",
   // One name for the wiki, matching "community wiki" on osaidefense.org.
   wikiLabels: {
