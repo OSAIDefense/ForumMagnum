@@ -1,4 +1,4 @@
-import type { ForumTypeString } from "@/lib/instanceSettings";
+import { osaiChatSignInSetting, type ForumTypeString } from "@/lib/instanceSettings";
 import React from 'react'
 import { randomBytes } from "crypto";
 import sha1 from 'crypto-js/sha1';
@@ -143,8 +143,17 @@ export const loginDataGraphQLTypeDefs = gql`
   }
 `
 
+// With chat sign-in on (OSAI-CHAT-SIGN-IN.md), accounts, sign-in and password
+// resets belong to the chat.
+function assertLocalAccounts(forumType: ForumTypeString) {
+  if (osaiChatSignInSetting.get(forumType)) {
+    throw new Error("Sign in and create accounts through the OSAI Defense chat.");
+  }
+}
+
 export const loginDataGraphQLMutations = {
   async login(root: void, { username, password }: {username: string, password: string}, { headers, forumType }: ResolverContext) {
+    assertLocalAccounts(forumType);
     const ip = getClientIP(headers);
     await assertLoginNotThrottled(username, ip);
     const result = await authenticateWithPassword(username, password);
@@ -178,6 +187,7 @@ export const loginDataGraphQLMutations = {
     }
   },
   async signup(root: void, args: AnyBecauseTodo, context: ResolverContext) {
+    assertLocalAccounts(context.forumType);
     const { email, username, password, subscribeToCurated, reCaptchaToken, abTestKey } = args;
     
     if (!email || !username || !password) throw Error("Email, Username and Password are all required for signup")
@@ -251,6 +261,7 @@ export const loginDataGraphQLMutations = {
     }
   },
   async resetPassword(root: void, { email }: {email: string}, context: ResolverContext) {
+    assertLocalAccounts(context.forumType);
     if (!email) throw Error("Email is required for resetting passwords")
     const user = await userFindOneByEmail(email)
     if (!user) throw Error("Can't find user with given email address")

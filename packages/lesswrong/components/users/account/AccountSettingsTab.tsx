@@ -1,5 +1,6 @@
 import React from 'react';
 import { isFriendlyUI } from '@/themes/forumTheme';
+import { useOsaiChatSignIn } from '@/components/osai/OsaiChatSignIn';
 import { hasAccountDeletionFlow } from '@/lib/betas';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import SettingsSection from './SettingsSection';
@@ -8,6 +9,13 @@ import type { SettingsTabProps } from './settingsTabTypes';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('AccountSettingsTab', (theme: ThemeType) => ({
+  chatName: {
+    padding: '12px 0',
+    fontSize: 13,
+    fontFamily: theme.typography.fontFamily,
+    color: theme.palette.grey[700],
+    lineHeight: 1.45,
+  },
   resetButtonWrapper: {
     padding: '12px 0',
   },
@@ -70,6 +78,7 @@ const AccountSettingsTab = ({
   accountManagement,
 }: AccountSettingsTabProps) => {
   const classes = useStyles(styles);
+  const chatSignIn = useOsaiChatSignIn();
 
   const deactivated = !!settings.deleted;
 
@@ -84,7 +93,11 @@ const AccountSettingsTab = ({
   return (
     <div>
       <SettingsSection title="Basic Info">
-        {!isFriendlyUI() && (
+        {chatSignIn && <div className={classes.chatName}>
+          Display name: <strong>{settings.displayName}</strong>.{" "}
+          Your username and display name come from your <a href={`${chatSignIn.chatUrl}/`}>OSAI Defense chat</a> profile; change them there.
+        </div>}
+        {!isFriendlyUI() && !chatSignIn && (
           <ExplicitSaveTextSetting
             label="Display name"
             description="The name shown on your posts and comments. Can only be changed a limited number of times."
@@ -104,7 +117,7 @@ const AccountSettingsTab = ({
         />
       </SettingsSection>
 
-      {isCurrentUser && <SettingsSection title="Security">
+      {isCurrentUser && !chatSignIn && <SettingsSection title="Security">
           <div className={classes.resetButtonWrapper}>
             <Button
               className={classes.resetButton}

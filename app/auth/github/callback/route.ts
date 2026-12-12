@@ -1,6 +1,7 @@
 import { getForumTypeForRequest } from "@/server/utils/requestUtil";
 import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/context";
 import { NextRequest, NextResponse } from 'next/server';
+import { osaiChatSignInSetting } from '@/lib/instanceSettings';
 import { cookies } from 'next/headers';
 import { exchangeCodeForTokens, fetchGitHubUserProfile, getGitHubPrimaryEmail } from '@/lib/auth/githubOAuth';
 import { getOrCreateGitHubUser } from '@/server/authentication/githubAccounts';
@@ -12,6 +13,8 @@ import { getLoginErrorUrl, getLoginWarningUrl, loginErrorCodes, loginWarningCode
 
 
 export async function GET(request: NextRequest) {
+  // Chat sign-in replaces local accounts (OSAI-CHAT-SIGN-IN.md).
+  if (osaiChatSignInSetting.get(getForumTypeForRequest(request))) return new Response("Not found", { status: 404 });
   const siteUrl = getSiteUrlFromReq(request);
   const searchParams = request.nextUrl.searchParams;
   const code = searchParams.get('code');

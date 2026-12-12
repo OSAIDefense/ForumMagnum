@@ -1,7 +1,7 @@
 import { invalidatePostPageCache } from '@/server/postPageCache/invalidatePostPageCache';
 import schema from "@/lib/collections/users/newSchema";
 import { parseCommentNotificationFilter } from "@/lib/collections/users/commentNotificationFilter";
-import { isElasticEnabled } from "@/lib/instanceSettings";
+import { isElasticEnabled, osaiChatSignInSetting } from "@/lib/instanceSettings";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { userCanDo, userOwns } from "@/lib/vulcan-users/permissions";
 import { updateCountOfReferencesOnOtherCollectionsAfterCreate, updateCountOfReferencesOnOtherCollectionsAfterUpdate } from "@/server/callbacks/countOfReferenceCallbacks";
@@ -18,8 +18,10 @@ import { getLegacyCreateCallbackProps, getLegacyUpdateCallbackProps, insertAndRe
 import gql from "graphql-tag";
 import cloneDeep from "lodash/cloneDeep";
 
-function newCheck() {
-  return true;
+function newCheck(user: DbUser | null, document: CreateUserDataInput | null, context: ResolverContext) {
+  // With chat sign-in on, accounts come only from it (server/osaiSso), which
+  // calls createUser directly.
+  return !osaiChatSignInSetting.get(context.forumType);
 }
 
 function validateCommentNotificationFilter(filter: string | null | undefined) {
@@ -28,8 +30,14 @@ function validateCommentNotificationFilter(filter: string | null | undefined) {
   if (!result.valid) throw new Error(result.error);
 }
 
-function editCheck(user: DbUser | null, document: DbUser) {
+function editCheck(user: DbUser | null, document: DbUser, context: ResolverContext, previewDocument: DbUser) {
   if (!user || !document)
+    return false;
+
+  // With chat sign-in on, usernames and display names come only from the chat
+  // (server/osaiSso writes them directly), for admins too.
+  if (osaiChatSignInSetting.get(context.forumType)
+    && (previewDocument.username !== document.username || previewDocument.displayName !== document.displayName))
     return false;
 
   if (userCanDo(user, 'alignment.sidebar'))

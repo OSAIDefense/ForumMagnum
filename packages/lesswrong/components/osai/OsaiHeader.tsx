@@ -5,6 +5,8 @@ import { breakpoints } from '@/lib/breakpoints';
 import { mainSiteUrlSetting } from '@/lib/instanceSettings';
 import { getAllTagsPath } from '@/lib/pathConstants';
 import { Link } from '@/lib/reactRouterWrapper';
+import { useLocation } from '@/lib/routeUtil';
+import { osaiAccountLinkProps, useOsaiChatSignIn } from './OsaiChatSignIn';
 import { osaiNavyText } from './osaiColors';
 import OsaiLogo from './OsaiLogo';
 
@@ -90,6 +92,7 @@ export const OsaiHeaderBrand = () => {
   const classes = useStyles(styles);
   const { forumType } = useForumType();
   const mainSiteUrl = mainSiteUrlSetting.get(forumType);
+  const chatSignIn = useOsaiChatSignIn();
 
   const brand = <>
     <OsaiLogo size={32} />
@@ -107,11 +110,17 @@ export const OsaiHeaderBrand = () => {
         <a href={`${mainSiteUrl}/policy-tracker/`} className={classes.link}>Policy tracker</a>
         <a href={`${mainSiteUrl}/`} className={classes.link}>Main site</a>
       </>}
+      {chatSignIn && <a href={`${chatSignIn.chatUrl}/`} className={classes.link}>Mattermost</a>}
+      {chatSignIn?.rocketUrl && <a href={`${chatSignIn.rocketUrl}/`} className={classes.link}>Rocket.Chat</a>}
     </nav>
   </div>;
 };
 
 export const OsaiJoinButton = () => {
   const classes = useStyles(styles);
+  const { location } = useLocation();
+  if (useOsaiChatSignIn()) {
+    return <a className={classes.join} {...osaiAccountLinkProps("signup", `${location.pathname}${location.search}`)}>Join</a>;
+  }
   return <Link to="/login?signup=true" className={classes.join}>Join</Link>;
 };

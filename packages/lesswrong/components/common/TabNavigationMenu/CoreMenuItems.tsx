@@ -9,12 +9,15 @@ import { allPostsIcon } from '../../icons/allPostsIcon';
 import { AboutQuestionIcon } from '../../icons/aboutQuestionIcon';
 
 import TabNavigationItem from './TabNavigationItem';
+import ForumIcon from '../ForumIcon';
+import { useOsaiChatSignIn } from '../../osai/OsaiChatSignIn';
 
 // The navigation for a site with lessWrongCommunityContent off: only pages
 // that hold the site's own content.
 const CoreMenuItems = () => {
   const { forumType } = useForumType();
   const intro = homeIntroSetting.get(forumType);
+  const chatSignIn = useOsaiChatSignIn();
   return <>
     <TabNavigationItem
       id="home"
@@ -43,6 +46,18 @@ const CoreMenuItems = () => {
       shortTitle="About"
       link={intro.aboutUrl}
       icon={<AboutQuestionIcon />}
+    />}
+    {chatSignIn && <TabNavigationItem
+      id="osaiChat"
+      title="Mattermost"
+      link={`${chatSignIn.chatUrl}/`}
+      icon={<ForumIcon icon="ChatBubbleLeftRight" />}
+    />}
+    {chatSignIn?.rocketUrl && <TabNavigationItem
+      id="osaiRocket"
+      title="Rocket.Chat"
+      link={`${chatSignIn.rocketUrl}/`}
+      icon={<ForumIcon icon="Comment" />}
     />}
   </>;
 };

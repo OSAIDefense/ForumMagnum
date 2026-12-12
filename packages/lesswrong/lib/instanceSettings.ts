@@ -331,6 +331,15 @@ export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('os
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
 export const lessWrongCommunityContentSetting = new PublicInstanceSetting<boolean>('lessWrongCommunityContent', true, "optional");
+// Sign in through OSAI Defense's chat (Mattermost) instead of local accounts
+// (OSAI-CHAT-SIGN-IN.md, server/osaiSso). Null keeps the forum's own accounts.
+// Origins without a trailing slash.
+export const osaiChatSignInSetting = new PublicInstanceSetting<{
+  chatUrl: string,
+  forumUrl: string,
+  websiteUrl: string,
+  rocketUrl: string | null,
+} | null>('osaiChatSignIn', null, "optional");
 
 // these are deprecated, but preserved for now in case we want to revert
 // export const annualReviewStart = new PublicInstanceSetting('annualReview.start', "2021-11-30", "optional")

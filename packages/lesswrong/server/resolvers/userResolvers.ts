@@ -1,4 +1,5 @@
 import { slugify } from '@/lib/utils/slugify';
+import { osaiChatSignInSetting } from "@/lib/instanceSettings";
 import pick from 'lodash/pick';
 import SimpleSchema from '@/lib/utils/simpleSchema';
 import { getUserEmail, userCanEditUser } from "../../lib/collections/users/helpers";
@@ -146,6 +147,10 @@ const MERGE_ACCOUNTS_MUTATION_BUDGET_MS = 60 * 1000;
 
 export const graphqlMutations = {
   async NewUserCompleteProfile(root: void, { username, email, subscribeToDigest, acceptedTos }: NewUserUpdates, context: ResolverContext) {
+    // With chat sign-in on, usernames come only from the chat.
+    if (osaiChatSignInSetting.get(context.forumType)) {
+      throw new Error('Change your name in the OSAI Defense chat.')
+    }
     const { currentUser } = context;
     if (!currentUser) {
       throw new Error('Cannot change username without being logged in')

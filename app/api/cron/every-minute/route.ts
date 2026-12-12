@@ -3,7 +3,8 @@ import { createAnonymousContext } from '@/server/vulcan-lib/createContexts';
 import type { NextRequest } from 'next/server';
 import { checkCronRequestAuthorization } from '@/server/utils/cronAuth';
 import { sendCurationEmails } from '@/server/curationEmails/cron';
-import { testServerSetting } from '@/lib/instanceSettings';
+import { osaiChatSignInSetting, testServerSetting } from '@/lib/instanceSettings';
+import { syncProfilesFromChat } from '@/server/osaiSso/osaiSso';
 import { usesCurationEmailsCron } from '@/lib/betas';
 import { dispatchPendingEvents } from '@/server/debouncer';
 import { checkAndSendUpcomingEventEmails } from '@/server/eventReminders';
@@ -41,6 +42,11 @@ export async function GET(request: NextRequest) {
 
   if (!isTestServer) {
     tasks.push(getLockOrAbort('retryStalledLlmRuns', retryStalledLlmRuns));
+  }
+
+  // Pull name changes from the OSAI Defense chat (OSAI-CHAT-SIGN-IN.md)
+  if (osaiChatSignInSetting.get(context.forumType)) {
+    tasks.push(getLockOrAbort('osaiProfileSync', () => syncProfilesFromChat(context.forumType)));
   }
 
   // Update score active documents (runs regardless of test server setting)

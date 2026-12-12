@@ -9,7 +9,11 @@
 //
 // SITE_URL is a bare host name, the same convention the mutations that read
 // it use.
+import { osaiChatSignInFromEnv } from "../osaiSso/chatSignInEnv";
+
 const siteHost = process.env.SITE_URL ?? "forum.osaidefense.org";
+// OSAI_WWW_URL points a staging forum at a staging main site.
+const mainSiteUrl = process.env.OSAI_WWW_URL?.replace(/\/+$/, "") || "https://osaidefense.org";
 
 export const prodOsai = {
   forumType: "LessWrong",
@@ -36,7 +40,7 @@ export const prodOsai = {
   recombee: {
     enabled: false,
   },
-  mainSiteUrl: "https://osaidefense.org",
+  mainSiteUrl,
   homeIntro: {
     title: "Join the debate over open models",
     text: "Anyone can read. Create a free account to post, reply and vote.",
@@ -81,4 +85,7 @@ export const prodOsai = {
   oAuthLoginProviders: [],
   // Only offered once the key that connects it to osaidefense.org is set.
   osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
+  // Sign in through the chat instead of local accounts. Off unless its
+  // environment variables are set (OSAI-CHAT-SIGN-IN.md).
+  osaiChatSignIn: osaiChatSignInFromEnv({ forumUrl: `https://${siteHost}`, websiteUrl: mainSiteUrl }),
 };

@@ -1,5 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { MouseEvent, useContext } from 'react';
+import { osaiAccountHref, useOsaiChatSignIn } from '../osai/OsaiChatSignIn';
 import { Link } from '../../lib/reactRouterWrapper';
 import { userCanDo, userCanQuickTake, userIsMemberOf } from '../../lib/vulcan-users/permissions';
 import { userGetDisplayName, userGetProfileUrl, userCanPost } from '../../lib/collections/users/helpers';
@@ -108,6 +109,7 @@ const UsersMenu = () => {
   const {openDialog} = useDialog();
   const {disableNoKibitz, setDisableNoKibitz} = useContext(DisableNoKibitzContext );
   const {toggleOn, toggleOff} = useAdminToggle();
+  const chatSignIn = useOsaiChatSignIn();
   const [cookies, setCookie, removeCookie] = useCookiesWithConsent([HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE]);
 
   if (!currentUser) return null;
@@ -277,6 +279,11 @@ const UsersMenu = () => {
               icon="Settings"
               iconClassName={classes.icon}
             />
+            {chatSignIn && <DropdownItem
+              title="Name & OSAI account"
+              to={osaiAccountHref("account")}
+              rawLink
+            />}
 
             {currentUser.isAdmin && <DropdownItem
               title="Admin pages"

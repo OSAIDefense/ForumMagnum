@@ -1,4 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
+import { withOsaiChatSignIn } from '../osai/OsaiChatSignIn';
 import React, { useCallback, useRef, useState } from 'react';
 import { oAuthLoginProvidersSetting, osaiUpdatesCheckboxSetting, reCaptchaSiteKey } from '../../lib/instanceSettings';
 import { useMutation } from "@apollo/client/react";
@@ -292,5 +293,4 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
   </ContentStyles>;
 }
 
-export default LoginForm;
-
+export default withOsaiChatSignIn(LoginForm);

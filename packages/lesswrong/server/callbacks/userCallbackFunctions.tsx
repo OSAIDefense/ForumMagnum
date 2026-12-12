@@ -2,7 +2,7 @@ import type { ForumTypeString } from '@/lib/instanceSettings';
 import React from "react";
 import Users from "@/server/collections/users/collection";
 import { isAnyTest } from "@/lib/executionEnvironment";
-import { forumTitleSetting, recombeeEnabledSetting } from '@/lib/instanceSettings';
+import { forumTitleSetting, osaiChatSignInSetting, recombeeEnabledSetting } from '@/lib/instanceSettings';
 import { encodeIntlError } from "@/lib/vulcan-lib/utils";
 import { userIsAdminOrMod, userOwns } from "@/lib/vulcan-users/permissions";
 import { userFindOneByEmail } from "../commonQueries";
@@ -286,7 +286,9 @@ export async function updateDisplayName(data: UpdateUserDataInput, { oldDocument
     if (!data.displayName) {
       throw new Error("You must enter a display name");
     }
-    if (await Users.findOne({displayName: data.displayName})) {
+    // With chat sign-in on, display names are chat nicknames, which need not be
+    // unique (usernames stay unique).
+    if (!osaiChatSignInSetting.get(context.forumType) && await Users.findOne({displayName: data.displayName})) {
       throw new Error("This display name is already taken");
     }
 
