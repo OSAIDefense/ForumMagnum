@@ -198,15 +198,15 @@ const LoginLayout = ({ children }: { children: React.ReactNode }) => {
         <ul className={classes.reasons}>
           <li className={classes.reason}>
             <span className={classes.reasonTitle}>Join the conversation</span>
-            Ask questions, share what you know and vote on the best ideas.
+            <span>Ask questions, share what you know and vote on the best ideas.</span>
           </li>
           <li className={classes.reason}>
             <span className={classes.reasonTitle}>Follow the bills</span>
-            Talk through what Congress and the states are planning, with links to the real text.
+            <span>Talk through what Congress and the states are planning, with links to the real text.</span>
           </li>
           <li className={classes.reason}>
             <span className={classes.reasonTitle}>Help write the wiki</span>
-            Turn what we learn into pages anyone can use.
+            <span>Turn what we learn into pages anyone can use.</span>
           </li>
         </ul>
       </div>

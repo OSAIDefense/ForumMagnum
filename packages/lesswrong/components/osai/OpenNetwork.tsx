@@ -32,10 +32,10 @@ const rows = 9;
 
 /** A grid of points, each nudged by a fixed amount so it looks scattered but never changes. */
 const nodes = Array.from({ length: columns * rows }, (_, i) => {
-  const nudge = (seed: number) => ((i * seed) % 97) / 97 - 0.5;
+  const nudge = (seed: number) => (((i * seed) % 97) / 97) - 0.5;
   return {
-    x: Math.round(((i % columns) + 0.5 + nudge(37) * 0.8) * (width / columns)),
-    y: Math.round((Math.floor(i / columns) + 0.5 + nudge(61) * 0.8) * (height / rows)),
+    x: Math.round(((i % columns) + 0.5 + (nudge(37) * 0.8)) * (width / columns)),
+    y: Math.round((Math.floor(i / columns) + 0.5 + (nudge(61) * 0.8)) * (height / rows)),
     r: 2.5 + (i % 3),
     bright: i % 11 === 4,
   };
