@@ -1,0 +1,297 @@
+.palette, :global(body):has(.palette) {
+  --osai-canvas: light-dark(#f9f6ee, #0d1a31);
+  --osai-paper: light-dark(#fff, #11223f);
+  --osai-ink: light-dark(#0a1730, #f1f5ff);
+  --osai-dim: light-dark(#5b6370, #bcc9df);
+  --osai-line: light-dark(#dedede, #334259);
+  --osai-link: light-dark(#1749cc, #8fb0ff);
+  --osai-hover: light-dark(#fdfcf8, #172b4d);
+  --osai-radius: 16px;
+}
+
+.interior {
+  composes: palette;
+}
+
+@media screen {
+  .interior {
+    background-color: var(--osai-canvas);
+    --osai-page-gap: clamp(8px, 2vw, 28px);
+    --osai-reading-inset: clamp(16px, 3vw, 40px);
+    --osai-reading-title: clamp(2rem, 1.4rem + 2.4vw, 3.125rem);
+  }
+
+  /* Give the existing grid one continuous paper surface. The contents and
+     sidenotes keep their own grid columns and their existing scroll behavior. */
+  .interior :global(.MultiToCLayout-tableOfContents):has(> :global(.MultiToCLayout-content > #postBody), > :global(.MultiToCLayout-content > #postContent > .PostsEditForm-postForm)):not(:global(.MultiToCLayout-onEmbeddedPostPage)):not(:has(:global(.LWPostsPageHeader-rootWithSplashPageHeader)))::before {
+    content: "";
+    grid-area: 1 / 4 / -1 / 5;
+    background: var(--osai-paper);
+    border: 1px solid var(--osai-line);
+    border-radius: var(--osai-radius);
+    pointer-events: none;
+  }
+
+  .interior :global(.MultiToCLayout-tableOfContents):has(> :global(.MultiToCLayout-content > #postBody), > :global(.MultiToCLayout-content > #postContent > .PostsEditForm-postForm)):not(:global(.MultiToCLayout-onEmbeddedPostPage)):not(:has(:global(.LWPostsPageHeader-rootWithSplashPageHeader))) > :global(.MultiToCLayout-content) {
+    min-width: 0;
+    padding-inline: var(--osai-reading-inset);
+  }
+
+  .interior :global(.MultiToCLayout-content) > :is(:global(#postBody), :global(#postContent:has(> .PostsEditForm-postForm))) {
+    padding-top: var(--osai-reading-inset);
+  }
+
+  .interior :global(.MultiToCLayout-content) > :global(#postContent:has(> .PostsEditForm-postForm)) {
+    min-height: calc(100svh - var(--header-height) - 74px);
+    padding-bottom: 24px;
+  }
+
+  .interior :global(.MultiToCLayout-tocFooter) {
+    background-color: var(--osai-canvas);
+  }
+
+  .interior :global(.LWPostsPageHeader-root:not(.LWPostsPageHeader-rootWithSplashPageHeader)) {
+    padding-top: 0;
+    margin-bottom: 32px;
+  }
+
+  .interior :global(.LWPostsPageHeader-root:not(.LWPostsPageHeader-rootWithSplashPageHeader) .LWPostsPageHeader-topRight) {
+    position: static;
+    justify-content: flex-end;
+    margin: -8px 0 16px;
+  }
+
+  .interior :global(.LWPostsPageHeaderTopRight-root) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .interior :is(:global(.LWPostsPageHeaderTopRight-tagList), :global(.LWPostsPageHeaderTopRight-postActionsButton)) {
+    opacity: 1;
+  }
+
+  .interior :is(:global(.LWPostsPageHeader-root:not(.LWPostsPageHeader-rootWithSplashPageHeader) .PostsPageTitle-root), :global(.PostForm-readOnlyTitle), :global(.PostForm-titleWithMetadata .EditTitle-root)) {
+    font-size: var(--osai-reading-title);
+    color: var(--osai-ink);
+    text-wrap: initial;
+    overflow-wrap: anywhere;
+  }
+
+  .interior :global(.PostsPageTitle-lastWord) {
+    display: inline;
+  }
+
+  .interior :is(:global(.PostForm-titleWithMetadata .EditTitle-root), :global(.PostForm-readOnlyTitle)) {
+    margin-top: 12px;
+  }
+
+  .interior :global(.PostForm-metadataRow) {
+    margin-bottom: 36px;
+  }
+
+  .interior :global(.PostsEditForm-postForm .LexicalEditor-editorContainer:not(.LexicalEditor-editorContainerComment)) {
+    background: transparent;
+  }
+
+  .interior :global(.PostsEditForm-postForm) :is(:global(.LexicalContentEditable-placeholder), :global(.Editor-placeholder)) {
+    color: var(--osai-dim);
+  }
+
+  .interior :global(.PostForm-metadataRow) :is(:global(.PostForm-linkpostToggle), :global(.PostForm-linkpostLink)) {
+    color: var(--osai-link);
+    opacity: 1;
+  }
+
+  .interior :global(.PostForm-linkpostToggle):is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+
+  .interior :global(.PostForm-linkpostInputWrapper) {
+    max-width: 100%;
+  }
+
+  .interior :global(.PostForm-linkpostInput) {
+    min-width: 0;
+  }
+
+  .interior :global(.PostForm-linkpostInput)::placeholder {
+    color: var(--osai-dim);
+    opacity: 1;
+  }
+
+  .interior :global(.CommentsListSection-osaiComposer) {
+    background: var(--osai-paper);
+    border-color: var(--osai-line);
+  }
+
+  .interior :is(:global(.PostsPage-betweenPostAndComments), :global(.PostsPage-commentsSection)) {
+    padding-bottom: 24px;
+  }
+
+  .interior :global(.SingleColumnSection-root):has(:global(.DraftsList-draftsHeaderRow)) {
+    background: var(--osai-paper);
+    border: 1px solid var(--osai-line);
+    border-radius: var(--osai-radius);
+    padding: var(--osai-reading-inset);
+  }
+
+  .interior :global(.FriendlyInbox-root) {
+    width: min(1100px, calc(100% - var(--osai-page-gap) * 2));
+    height: calc(100% - var(--osai-page-gap) * 2);
+    margin-block: var(--osai-page-gap);
+  }
+
+  .interior :global(.FriendlyInbox-table) {
+    background: var(--osai-paper);
+    border: 1px solid var(--osai-line);
+    border-radius: var(--osai-radius);
+  }
+
+  .interior :is(:global(.FriendlyInbox-leftColumn), :global(.FriendlyInbox-columnHeader), :global(.FriendlyInbox-navigation), :global(.FriendlyInbox-conversation), :global(.FriendlyConversationItem-root)) {
+    border-color: var(--osai-line);
+  }
+
+  .interior :global(.FriendlyInbox-columnHeader) {
+    color: var(--osai-ink);
+    font: 650 1.375rem / 1.3 "Source Serif 4", Georgia, serif;
+  }
+
+  .interior :global(.FriendlyInbox-actionIcon) {
+    color: var(--osai-link);
+  }
+
+  .interior :is(:global(.FriendlyInbox-emptyStateSubtitle), :global(.FriendlyInboxNavigation-noConversationsMessage)) {
+    color: var(--osai-dim);
+  }
+
+  .interior :global(.FriendlyInbox-emptyStateButton) {
+    background: var(--osai-link);
+    border-radius: 999px;
+    color: light-dark(#fff, #0a1730);
+    padding-inline: 16px;
+    text-transform: none;
+  }
+
+  .interior :global(.FriendlyInbox-emptyStateButton:hover) {
+    background: var(--osai-link);
+    opacity: 0.88;
+  }
+
+  .interior :global(.FriendlyConversationItem-root) {
+    background: transparent;
+  }
+
+  .interior :global(.FriendlyConversationItem-root:hover) {
+    background: var(--osai-hover);
+  }
+
+  .interior :is(:global(.SettingsSection-card), :global(.EditorSettingsSidebar-root)) {
+    background: var(--osai-paper);
+    border-color: var(--osai-line);
+    border-radius: var(--osai-radius);
+    box-shadow: none;
+  }
+
+  .interior :global(.UsersAccount-title) {
+    color: var(--osai-ink);
+  }
+
+  .interior :is(:global(.UsersAccount-subtitle), :global(.SettingsSection-heading), :global(.SettingsSection-description)) {
+    color: var(--osai-dim);
+  }
+
+  .interior :global(.MobileEditorBottomBar-bottomBar) {
+    background: var(--osai-paper);
+    border-color: var(--osai-line);
+  }
+
+  .interior :global(.MessageItem-message) {
+    border-radius: 12px;
+  }
+
+  .interior :global(.MessageItem-message):not(:global(.MessageItem-backgroundIsCurrent), :global(.MessageItem-highlighted)) {
+    background: var(--osai-hover);
+  }
+
+  .interior :global(.ProfilePageUnshared-profileMain) {
+    background: var(--osai-paper);
+    border: 1px solid var(--osai-line);
+    border-radius: var(--osai-radius);
+    width: calc(100% - var(--osai-page-gap) * 2);
+    margin-block: var(--osai-page-gap);
+  }
+
+  :global(body):has(.interior) :global(.NewConversationDialog-paper) {
+    background: var(--osai-paper);
+    border-radius: var(--osai-radius);
+    color: var(--osai-ink);
+  }
+
+  :global(body):has(.interior) :global(.NewConversationDialog-titleRow) {
+    color: var(--osai-ink);
+    font: 650 1.375rem / 1.3 "Source Serif 4", Georgia, serif;
+  }
+
+  :global(body):has(.palette) :global(.NotificationsMenu-drawerPaper) {
+    background: var(--osai-paper);
+  }
+
+  :global(body):has(.palette) :global(.NotificationsMenu-tabBar) {
+    background: var(--osai-hover);
+    border-bottom: 1px solid var(--osai-line);
+  }
+
+  @media (min-width: 960px) {
+    .interior :global(.MultiToCLayout-tableOfContents):has(> :global(.MultiToCLayout-content > #postBody), > :global(.MultiToCLayout-content > #postContent > .PostsEditForm-postForm)):not(:global(.MultiToCLayout-onEmbeddedPostPage)):not(:has(:global(.LWPostsPageHeader-rootWithSplashPageHeader))) {
+      grid-template-columns:
+        0 minmax(160px, 270px) minmax(12px, 0.5fr)
+        minmax(0, 765px) minmax(12px, 30px) max-content minmax(0, 0.5fr);
+    }
+  }
+
+  @media (max-width: 959.95px) {
+    .interior :global(.MultiToCLayout-tableOfContents) {
+      padding-top: 0;
+    }
+  }
+
+  @media (max-width: 599.95px) {
+    /* On phones, the empty sidenote column sits in the outer gutter. */
+    .interior :global(.MultiToCLayout-tableOfContents):has(> :global(.MultiToCLayout-content > #postBody), > :global(.MultiToCLayout-content > #postContent > .PostsEditForm-postForm)):not(:global(.MultiToCLayout-onEmbeddedPostPage)):not(:has(:global(.LWPostsPageHeader-rootWithSplashPageHeader))) {
+      grid-template-columns: 0 0 0 minmax(0, 1fr) 0 0 0;
+    }
+
+    .interior :global(.SectionTitle-root):has(:global(.DraftsList-draftsHeaderRow)) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 0;
+    }
+
+    .interior :global(.SectionTitle-children):has(:global(.DraftsList-draftsHeaderRow)) {
+      margin-inline: 0;
+    }
+
+    .interior :global(.LWPostsPageHeader-root:not(.LWPostsPageHeader-rootWithSplashPageHeader)) {
+      margin-bottom: 24px;
+    }
+
+    .interior :global(.LWPostsPageHeader-authorInfo) {
+      margin-bottom: 0;
+    }
+
+    .interior :global(.LWPostsPageHeader-authorAndSecondaryInfo) {
+      gap: 4px 12px;
+    }
+
+    .interior :global(.LWPostsPageHeader-mobileHeaderVote) {
+      margin-top: 0;
+      align-self: flex-start;
+    }
+
+    .interior :global(.FriendlyInbox-root) {
+      height: auto;
+      min-height: calc(100svh - var(--header-height) - var(--osai-page-gap) * 2);
+    }
+  }
+}
