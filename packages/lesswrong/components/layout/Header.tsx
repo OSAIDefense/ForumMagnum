@@ -388,6 +388,9 @@ const Header = ({
   // The OSAI home rail shows from OSAI_RAIL_MIN_WIDTH, below LessWrong's sidebar breakpoint.
   const menuButtonHiddenClass = osaiHomeRail ? classes.hideRailUp : classes.hideLgUp;
   const sidebarToggleHiddenClass = osaiHomeRail ? classes.hideRailDown : classes.hideMdDown;
+  // LessWrong swaps the sidebar toggle for the drawer button once the header
+  // is fixed; the OSAI home rail stays on screen, so its toggle stays too.
+  const showSidebarToggle = standaloneNavigationPresent && (unFixed || osaiHomeRail);
   const toc = useGetToC();
   const { captureEvent } = useTracking()
   const { notificationsOpened } = useUnreadNotifications();
@@ -470,7 +473,7 @@ const Header = ({
               <IconButton
                 className={classNames(
                   classes.menuButton,
-                  {[menuButtonHiddenClass]: standaloneNavigationPresent && unFixed}
+                  {[menuButtonHiddenClass]: showSidebarToggle}
                 )}
                 color="inherit"
                 aria-label="Menu"
@@ -483,7 +486,7 @@ const Header = ({
               <IconButton
                 className={classNames(
                   classes.menuButton,
-                  {[menuButtonHiddenClass]: standaloneNavigationPresent && unFixed}
+                  {[menuButtonHiddenClass]: showSidebarToggle}
                 )}
                 color="inherit"
                 aria-label="Menu"
@@ -496,7 +499,7 @@ const Header = ({
         : <IconButton
             className={classNames(
               classes.menuButton,
-              {[menuButtonHiddenClass]: standaloneNavigationPresent && unFixed}
+              {[menuButtonHiddenClass]: showSidebarToggle}
             )}
             color="inherit"
             aria-label="Menu"
@@ -505,7 +508,7 @@ const Header = ({
             <ForumIcon icon="Menu" className={classes.icon} />
           </IconButton>
       }
-      {standaloneNavigationPresent && unFixed && <IconButton
+      {showSidebarToggle && <IconButton
         className={classNames(
           classes.menuButton,
           sidebarToggleHiddenClass
