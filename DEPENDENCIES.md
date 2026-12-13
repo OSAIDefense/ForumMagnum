@@ -207,9 +207,10 @@ Other findings:
   and `@graphql-tools/*` 6 to 11, which run at code generation, not in
   production. `@playwright/test` 1.43 downloads browsers without checking
   their authenticity (fixed in Playwright 1.55.1).
-- `fly/hocuspocusServer/`: one high finding, memory exhaustion in `ws`. This
-  server takes WebSocket connections from the internet when collaboration is
-  on. `npm audit fix` there fixes it within range.
+- `fly/hocuspocusServer/`: one high finding, memory exhaustion in `ws`
+  8.22.0. Fixed later the same day by moving `ws` to 8.23.2 in its lockfile;
+  `npm audit` there now reports 0. The fix takes effect when the server is
+  next deployed (`npm run deploy` in that directory).
 - `ckEditor/`: build-time only. The worst is `serialize-javascript` through
   `uglifyjs-webpack-plugin`, which needs that plugin removed. The rest is
   fixable in range.
