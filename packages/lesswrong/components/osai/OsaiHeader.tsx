@@ -85,8 +85,8 @@ const styles = defineStyles('OsaiHeader', (theme: ThemeType) => ({
   },
 }));
 
-/** Logo and links for the left of the header. */
-export const OsaiHeaderBrand = () => {
+/** The logo and wordmark, linking to the main site when there is one. */
+export const OsaiBrandLink = () => {
   const classes = useStyles(styles);
   const { forumType } = useForumType();
   const mainSiteUrl = mainSiteUrlSetting.get(forumType);
@@ -96,10 +96,19 @@ export const OsaiHeaderBrand = () => {
     <span><span className={classes.osai}>OSAI</span><span className={classes.defense} data-osai-wordmark-defense>Defense</span></span>
   </>;
 
+  return mainSiteUrl
+    ? <a href={`${mainSiteUrl}/`} className={classes.brand} aria-label="OSAI Defense main site" data-osai-brand>{brand}</a>
+    : <Link to="/" className={classes.brand} aria-label="OSAI Defense forum, home" data-osai-brand>{brand}</Link>;
+};
+
+/** Logo and links for the left of the header. */
+export const OsaiHeaderBrand = () => {
+  const classes = useStyles(styles);
+  const { forumType } = useForumType();
+  const mainSiteUrl = mainSiteUrlSetting.get(forumType);
+
   return <div className={classes.root}>
-    {mainSiteUrl
-      ? <a href={`${mainSiteUrl}/`} className={classes.brand} aria-label="OSAI Defense main site" data-osai-brand>{brand}</a>
-      : <Link to="/" className={classes.brand} aria-label="OSAI Defense forum, home" data-osai-brand>{brand}</Link>}
+    <OsaiBrandLink />
     <nav className={classes.links} aria-label="OSAI Defense">
       <Link to="/" className={classes.link}>Forum</Link>
       <Link to={getAllTagsPath()} className={classes.link}>Wiki</Link>

@@ -2,19 +2,24 @@
   --header-height: 60px;
 }
 
-/* The menu button and logo head the rail's column: when the header slides
-   up out of view, they slide down by the same amount and stay, and only
-   the rest of the bar leaves. Only while the rail shows, and not while
-   search holds the header open. */
+/* While the rail shows, it runs the full height of the screen with the menu
+   button and logo at its top, and the header bar starts to its right. The
+   header's own button and logo give way to the rail's. The header's wrapper
+   still spans the page, so it lets clicks through to the rail. */
 @media (min-width: 1280px) {
-  :global(body):has(.rail) .masthead :global(.Header-menuButton),
-  :global(body):has(.rail) .masthead [data-osai-brand] {
-    transition: transform 200ms ease-in-out;
+  :global(body):has(.rail) :global(.headroom) {
+    pointer-events: none;
   }
 
-  :global(body):has(.rail) :global(.Header-headroom:not(.Header-headroomPinnedOpen) .headroom--unpinned) .masthead :global(.Header-menuButton),
-  :global(body):has(.rail) :global(.Header-headroom:not(.Header-headroomPinnedOpen) .headroom--unpinned) .masthead [data-osai-brand] {
-    transform: translateY(var(--header-height));
+  :global(body):has(.rail) .masthead {
+    pointer-events: auto;
+    margin-left: 256px;
+    width: calc(100% - 256px);
+  }
+
+  :global(body):has(.rail) .masthead :global(.Header-menuButton),
+  :global(body):has(.rail) .masthead [data-osai-brand] {
+    display: none;
   }
 }
 
@@ -93,6 +98,38 @@
 
 .shell[data-sidebar-hidden] {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.railTop {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  height: var(--header-height);
+  margin: calc(-18px - var(--header-height)) -14px 18px;
+  padding-left: 8px;
+}
+
+.railMenuButton {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.railMenuButton:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.railMenuButton svg {
+  width: 24px;
+  height: 24px;
 }
 
 .rail {

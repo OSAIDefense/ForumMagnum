@@ -1,5 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
-import React, { use, createContext, useContext, useState, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { Link } from '../../lib/reactRouterWrapper';
 import Headroom from '../../lib/react-headroom'
@@ -36,9 +36,7 @@ import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_FUNDRAISER_BANNER_COOKIE } from '@/lib/cookies/cookies';
 import { useStyles, defineStyles } from '../hooks/useStyles';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
-import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProvider';
-import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
-import { gql } from '@/lib/generated/gql-codegen';
+import { useToggleNavigationSidebar } from './useToggleNavigationSidebar';
 import { breakpoints } from '@/lib/breakpoints';
 
 /** Height of the fundraiser banner */
@@ -331,16 +329,6 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
   },
 }));
 
-const UsersCurrentUpdateMutation = gql(`
-  mutation updateUserLayout($selector: SelectorInput!, $data: UpdateUserDataInput!) {
-    updateUser(selector: $selector, data: $data) {
-      data {
-        ...UsersCurrent
-      }
-    }
-  }
-`);
-
 const subscribeHydration = () => () => {};
 const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
@@ -397,21 +385,7 @@ const Header = ({
   const { pathname, hash } = useLocation();
   let headerStyle = { ...(backgroundColor ? { backgroundColor } : {}) };
 
-  const { hideNavigationSidebar, setHideNavigationSidebar } = use(HideNavigationSidebarContext)!;
-  const [updateUserNoCache] = useMutationNoCache(UsersCurrentUpdateMutation);
-  const toggleStandaloneNavigation = useCallback(() => {
-    if (currentUserId) {
-      void updateUserNoCache({
-        variables: {
-          selector: { _id: currentUserId },
-          data: {
-            hideNavigationSidebar: !hideNavigationSidebar
-          }
-        }
-      })
-    }
-    setHideNavigationSidebar(!hideNavigationSidebar);
-  }, [updateUserNoCache, currentUserId, setHideNavigationSidebar, hideNavigationSidebar]);
+  const toggleStandaloneNavigation = useToggleNavigationSidebar();
 
 
   useEffect(() => {
