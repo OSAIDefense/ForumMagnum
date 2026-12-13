@@ -159,6 +159,21 @@ const styles = defineStyles('LoginLayout', (theme: ThemeType) => ({
         boxShadow: `0 0 0 3px ${theme.palette.background.primaryTranslucent}`,
       },
     },
+    // Comes after the rule above so it wins: the eye button needs room inside the field.
+    '& .LoginForm-passwordField': {
+      marginBottom: 12,
+      '& input': {
+        marginBottom: 0,
+        paddingRight: 48,
+      },
+    },
+    '& .LoginForm-showPassword': {
+      width: 48,
+      color: theme.palette.grey[600],
+      '&:hover': {
+        color: theme.palette.text.normal,
+      },
+    },
     '& input[type="submit"]': {
       height: 50,
       margin: '12px 0 8px',
