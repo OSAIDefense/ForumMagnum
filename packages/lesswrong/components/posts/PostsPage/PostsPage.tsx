@@ -1,3 +1,4 @@
+import { siteThemeSetting } from '@/lib/instanceSettings';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
@@ -116,6 +117,9 @@ export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
   recommendations: {
     maxWidth: MAX_COLUMN_WIDTH,
     margin: "0 auto 40px",
+  },
+  osaiCommentsSection: {
+    '&&': { minHeight: 0, background: 'transparent' },
   },
   commentsSection: {
     minHeight: 'calc(70vh - 100px)',
@@ -273,6 +277,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   | { fullPost: undefined, postPreload: PostsListWithVotes }
 )) => {
   const { isAF, forumType } = useForumType();
+  const osaiPostFooter = siteThemeSetting.get(forumType) === "osai";
   const classes = useStyles(styles);
   const post = fullPost ?? postPreload;
   const location = useSubscribedLocation();
@@ -738,7 +743,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
           </AnalyticsContext>}
         </div>}
         {/* Comments Section */}
-        <div className={classes.commentsSection}>
+        <div className={classNames(classes.commentsSection, osaiPostFooter && classes.osaiCommentsSection)}>
           <AnalyticsContext pageSectionContext="commentsSection">
           <Suspense>
             {fullPost && <CommentsListSection
@@ -749,6 +754,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
               loadingMoreComments={loadingMore}
               loading={loading}
               post={fullPost}
+              osaiPostFooter={osaiPostFooter}
               newForm={!post.question && (!post.shortform || post.userId===currentUser?._id)}
               highlightDate={highlightDate ?? undefined}
               setHighlightDate={setHighlightDate}
@@ -793,7 +799,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
         },
         {
           centralColumn: !preview && <Suspense>
-            <PostBottomRecommendations post={post} hasTableOfContents={hasTableOfContents} />
+            <PostBottomRecommendations post={post} hasTableOfContents={hasTableOfContents} osaiPostFooter={osaiPostFooter} />
           </Suspense>
         }
       ]}
