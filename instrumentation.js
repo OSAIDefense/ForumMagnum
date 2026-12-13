@@ -1,13 +1,19 @@
 // @ts-check
 
+// Without a DSN Sentry reports nothing, and importing it still slows cold starts
+// (see next.config.ts), so it stays unloaded.
+const isSentryEnabled = !!process.env.NEXT_PUBLIC_SENTRY_DSN;
+
 function installUnhandledRejectionEventHandler() {
   // Log unhandled promise rejections, eg exceptions escaping from async
   // callbacks. The default node behavior is to silently ignore these exceptions,
   // which is terrible and has led to unnoticed bugs in the past.
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     process.on("unhandledRejection", (r) => {
-      const { captureException } = require("@sentry/nextjs");
-      captureException(r);
+      if (isSentryEnabled) {
+        const { captureException } = require("@sentry/nextjs");
+        captureException(r);
+      }
       
       //eslint-disable-next-line no-console
       console.log("Unhandled rejection");
@@ -30,15 +36,17 @@ export async function register() {
   }
 
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    await import('./sentry.server.config');
+    if (isSentryEnabled) {
+      await import('./sentry.server.config');
+    }
     process.setSourceMapsEnabled(true);
   }
 
-  if (process.env.NEXT_RUNTIME === 'edge') {
+  if (process.env.NEXT_RUNTIME === 'edge' && isSentryEnabled) {
     await import('./sentry.edge.config');
   }
 }
 
-export const onRequestError = process.env.NODE_ENV === "production"
+export const onRequestError = process.env.NODE_ENV === "production" && isSentryEnabled
   ? require('@sentry/nextjs').captureRequestError
   : () => {};

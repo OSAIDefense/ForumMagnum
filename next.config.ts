@@ -44,6 +44,9 @@ function loadTsConfig(configPath: string) {
 }
 
 const isE2E = (process.env.E2E === "true");
+// Without a DSN Sentry reports nothing, so leave it out: importing @sentry/node installs a
+// compile hook that slows every cold start.
+const isSentryEnabled = !!process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 /** @type {NextConfig} */
 const nextConfig: NextConfig = {
@@ -104,9 +107,10 @@ const nextConfig: NextConfig = {
         // This is one of the few things we stub out in production rather than in development.
         // It's not run in prod and adds non-trivially to the bundle size.
         '@ckeditor/ckeditor5-inspector': './packages/lesswrong/stubs/emptyModule.js',
-      } : {
+      } : {}),
+      ...(process.env.NODE_ENV !== 'production' || !isSentryEnabled ? {
         '@/lib/sentryWrapper': './packages/lesswrong/stubs/noSentry.ts',
-      }),
+      } : {}),
       '@/*': './packages/lesswrong/*',
 
       'superagent-proxy': './packages/lesswrong/stubs/emptyModule.js',
@@ -276,7 +280,7 @@ module.exports = nextConfig;
 
 import { withSentryConfig } from "@sentry/nextjs/config";
 
-module.exports = isE2E ? module.exports : withSentryConfig(
+module.exports = isE2E || !isSentryEnabled ? module.exports : withSentryConfig(
   module.exports,
   {
     // For all available options, see:
