@@ -93,7 +93,7 @@ export const OsaiHeaderBrand = () => {
 
   const brand = <>
     <OsaiLogo size={32} />
-    <span><span className={classes.osai}>OSAI</span><span className={classes.defense}>Defense</span></span>
+    <span><span className={classes.osai}>OSAI</span><span className={classes.defense} data-osai-wordmark-defense>Defense</span></span>
   </>;
 
   return <div className={classes.root}>

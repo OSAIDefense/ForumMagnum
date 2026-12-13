@@ -110,30 +110,42 @@ function useBillsToWatch(mainSiteUrl: string | null): Bill[] {
   return bills;
 }
 
-/** Beside the posts on wide screens: how to act, and the bills osaidefense.org is tracking. */
-const HomeSidebar = () => {
+export const HomeTakeAction = () => {
+  const classes = useStyles(styles);
+  const { forumType } = useForumType();
+  const mainSiteUrl = mainSiteUrlSetting.get(forumType);
+  if (!mainSiteUrl) return null;
+
+  return <div className={classes.card}>
+    <h2 className={classes.heading}>Take action</h2>
+    <p className={classes.text}>Find your lawmakers and tell them to keep AI open.</p>
+    <a href={`${mainSiteUrl}/take-action/find-your-representatives/`} className={classes.button}>Find your representatives</a>
+  </div>;
+};
+
+/** Beside the posts on wide screens: how to act, and the bills the main site is tracking. */
+const HomeSidebar = ({ billsOnly = false }: { billsOnly?: boolean }) => {
   const classes = useStyles(styles);
   const { forumType } = useForumType();
   const mainSiteUrl = mainSiteUrlSetting.get(forumType);
   const bills = useBillsToWatch(mainSiteUrl);
   if (!mainSiteUrl) return null;
 
+  const billList = bills.length > 0 && <div className={classes.card}>
+    <h2 className={classes.heading}>Bills to watch</h2>
+    {bills.map((bill) => <a key={bill.url} href={bill.url} className={classes.bill}>
+      <div className={classes.billNumber}>{bill.number}</div>
+      <div className={classes.billTitle}>{bill.title}</div>
+      <div className={classes.billStatus}>{bill.status}</div>
+    </a>)}
+    <a href={`${mainSiteUrl}/policy-tracker/`} className={classes.more}>See the policy tracker →</a>
+  </div>;
+
+  if (billsOnly) return billList;
   return <SingleColumnSection className={classes.section}>
     <aside className={classes.panel}>
-      <div className={classes.card}>
-        <h2 className={classes.heading}>Take action</h2>
-        <p className={classes.text}>Find your lawmakers and tell them to keep AI open.</p>
-        <a href={`${mainSiteUrl}/take-action/find-your-representatives/`} className={classes.button}>Find your representatives</a>
-      </div>
-      {bills.length > 0 && <div className={classes.card}>
-        <h2 className={classes.heading}>Bills to watch</h2>
-        {bills.map((bill) => <a key={bill.url} href={bill.url} className={classes.bill}>
-          <div className={classes.billNumber}>{bill.number}</div>
-          <div className={classes.billTitle}>{bill.title}</div>
-          <div className={classes.billStatus}>{bill.status}</div>
-        </a>)}
-        <a href={`${mainSiteUrl}/policy-tracker/`} className={classes.more}>See the policy tracker →</a>
-      </div>}
+      <HomeTakeAction />
+      {billList}
     </aside>
   </SingleColumnSection>;
 };

@@ -5,6 +5,8 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Drawer } from '@/components/material-ui/Drawer'
 import TableOfContentsList from "../../posts/TableOfContents/TableOfContentsList";
 import TabNavigationMenu from "./TabNavigationMenu";
+import { useOsaiHomeRail } from "../../osai/useOsaiHomeRail";
+import railStyles from "../../osai/osaiHomeRail.module.css";
 import TabNavigationMenuCompressed from "./TabNavigationMenuCompressed";
 import { breakpoints } from "@/lib/breakpoints";
 
@@ -62,12 +64,13 @@ const NavigationDrawer = ({open, handleClose, toc}: {
   toc: ToCData|null,
 }) => {
   const classes = useStyles(styles);
+  const osaiRail = useOsaiHomeRail();
   const showToc = toc && toc.sections
 
   return <Drawer
     open={open}
     onClose={(event) => handleClose()}
-    paperClassName={showToc ? classes.paperWithToC : classes.paperWithoutToC}
+    paperClassName={classNames(showToc ? classes.paperWithToC : classes.paperWithoutToC, osaiRail && railStyles.drawer)}
   >
     <div className={classNames(
       classes.drawerNavigationMenuUncompressed,
