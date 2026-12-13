@@ -23,7 +23,7 @@ export const ConfirmEmailBody = ({ confirmUrl, siteUrl }: { confirmUrl: string, 
       <tr>
         <td align="center" style={{ background: '#ffffff', padding: '36px 28px 32px', color: '#1b2433', fontSize: 16, lineHeight: '25px' }}>
           <h1 style={{ margin: '0 0 12px', fontFamily: serif, fontSize: 32, lineHeight: '38px', fontWeight: 600, color: '#0a1730' }}>Confirm your email</h1>
-          <p style={{ margin: '0 0 26px' }}>Thanks for joining the conversation about open models. Press the button so we know this address is yours.</p>
+          <p style={{ margin: '0 0 26px' }}>Thanks for joining the conversation about open source models. Press the button so we know this address is yours.</p>
           <table role="presentation" cellPadding={0} cellSpacing={0} align="center">
             <tbody>
               <tr>
