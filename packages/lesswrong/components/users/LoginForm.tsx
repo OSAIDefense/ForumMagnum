@@ -16,6 +16,7 @@ import { ErrorLike } from '@apollo/client';
 import { defineStyles, useStyles } from '../hooks/useStyles.tsx';
 import { sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
 import LoginFormHeading from '../osai/LoginFormHeading';
+import ForumIcon from '../common/ForumIcon';
 
 const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
   root: {
@@ -34,6 +35,35 @@ const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
     padding: 8,
     backgroundColor: theme.palette.panelBackground.darken03,
     width: '100%'
+  },
+  passwordField: {
+    position: 'relative',
+    marginBottom: 8,
+    '& input': {
+      marginBottom: 0,
+      paddingRight: 40,
+    },
+  },
+  showPassword: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    width: 40,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 0,
+    border: 'none',
+    background: 'none',
+    color: theme.palette.grey[600],
+    cursor: 'pointer',
+    '&:hover': {
+      color: theme.palette.grey[900],
+    },
+  },
+  showPasswordIcon: {
+    fontSize: 20,
   },
   submit: {
     font: 'inherit',
@@ -138,6 +168,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
   const [humanCheckKey, setHumanCheckKey] = useState(0);
   const [username, setUsername] = useState<string>("")
   const [password, setPassword] = useState<string>("")
+  const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState<string>("")
   const { flash } = useMessages();
   const [currentAction, setCurrentAction] = useState<possibleActions>(startingState)
@@ -279,14 +310,26 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
           className={classes.input}
           onChange={event => setUsername(event.target.value)}
         />
-        <input
-          value={password} type="password" name="password"
-          autoComplete={currentAction==="signup" ? "new-password" : "current-password"}
-          placeholder={(currentAction==="signup") ? "Create a password" : "Password"}
-          aria-label={(currentAction==="signup") ? "create password" : "password"}
-          className={classes.input}
-          onChange={event => setPassword(event.target.value)}
-        />
+        <div className={classes.passwordField}>
+          <input
+            value={password} type={showPassword ? "text" : "password"} name="password"
+            autoComplete={currentAction==="signup" ? "new-password" : "current-password"}
+            placeholder={(currentAction==="signup") ? "Create a password" : "Password"}
+            aria-label={(currentAction==="signup") ? "create password" : "password"}
+            className={classes.input}
+            onChange={event => setPassword(event.target.value)}
+          />
+          <button
+            type="button"
+            className={classes.showPassword}
+            onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            title={showPassword ? "Hide password" : "Show password"}
+          >
+            <ForumIcon icon={showPassword ? "EyeOutline" : "Eye"} className={classes.showPasswordIcon} />
+          </button>
+        </div>
       </>}
       {currentAction === "signup" && <SignupHumanCheck key={humanCheckKey} onToken={(token) => reCaptchaToken.current = token} />}
       {currentAction === "signup" && hasSubscribeToCuratedCheckbox &&
