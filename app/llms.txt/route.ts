@@ -1,5 +1,5 @@
 import { getForumTypeForRequest } from "@/server/utils/requestUtil";
-import { forumTitleSetting, taglineSetting } from "@/lib/instanceSettings";
+import { forumTitleSetting, lessWrongCommunityContentSetting, taglineSetting } from "@/lib/instanceSettings";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import type { NextRequest } from "next/server";
 
@@ -7,9 +7,20 @@ interface LlmsTxtParams {
   siteName: string
   tagline: string
   urlPrefix: string
+  // LessWrong's LLM-writing policy, meetups and books exist only there
+  lessWrongContent: boolean
 }
 
-const llmsTxtMarkdown = ({ siteName, tagline, urlPrefix }: LlmsTxtParams) => `# ${siteName}
+const lessWrongOnlyContent = (urlPrefix: string) => `- [Community](${urlPrefix}/api/community): In-person events and groups; add \`?lat=..&lng=..\` for nearby ones
+
+## Optional
+
+- [Rationality: A-Z](${urlPrefix}/api/rationality): The Sequences
+- [The Codex](${urlPrefix}/api/codex): Essays by Scott Alexander
+- [Harry Potter and the Methods of Rationality](${urlPrefix}/api/hpmor): HPMOR
+`;
+
+const llmsTxtMarkdown = ({ siteName, tagline, urlPrefix, lessWrongContent }: LlmsTxtParams) => `# ${siteName}
 
 > ${tagline}
 
@@ -28,8 +39,7 @@ API, POST to ${urlPrefix}/api/agent/feedback as described there.
 - [Markdown API documentation](${urlPrefix}/api/SKILL.md): Routes for reading posts, comments, tags, users and sequences, and the API for commenting on and editing shared drafts
 - [About](${urlPrefix}/api/about): What this site is and what it's for
 - [FAQ](${urlPrefix}/api/faq): Frequently asked questions about the site
-- [Policy for LLM writing](${urlPrefix}/api/post/KXujJjnmP85u8eM6B): Rules for posting AI-generated or AI-assisted content
-
+${lessWrongContent ? `- [Policy for LLM writing](${urlPrefix}/api/post/KXujJjnmP85u8eM6B): Rules for posting AI-generated or AI-assisted content\n` : ""}
 ## Content
 
 - [Home](${urlPrefix}/api/home): Front page post list
@@ -37,14 +47,7 @@ API, POST to ${urlPrefix}/api/agent/feedback as described there.
 - [Recent](${urlPrefix}/api/recent): Recently active posts
 - [Curated](${urlPrefix}/api/curated): Posts curated by the moderators
 - [Search](${urlPrefix}/api/search): Search documentation; add \`?search=...\` for results
-- [Community](${urlPrefix}/api/community): In-person events and groups; add \`?lat=..&lng=..\` for nearby ones
-
-## Optional
-
-- [Rationality: A-Z](${urlPrefix}/api/rationality): The Sequences
-- [The Codex](${urlPrefix}/api/codex): Essays by Scott Alexander
-- [Harry Potter and the Methods of Rationality](${urlPrefix}/api/hpmor): HPMOR
-`;
+${lessWrongContent ? lessWrongOnlyContent(urlPrefix) : ""}`;
 
 export function GET(req: NextRequest) {
   const forumType = getForumTypeForRequest(req);
@@ -52,6 +55,7 @@ export function GET(req: NextRequest) {
     siteName: forumTitleSetting.get(forumType),
     tagline: taglineSetting.get(forumType),
     urlPrefix: getSiteUrlFromReq(req),
+    lessWrongContent: lessWrongCommunityContentSetting.get(forumType),
   });
   return new Response(markdown);
 }

@@ -6,6 +6,7 @@ import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/conte
 import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
 import { getPostsListLimit } from "../postsListUtils";
+import { lessWrongOnlyNotFound } from "../lessWrongOnly";
 
 const DEFAULT_NEARBY_LIMIT = 10;
 const MAX_NEARBY_LIMIT = 50;
@@ -129,6 +130,8 @@ function EventList({ events }: { events: MarkdownCommunityEvent[] }) {
 }
 
 export async function GET(req: NextRequest) {
+  const notFound = lessWrongOnlyNotFound(req);
+  if (notFound) return notFound;
   const lat = parseCoordinate(req.nextUrl.searchParams.get("lat"), -90, 90);
   const lng = parseCoordinate(req.nextUrl.searchParams.get("lng"), -180, 180);
   const hasCoordinates = lat !== null && lng !== null;

@@ -3,6 +3,7 @@ import { getContextFromReqAndRes } from "@/server/vulcan-lib/apollo-server/conte
 import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
 import { renderPostMarkdownByIdOrSlug } from "../post/postMarkdownUtils";
+import { lessWrongOnlyNotFound } from "../lessWrongOnly";
 
 export interface MarkdownCollectionPostRouteConfig {
   documentId: string
@@ -76,6 +77,8 @@ export async function renderCollectionPostMarkdownBySlug(
   slug: string,
   config: MarkdownCollectionPostRouteConfig
 ): Promise<Response> {
+  const notFound = lessWrongOnlyNotFound(req);
+  if (notFound) return notFound;
   if (!slug) {
     return new Response("No slug provided", { status: 400 });
   }

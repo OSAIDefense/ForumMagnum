@@ -18,6 +18,8 @@ export function adaptSkillMarkdownToSite(markdown: string, forumType: ForumTypeS
 
   return markdown
     .replace(/^name: lesswrong$/m, `name: ${skillName}`)
+    // LessWrong's books and meetups answer 404 here (see lessWrongOnlyNotFound).
+    .replace(/^ \* \/api\/(community|rationality|codex|hpmor)\b.*\n/gm, "")
     // LessWrong's LLM-writing policy is a LessWrong post.
     .replace(/,?\s*and users using it should be reminded of LessWrong's policy on LLM writing, found\s+at \S+ \[if providing a link to\s+the user, use \S+\s+instead\]\./, ".")
     .replace(/^LessWrong: A site dedicated to improving the art of rationality\n=+$/m, `${title}\n${"=".repeat(title.length)}`)
