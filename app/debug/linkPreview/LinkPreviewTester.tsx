@@ -9,7 +9,7 @@ import { classifyLink } from "@/lib/routeUtil";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
 import ContentStyles from "@/components/common/ContentStyles";
 import { breakpoints } from "@/lib/breakpoints";
-import { linkPreviewSamplePathsSetting, siteUrlSetting } from "@/lib/instanceSettings";
+import { linkPreviewSamplesSetting, siteUrlSetting } from "@/lib/instanceSettings";
 import { forumTypeSetting } from "@/lib/forumTypeUtils";
 
 const sampleOnsiteUrls: string[] = [
@@ -38,8 +38,8 @@ const sampleOnsiteUrls: string[] = [
 ];
 function getSampleOnsiteUrls(): string[] {
   const forumType = forumTypeSetting.get();
-  const samplePaths = linkPreviewSamplePathsSetting.get(forumType);
-  return samplePaths ? samplePaths.map((path) => new URL(path, siteUrlSetting.get(forumType)).href) : sampleOnsiteUrls;
+  const samples = linkPreviewSamplesSetting.get(forumType);
+  return samples ? samples.paths.map((path) => new URL(path, siteUrlSetting.get(forumType)).href) : sampleOnsiteUrls;
 }
 const sampleOffsiteUrls: string[] = [
   "https://en.wikipedia.org/wiki/The_Example",
@@ -113,7 +113,8 @@ const styles = defineStyles("LinkPreviewTester", (theme: ThemeType) => ({
 }));
 
 function getOnsiteSchemas(): string[] {
-  return Object.keys(routePreviewComponentMapping).sort();
+  const unusedRoutes = linkPreviewSamplesSetting.get(forumTypeSetting.get())?.unusedRoutes ?? [];
+  return Object.keys(routePreviewComponentMapping).filter((route) => !unusedRoutes.includes(route)).sort();
 }
 
 const onsiteSchemas = getOnsiteSchemas();

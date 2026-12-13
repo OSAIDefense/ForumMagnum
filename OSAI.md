@@ -17,7 +17,8 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
   at 200.
 - Links: `linkDomains` in `prodOsai.ts` makes `forum.osaidefense.org` the
   only on-site domain, so LessWrong links are ordinary external links.
-  `linkPreviewSamplePaths` lists OSAI content on `/debug/linkPreview`.
+  `linkPreviewSamples` lists OSAI content on `/debug/linkPreview`, and the
+  preview routes the forum doesn't serve.
 - Email goes through Resend when `RESEND_API_KEY` is set
   (`packages/lesswrong/server/emails/sendEmail.ts` and
   `packages/lesswrong/server/mailgun/mailgunSend.ts`).
