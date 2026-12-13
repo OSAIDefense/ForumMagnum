@@ -1,4 +1,4 @@
-import { htmlToMarkdown, markdownToHtmlNoLaTeX } from "@/server/editor/conversionUtils";
+import { dataToMarkdown, htmlToMarkdown, markdownToHtmlNoLaTeX } from "@/server/editor/conversionUtils";
 import { turndown4Escape } from "@/server/editor/turndownEscape";
 
 describe("turndown4Escape", () => {
@@ -67,6 +67,11 @@ describe("htmlToMarkdown structure", () => {
       + '<span class="math-tex">\\(\\to\\)</span>'
       + '<span style="white-space:pre-wrap">\u2006English edit</span></p>';
     expect(htmlToMarkdown(html)).toBe("fires on *in* Rome, the French\u2006$\\to$\u2006English edit");
+  });
+
+  it("writes a formatted non-ASCII space once", () => {
+    expect(dataToMarkdown("<p>word<strong>&nbsp;</strong>word</p>", "ckEditorMarkup")).toBe("word\u00a0word");
+    expect(htmlToMarkdown("<p>a<i>\u2006</i>b</p>")).toBe("a\u2006b");
   });
 
   it("keeps indentation in a Lexical code block so a # comment is not a heading", () => {
