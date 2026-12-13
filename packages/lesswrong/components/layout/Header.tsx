@@ -14,7 +14,6 @@ import { forumHeaderTitleSetting, forumShortTitleSetting, siteThemeSetting } fro
 import { OsaiHeaderBrand, OsaiJoinButton } from '../osai/OsaiHeader';
 import { OSAI_RAIL_MIN_WIDTH, useOsaiHomeRail } from '../osai/useOsaiHomeRail';
 import railStyles from '../osai/osaiHomeRail.module.css';
-import { useIsAboveScreenWidth } from '../hooks/useScreenWidth';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { useLocation } from '../../lib/routeUtil';
 import SearchBar from "@/components/common/SearchBar";
@@ -233,6 +232,16 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
       display:"none !important"
     }
   },
+  hideRailUp: {
+    [breakpoints.up(OSAI_RAIL_MIN_WIDTH)]: {
+      display:"none !important"
+    }
+  },
+  hideRailDown: {
+    [breakpoints.down(OSAI_RAIL_MIN_WIDTH)]: {
+      display:"none !important"
+    }
+  },
   hideSmDown: {
     [breakpoints.down('sm')]: {
       display: "none !important",
@@ -376,8 +385,9 @@ const Header = ({
   const isLoggedIn = !!currentUserId;
   const isOsai = siteThemeSetting.get(forumType) === 'osai';
   const osaiHomeRail = useOsaiHomeRail();
-  const railFits = useIsAboveScreenWidth(OSAI_RAIL_MIN_WIDTH);
-  const hasStandaloneNavigation = standaloneNavigationPresent && (!osaiHomeRail || railFits);
+  // The OSAI home rail shows from OSAI_RAIL_MIN_WIDTH, below LessWrong's sidebar breakpoint.
+  const menuButtonHiddenClass = osaiHomeRail ? classes.hideRailUp : classes.hideLgUp;
+  const sidebarToggleHiddenClass = osaiHomeRail ? classes.hideRailDown : classes.hideMdDown;
   const toc = useGetToC();
   const { captureEvent } = useTracking()
   const { notificationsOpened } = useUnreadNotifications();
@@ -460,7 +470,7 @@ const Header = ({
               <IconButton
                 className={classNames(
                   classes.menuButton,
-                  {[classes.hideLgUp]: hasStandaloneNavigation && unFixed}
+                  {[menuButtonHiddenClass]: standaloneNavigationPresent && unFixed}
                 )}
                 color="inherit"
                 aria-label="Menu"
@@ -473,7 +483,7 @@ const Header = ({
               <IconButton
                 className={classNames(
                   classes.menuButton,
-                  {[classes.hideLgUp]: hasStandaloneNavigation && unFixed}
+                  {[menuButtonHiddenClass]: standaloneNavigationPresent && unFixed}
                 )}
                 color="inherit"
                 aria-label="Menu"
@@ -486,7 +496,7 @@ const Header = ({
         : <IconButton
             className={classNames(
               classes.menuButton,
-              {[classes.hideLgUp]: hasStandaloneNavigation && unFixed}
+              {[menuButtonHiddenClass]: standaloneNavigationPresent && unFixed}
             )}
             color="inherit"
             aria-label="Menu"
@@ -495,10 +505,10 @@ const Header = ({
             <ForumIcon icon="Menu" className={classes.icon} />
           </IconButton>
       }
-      {hasStandaloneNavigation && unFixed && <IconButton
+      {standaloneNavigationPresent && unFixed && <IconButton
         className={classNames(
           classes.menuButton,
-          classes.hideMdDown
+          sidebarToggleHiddenClass
         )}
         color="inherit"
         aria-label="Menu"

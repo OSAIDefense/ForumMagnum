@@ -18,6 +18,7 @@ export default function OsaiHomeRail({ sidebarHidden, moderationSidebar, childre
     <div className={styles.content}>
       <div className={styles.feed}>{children}</div>
       <aside className={styles.sidebar}>
+        {sidebarHidden && <div className={styles.bills}><HomeTakeAction /></div>}
         <div className={styles.bills}><HomeSidebar billsOnly /></div>
         {moderationSidebar}
       </aside>

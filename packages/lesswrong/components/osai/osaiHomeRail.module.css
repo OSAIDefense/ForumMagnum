@@ -445,7 +445,7 @@
   .rail,
   .feed :global(.LWHome-sideItems),
   .bills,
-  .sidebar:has(.bills:only-child) {
+  .sidebar {
     display: none;
   }
 
