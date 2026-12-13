@@ -396,7 +396,7 @@ const utils = {
       const post = await loaders.Posts.load(comment.postId)
       if (post) {
         contentTitle = post.title
-        rejectedContentLink = `<a href="https://lesswrong.com/posts/${post._id}/${post.slug}?commentId=${comment._id}">comment on ${escapeHtml(post.title)}</a>`
+        rejectedContentLink = `<a href="${postGetAbsolutePageUrl(post, context.forumType)}?commentId=${comment._id}">comment on ${escapeHtml(post.title)}</a>`
       }
     }
   

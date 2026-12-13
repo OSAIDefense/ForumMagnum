@@ -168,7 +168,7 @@ export const editorTypeToDisplayMap: Record<LegacyEditorTypeString,{name: string
   ckEditorMarkup: {name: "CkEditor"},
   markdown: {name: 'Markdown'},
   draftJS: {name: "DraftJS"},
-  lexical: {name: 'LessWrong Docs'},
+  lexical: {name: 'Rich text'},
 };
 
 const defaultEditors: EditorTypeString[] = ['lexical', 'ckEditorMarkup']
