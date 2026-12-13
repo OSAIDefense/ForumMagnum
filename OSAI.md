@@ -32,6 +32,13 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
 Keep edits to upstream files to one or two lines, and put new code in new
 files. That keeps upstream merges small.
 
+## Performance
+
+`PERFORMANCE.md` covers speed and capacity on Vercel: cold starts, why pages
+are not cached at the CDN, what to do before a traffic peak, and how to run
+the load test and profiler. Read it before you investigate a slowdown or
+change caching.
+
 ## Dependencies
 
 `DEPENDENCIES.md` lists every library, its role, the duplicates and the known
