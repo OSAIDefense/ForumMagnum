@@ -32,10 +32,11 @@ const styles = defineStyles("TabNavigationMenu", (theme: ThemeType) => ({
     },
 }));
 
-const TabNavigationMenu = ({ onClickSection, transparentBackground, iconOnlyNavigationEnabled }: {
+const TabNavigationMenu = ({ onClickSection, transparentBackground, iconOnlyNavigationEnabled, osaiStyle }: {
   onClickSection?: () => void,
   transparentBackground?: boolean,
   iconOnlyNavigationEnabled?: boolean,
+  osaiStyle?: boolean,
 }) => {
   const classes = useStyles(styles);
   const { captureEvent } = useTracking()
@@ -55,7 +56,7 @@ const TabNavigationMenu = ({ onClickSection, transparentBackground, iconOnlyNavi
             variant: iconOnly ? 'iconOnly' : 'full',
             onClickItem: handleClick,
           }}>
-            <TabNavigationMenuItems />
+            <TabNavigationMenuItems osaiStyle={osaiStyle} />
           </TabNavigationMenuContext.Provider>
         </div>
     </AnalyticsContext>  )

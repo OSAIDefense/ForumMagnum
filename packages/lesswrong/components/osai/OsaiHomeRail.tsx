@@ -22,7 +22,7 @@ export default function OsaiHomeRail({ sidebarHidden, moderationSidebar, childre
         <OsaiBrandLink />
       </div>
       <nav aria-label="Forum navigation">
-        <TabNavigationMenu />
+        <TabNavigationMenu osaiStyle />
       </nav>
       <HomeTakeAction />
     </aside>}
