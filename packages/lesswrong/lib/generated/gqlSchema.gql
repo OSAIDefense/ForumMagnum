@@ -281,6 +281,7 @@ extend type Query {
   GetRandomUser(userIsAuthor: String!): User
   IsDisplayNameTaken(displayName: String!): Boolean!
   UsersSearchForMerge(query: String!): [User!]!
+  UsersSearchByName(query: String!): [User!]!
   GetUserBySlug(slug: String!): User
   NetKarmaChangesForAuthorsOverPeriod(days: Int!, limit: Int!): [NetKarmaChangesForAuthorsOverPeriod!]!
   AirtableLeaderboards: [AirtableLeaderboardResult!]!

@@ -6,6 +6,7 @@ interface Query {
   GetRandomUser: User | null;
   IsDisplayNameTaken: boolean;
   UsersSearchForMerge: Array<User>;
+  UsersSearchByName: Array<User>;
   GetUserBySlug: User | null;
   NetKarmaChangesForAuthorsOverPeriod: Array<NetKarmaChangesForAuthorsOverPeriod>;
   AirtableLeaderboards: Array<AirtableLeaderboardResult>;

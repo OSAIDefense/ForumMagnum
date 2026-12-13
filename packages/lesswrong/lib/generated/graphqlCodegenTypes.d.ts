@@ -7766,6 +7766,7 @@ type Query = {
   UserReadHistory?: Maybe<UserReadHistoryResult>;
   UserReadsPerCoreTag: Array<UserCoreTagReads>;
   UsersReadPostsOfTargetUser?: Maybe<Array<Post>>;
+  UsersSearchByName: Array<User>;
   UsersSearchForMerge: Array<User>;
   adminEmailPreviewAudience: AdminEmailAudiencePreview;
   adminHomePageDesigns: Array<AdminHomePageDesign>;
@@ -8253,6 +8254,11 @@ type QueryUsersReadPostsOfTargetUserArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   targetUserId: Scalars['String']['input'];
   userId: Scalars['String']['input'];
+};
+
+
+type QueryUsersSearchByNameArgs = {
+  query: Scalars['String']['input'];
 };
 
 
@@ -20359,6 +20365,18 @@ type createRSSFeedNewFeedButtonMutationVariables = Exact<{
 
 
 type createRSSFeedNewFeedButtonMutation = createRSSFeedNewFeedButtonMutation_Mutation;
+
+type UsersSearchByNameQuery_UsersSearchByName_User = { __typename?: 'User', _id: string, displayName: string, slug: string, karma: number, createdAt: string };
+
+type UsersSearchByNameQuery_Query = { __typename?: 'Query', UsersSearchByName: Array<UsersSearchByNameQuery_UsersSearchByName_User> };
+
+
+type UsersSearchByNameQueryVariables = Exact<{
+  query: Scalars['String']['input'];
+}>;
+
+
+type UsersSearchByNameQuery = UsersSearchByNameQuery_Query;
 
 type HomepageCommunityMapQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }

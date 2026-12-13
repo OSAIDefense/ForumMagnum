@@ -120,6 +120,7 @@ export const graphqlTypeDefs = gql`
     GetRandomUser(userIsAuthor: String!): User
     IsDisplayNameTaken(displayName: String!): Boolean!
     UsersSearchForMerge(query: String!): [User!]!
+    UsersSearchByName(query: String!): [User!]!
     GetUserBySlug(slug: String!): User
     NetKarmaChangesForAuthorsOverPeriod(days: Int!, limit: Int!): [NetKarmaChangesForAuthorsOverPeriod!]!
     AirtableLeaderboards: [AirtableLeaderboardResult!]!
@@ -372,6 +373,22 @@ export const graphqlQueries = {
       return [];
     }
     const users = await context.repos.users.searchUsersForMerge(trimmedQuery, 20);
+    return accessFilterMultiple(currentUser, 'Users', users, context);
+  },
+  async UsersSearchByName(
+    _root: void,
+    { query }: { query: string },
+    context: ResolverContext,
+  ) {
+    const { currentUser } = context;
+    if (!currentUser) {
+      throw new Error("You must be logged in to search for users");
+    }
+    const trimmedQuery = query.trim();
+    if (trimmedQuery.length < 2) {
+      return [];
+    }
+    const users = await context.repos.users.searchUsersByName(trimmedQuery, 7);
     return accessFilterMultiple(currentUser, 'Users', users, context);
   },
   ...suggestedFeedQuery,
