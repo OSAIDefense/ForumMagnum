@@ -112,4 +112,28 @@ export const prodOsai = {
   oAuthLoginProviders: [],
   // Only offered once the key that connects it to osaidefense.org is set.
   osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
+  // Absolute links to this forum open in place with post, tag and user
+  // previews. LessWrong's domains are ordinary external links here.
+  linkDomains: {
+    onsiteDomains: [siteHost],
+    mirrorDomains: [],
+  },
+  // OSAI content for /debug/linkPreview: the OSAIDefense account's posts, its
+  // sequence, a tag, a comment and a user. LessWrong-only routes are left out.
+  linkPreviewSamplePaths: [
+    "/posts/FoCwmT5yWmnqGMjfh",
+    "/posts/FoCwmT5yWmnqGMjfh/about-this-forum",
+    "/posts/slug/forum-faq",
+    "/posts/BCLArcwPgxyRNnEgv/what-exactly-do-you-mean-by-open-source-llms?commentId=kZxFD5owSmY6AAitq",
+    "/posts/BCLArcwPgxyRNnEgv/what-exactly-do-you-mean-by-open-source-llms/comment/kZxFD5owSmY6AAitq",
+    "/s/JxGZZpkSWwgQpKr4L",
+    "/s/JxGZZpkSWwgQpKr4L/p/LvFdoJSymp9sRAj8A",
+    "/sequences/JxGZZpkSWwgQpKr4L",
+    "/w/frontier-act",
+    "/w/frontier-act/discussion",
+    "/users/osai-defense",
+    "/user/osai-defense",
+    "/u/osai-defense",
+    "/inbox",
+  ],
 };
