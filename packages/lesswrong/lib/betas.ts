@@ -6,7 +6,7 @@
 //
 // Beta-feature test functions must handle the case where user is null.
 
-import { type ForumTypeString, hailboxUrlSetting, isEAForum, narrationEnabledSetting, userIdsWithAccessToLlmChat } from './instanceSettings';
+import { type ForumTypeString, hailboxUrlSetting, isEAForum, llmChatEnabledSetting, narrationEnabledSetting, userIdsWithAccessToLlmChat } from './instanceSettings';
 import { isAdmin } from "./vulcan-users/permissions";
 import {isFriendlyUI} from '../themes/forumTheme'
 
@@ -39,7 +39,7 @@ export const visitorGetsDynamicFrontpage = (user: UsersCurrent | DbUser | null, 
 export const userHasSubscribeTabFeed = (user: UsersCurrent | DbUser | null, forumType: ForumTypeString) => forumType === 'LessWrong' ? shippedFeature(user) : disabled(user);
 
 export const userHasLlmChat = (currentUser: UsersCurrent|DbUser|null, forumType: ForumTypeString): currentUser is UsersCurrent|DbUser => {
-  if (!currentUser) {
+  if (!currentUser || !llmChatEnabledSetting.get(forumType)) {
     return false
   }
   const userIdsWithAccess = userIdsWithAccessToLlmChat.get(forumType);

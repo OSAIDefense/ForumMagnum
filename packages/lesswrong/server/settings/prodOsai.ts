@@ -88,6 +88,8 @@ export const prodOsai = {
   termsPostId: "DaHS7tzGMKv5HMAZ6",
   privacyPostId: "bp26TwyFcZqgfs4JF",
   editorClaudeButtons: false,
+  // No Anthropic key is configured, so the admins' AI chat would fail
+  llmChat: { enabled: false },
   // Empty: the default is LessWrong's Intercom workspace, which would receive
   // our users' names and email addresses.
   intercomAppId: "",

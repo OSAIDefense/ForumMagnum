@@ -1,5 +1,5 @@
 import type { ForumTypeString } from "@/lib/instanceSettings";
-import { openThreadTagIdSetting, seasonalOpenThreadAuthorSlugSetting } from "@/lib/instanceSettings";
+import { lessWrongCommunityContentSetting, openThreadTagIdSetting, seasonalOpenThreadAuthorSlugSetting } from "@/lib/instanceSettings";
 import { postStatuses } from "@/lib/collections/posts/constants";
 import Posts from "@/server/collections/posts/collection";
 import Users from "@/server/collections/users/collection";
@@ -101,7 +101,8 @@ export const maybeCreateSeasonalOpenThread = async (date = new Date(), forumType
   if (!info) {
     return { status: "not_due" };
   }
-  if (forumType !== 'LessWrong') {
+  // Other sites built on LessWrong's forumType have their own threads
+  if (forumType !== 'LessWrong' || !lessWrongCommunityContentSetting.get(forumType)) {
     return { status: "not_lesswrong", title: info.title };
   }
 
