@@ -7,6 +7,7 @@ import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import UsersAutoCompleteHit from "./UsersAutoCompleteHit";
 import UsersSearchInput from "./UsersSearchInput";
+import LWPopper from "../common/LWPopper";
 
 const usersSearchByNameQuery = gql(`
   query UsersSearchByName($query: String!) {
@@ -24,51 +25,41 @@ const usersSearchByNameQuery = gql(`
 
 const MIN_QUERY_LENGTH = 2;
 
-const styles = defineStyles("UsersNameAutoComplete", (theme: ThemeType) => {
-  const dropdown = {
-    position: "absolute" as const,
-    top: "calc(100% + 4px)",
-    left: 0,
-    zIndex: theme.zIndexes.searchResults,
+// The dropdown is rendered in a popper (a portal), so containers that scroll
+// or clip, like the editor's settings sidebar, don't cut it off
+const styles = defineStyles("UsersNameAutoComplete", (theme: ThemeType) => ({
+  root: {
+    '& input': {
+      ...theme.typography.body2,
+      backgroundColor: "transparent",
+    },
+  },
+  dropdown: {
     minWidth: 260,
-    width: "100%",
+    maxWidth: 360,
     backgroundColor: theme.palette.panelBackground.default,
     border: theme.palette.border.faint,
     borderRadius: 8,
     boxShadow: theme.palette.boxShadow.notificationsDrawer,
     overflow: "hidden",
-  };
-  return {
-    root: {
-      position: "relative",
-      '& input': {
-        ...theme.typography.body2,
-        backgroundColor: "transparent",
-      },
-      "& .react-autosuggest__suggestions-container--open": {
-        ...dropdown,
-        padding: "4px 0",
-      },
-      "& .react-autosuggest__suggestions-list": {
-        margin: 0,
-        padding: 0,
-      },
-      "& li": {
-        listStyle: "none",
-      },
-      "& .react-autosuggest__suggestion--highlighted": {
-        backgroundColor: theme.palette.panelBackground.darken05,
-      },
+    "& .react-autosuggest__suggestions-list": {
+      margin: 0,
+      padding: "4px 0",
     },
-    status: {
-      ...dropdown,
-      padding: "9px 12px",
-      fontFamily: theme.typography.fontFamily,
-      fontSize: 13,
-      color: theme.palette.text.dim,
+    "& li": {
+      listStyle: "none",
     },
-  };
-});
+    "& .react-autosuggest__suggestion--highlighted": {
+      backgroundColor: theme.palette.panelBackground.darken05,
+    },
+  },
+  status: {
+    padding: "9px 12px",
+    fontFamily: theme.typography.fontFamily,
+    fontSize: 13,
+    color: theme.palette.text.dim,
+  },
+}));
 
 /**
  * User picker backed by a Postgres name lookup, for when Elasticsearch is
@@ -82,6 +73,7 @@ const UsersNameAutoComplete = ({clickAction, label, excludeUserIds}: {
   const classes = useStyles(styles);
   const [value, setValue] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
   const updateDebouncedQuery = useDebouncedCallback(setDebouncedQuery, {
@@ -121,7 +113,7 @@ const UsersNameAutoComplete = ({clickAction, label, excludeUserIds}: {
     setDebouncedQuery("");
   };
 
-  return <div className={classes.root}>
+  return <div className={classes.root} ref={setAnchorEl}>
     <Autosuggest
       suggestions={suggestions}
       onSuggestionSelected={onSuggestionSelected}
@@ -130,6 +122,11 @@ const UsersNameAutoComplete = ({clickAction, label, excludeUserIds}: {
       getSuggestionValue={(user) => user.displayName ?? ""}
       renderInputComponent={({key, ...otherProps}: any) => <UsersSearchInput key={key || "users-search-input"} inputProps={otherProps} />}
       renderSuggestion={(user) => <UsersAutoCompleteHit document={user} />}
+      renderSuggestionsContainer={({containerProps: {key, ...containerProps}, children}) => (
+        <LWPopper key={key} open={!!children} anchorEl={anchorEl} placement="bottom-start" distance={4}>
+          <div {...containerProps} className={classes.dropdown}>{children}</div>
+        </LWPopper>
+      )}
       inputProps={{
         placeholder: label || "Search for users",
         value,
@@ -144,7 +141,11 @@ const UsersNameAutoComplete = ({clickAction, label, excludeUserIds}: {
       }}
       highlightFirstSuggestion
     />
-    {statusMessage && <div className={classes.status}>{statusMessage}</div>}
+    <LWPopper open={!!statusMessage} anchorEl={anchorEl} placement="bottom-start" distance={4}>
+      <div className={classes.dropdown}>
+        <div className={classes.status}>{statusMessage}</div>
+      </div>
+    </LWPopper>
   </div>;
 };
 
