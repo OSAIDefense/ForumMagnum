@@ -171,9 +171,57 @@ Libraries that do the same job:
    that needs a licence key for its features. The fork removed the CKEditor
    Cloud account from its settings. Whether any premium feature still loads
    was not checked.
-7. `npm audit` has not been run on this snapshot. It uploads the dependency
-   tree to the npm registry. Run it in the root and in each sub-package
-   before a large dependency change.
+7. `npm audit` results are in the next subsection.
+
+### npm audit, 2026-12-13
+
+Run on the same lockfiles as the rest of this file. `npm audit` uploads the
+dependency tree to the npm registry.
+
+| Package | Findings | Critical | High | Moderate | Low | Fixable in range | Major upgrade needed | No fix |
+|---|---|---|---|---|---|---|---|---|
+| Root, all | 106 | 2 | 53 | 47 | 4 | 32 | 72 | 2 |
+| Root, production only (`--omit=dev`) | 42 | 2 | 18 | 18 | 4 | 12 | 27 | 3 |
+| `ckEditor/` | 28 | 0 | 10 | 17 | 1 | 12 | 16 | 0 |
+| `excalidraw/` | 5 | 0 | 3 | 2 | 0 | 2 | 1 | 2 |
+| `fly/hocuspocusServer/` | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
+
+Production findings that matter, worst first:
+
+| Advisory | Comes from | Fix |
+|---|---|---|
+| Critical: SSRF in `request`; CRLF injection and weak boundaries in `form-data` 2.3.3. Moderate: `tough-cookie`, `qs`, `uuid` on the same chain | `request`, brought in by `turndown` 4 (through `jsdom` 16) and `feedparser-promised`; also loaded by `authentication.tsx:334` | `turndown` 7, replace `feedparser-promised`, and use `fetch` in `authentication.tsx` (section 7, item 2) |
+| High: XS-Search bypass in `@apollo/server` 4.13 (all versions up to 5.4.0) | Direct | `@apollo/server` 6 (section 7, item 1) |
+| High: prototype pollution in `@graphql-tools/utils` 9.2.1 | `@graphql-tools/schema` 9, held there by the root `overrides` entry `"@graphql-tools/schema": "^9.0.0"` | Raise the override together with the Apollo Server upgrade |
+| High: CRLF injection and denial of service in `undici` 5.29 and `@fastify/busboy` 2.0 | `@elastic/transport` 8 | In range: update `@elastic/elasticsearch` within `^8` |
+| High: memory exhaustion in `zod` before 4.6.6 | Copies nested in `@vercel/sandbox` (zod 3.24) and in `@vercel/cli-config` (zod 4.1), which `@vercel/blob` brings in through `@vercel/oidc`. The root `zod` is 4.6.7 and not affected | `@vercel/sandbox` 2.9.2 or later. For `@vercel/blob`, npm offers only a downgrade; add a `zod` entry to `overrides` or wait for a release |
+| High: `node-fetch` 1.7.3 forwards secure headers to other sites | `draft-js` 0.10, through `fbjs` and `isomorphic-fetch` | `draft-js` 0.11.7, or remove draft-js (section 6) |
+| Moderate: XSS-class bypasses in `sanitize-html` 2.11.0 | A copy nested in `@extractus/article-extractor` 7, used to import a URL as a draft post. The root `sanitize-html` 2.18.1 is not affected | `@extractus/article-extractor` 9 |
+| High: denial of service in `query-string` and `decode-uri-component` | `@googlemaps/google-maps-services-js` | In range |
+| High: ReDoS in `d3-color` | `react-globe.gl` (solstice page, browser only) | In range |
+| Moderate: `cheerio` 1.0.0-rc.9 (`css-what`), `linkedom` 0.16, `voyageai` 0.0.8 (`qs`), `cookie` through `universal-cookie` 4, `glob` through `umzug` (no fix) | Direct dependencies | Upgrade each (section 9) |
+
+Other findings:
+
+- Root, development only: 35 high findings come from `@graphql-codegen/*`
+  and `@graphql-tools/*` 6 to 11, which run at code generation, not in
+  production. `@playwright/test` 1.43 downloads browsers without checking
+  their authenticity (fixed in Playwright 1.55.1).
+- `fly/hocuspocusServer/`: one high finding, memory exhaustion in `ws`. This
+  server takes WebSocket connections from the internet when collaboration is
+  on. `npm audit fix` there fixes it within range.
+- `ckEditor/`: build-time only. The worst is `serialize-javascript` through
+  `uglifyjs-webpack-plugin`, which needs that plugin removed. The rest is
+  fixable in range.
+- `excalidraw/`: `nanoid` 3.3.3 (direct, pinned by the vendored build, no fix
+  in range) and build tooling.
+
+Run the audit again before and after a large dependency change:
+
+```sh
+npm audit --omit=dev
+(cd ckEditor && npm audit); (cd excalidraw && npm audit); (cd fly/hocuspocusServer && npm audit)
+```
 
 ## 8. Dependency hygiene
 
