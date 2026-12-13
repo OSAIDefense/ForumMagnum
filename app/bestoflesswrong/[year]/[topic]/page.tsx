@@ -1,7 +1,8 @@
+import { getLessWrongOnlyPageTitleFields } from "@/server/pageMetadata/lessWrongOnlyMetadata";
 import { getForumTypeForPage } from "@/server/utils/pageUtil";
 import React from "react";
 import TopPostsPage from '@/components/sequences/TopPostsPage';
-import { getDefaultMetadata, getMetadataDescriptionFields, getMetadataImagesFields, getPageTitleFields } from "@/server/pageMetadata/sharedMetadata";
+import { getDefaultMetadata, getMetadataDescriptionFields, getMetadataImagesFields } from "@/server/pageMetadata/sharedMetadata";
 import type { Metadata } from "next";
 import merge from "lodash/merge";
 import { siteNameWithArticleSetting } from "@/lib/instanceSettings";
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     {},
     await getDefaultMetadata(),
     getMetadataDescriptionFields(`${siteNameWithArticleSetting.get(forumType)}'s best posts`),
-    await getPageTitleFields('The Best of LessWrong'),
+    await getLessWrongOnlyPageTitleFields('The Best of LessWrong'),
     getMetadataImagesFields('https://res.cloudinary.com/lesswrong-2-0/image/upload/f_auto,q_auto/v1709263848/Screen_Shot_2024-02-29_at_7.30.43_PM_m5pyah.png'),
   );
 }

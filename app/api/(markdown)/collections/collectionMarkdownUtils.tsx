@@ -4,6 +4,7 @@ import { runQuery } from "@/server/vulcan-lib/query";
 import { NextRequest } from "next/server";
 import { MarkdownNode } from "@/server/markdownComponents/MarkdownNode";
 import { gql } from "@/lib/generated/gql-codegen";
+import { lessWrongOnlyNotFound } from "../lessWrongOnly";
 
 export interface MarkdownCollectionRouteConfig {
   routeTitle: string
@@ -69,6 +70,8 @@ function isMarkdownCollection(value: unknown): value is MarkdownCollection {
 }
 
 export async function renderCollectionMarkdown(req: NextRequest, config: MarkdownCollectionRouteConfig): Promise<Response> {
+  const notFound = lessWrongOnlyNotFound(req);
+  if (notFound) return notFound;
   const resolverContext = await getContextFromReqAndRes({ req });
   const { data } = await runQuery(COLLECTION_QUERY, {
     documentId: config.documentId,

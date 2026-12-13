@@ -1,13 +1,14 @@
+import { getLessWrongOnlyPageTitleFields } from "@/server/pageMetadata/lessWrongOnlyMetadata";
 import React from "react";
 import AnnualReviewPage from '@/components/review/AnnualReviewPage';
-import { getDefaultMetadata, getPageTitleFields } from "@/server/pageMetadata/sharedMetadata";
+import { getDefaultMetadata } from "@/server/pageMetadata/sharedMetadata";
 import type { Metadata } from "next";
 import merge from "lodash/merge";
 import RouteRoot from "@/components/layout/RouteRoot";
 import { assertRouteAttributes } from "@/lib/routeChecks/assertRouteAttributes";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return merge({}, await getDefaultMetadata(), await getPageTitleFields('Review Voting'));
+  return merge({}, await getDefaultMetadata(), await getLessWrongOnlyPageTitleFields('Review Voting'));
 }
 
 assertRouteAttributes("/reviewVoting/[year]", {

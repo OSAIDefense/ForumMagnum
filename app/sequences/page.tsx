@@ -1,6 +1,7 @@
+import { getLessWrongOnlyPageTitleFields } from "@/server/pageMetadata/lessWrongOnlyMetadata";
 import React from "react";
 import CoreSequences from '@/components/sequences/CoreSequences';
-import { getDefaultMetadata, getPageTitleFields } from "@/server/pageMetadata/sharedMetadata";
+import { getDefaultMetadata } from "@/server/pageMetadata/sharedMetadata";
 import type { Metadata } from "next";
 import merge from "lodash/merge";
 import RouteRoot from "@/components/layout/RouteRoot";
@@ -8,7 +9,7 @@ import LessWrongOnlyLayout from "@/components/layout/LessWrongOnlyLayout";
 import { assertRouteAttributes } from "@/lib/routeChecks/assertRouteAttributes";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return merge({}, await getDefaultMetadata(), await getPageTitleFields('Rationality: A-Z'));
+  return merge({}, await getDefaultMetadata(), await getLessWrongOnlyPageTitleFields('Rationality: A-Z'));
 }
 
 assertRouteAttributes("/sequences", {
