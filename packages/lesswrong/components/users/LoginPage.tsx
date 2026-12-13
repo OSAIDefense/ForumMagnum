@@ -2,22 +2,10 @@
 import React, { useEffect } from 'react';
 import { useCurrentUser } from '../common/withUser';
 import { useNavigate } from '../../lib/routeUtil';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import LoginForm from "./LoginForm";
-import LoginLayout from '../osai/LoginLayout';
+import LoginRequired from "./LoginRequired";
 import { sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
 
-const styles = defineStyles("LoginPage", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "flex-start",
-    minHeight: "calc(100vh - var(--header-height))",
-  },
-}));
-
 const LoginPage = ({ returnTo, signup }: { returnTo?: string, signup?: boolean }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const navigate = useNavigate();
 
@@ -38,9 +26,7 @@ const LoginPage = ({ returnTo, signup }: { returnTo?: string, signup?: boolean }
     // `componentWillMount`.
     return <div />;
   } else {
-    return <div className={classes.root}>
-      <LoginLayout><LoginForm returnTo={returnTo} startingState={signup ? "signup" : "login"} /></LoginLayout>
-    </div>;
+    return <LoginRequired returnTo={returnTo} startingState={signup ? "signup" : "login"} />;
   }
 }
 
