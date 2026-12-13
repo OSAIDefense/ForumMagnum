@@ -93,7 +93,17 @@
   padding: calc(18px + var(--header-height)) 14px 24px;
   background: var(--rail-navy);
   color: var(--rail-text);
-  border-top: 1px solid #1b3157;
+}
+
+/* Sits exactly under the header's logo (48 px in, centred in the bar), so
+   the logo stays put when the rest of the header slides away. */
+.railBrand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: var(--header-height);
+  margin: calc(-18px - var(--header-height)) -14px 18px;
+  padding-left: 48px;
 }
 
 :is(.rail, .drawer) :global(.TabNavigationMenu-root) {

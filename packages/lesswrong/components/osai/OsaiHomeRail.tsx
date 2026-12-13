@@ -1,6 +1,7 @@
 import React from 'react';
 import TabNavigationMenu from '../common/TabNavigationMenu/TabNavigationMenu';
 import HomeSidebar, { HomeTakeAction } from './HomeSidebar';
+import { OsaiBrandLink } from './OsaiHeader';
 import styles from './osaiHomeRail.module.css';
 
 export default function OsaiHomeRail({ sidebarHidden, moderationSidebar, children }: {
@@ -10,6 +11,8 @@ export default function OsaiHomeRail({ sidebarHidden, moderationSidebar, childre
 }) {
   return <div className={styles.shell} data-sidebar-hidden={sidebarHidden || undefined}>
     {!sidebarHidden && <aside className={styles.rail}>
+      {/* Hidden behind the header's own logo until the header scrolls away. */}
+      <div className={styles.railBrand}><OsaiBrandLink duplicate /></div>
       <nav aria-label="Forum navigation">
         <TabNavigationMenu />
       </nav>
