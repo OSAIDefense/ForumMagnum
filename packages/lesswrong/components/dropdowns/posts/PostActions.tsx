@@ -78,7 +78,6 @@ const PostActions = ({post, closeMenu, includeBookmark=true}: {
     && !canUserEditPostMetadataWithoutModeratorPowers(currentUser, post);
 
   const editItems = <>
-    <EditPostDropdownItem post={post} />
     <ResyncRssDropdownItem post={post} closeMenu={closeMenu} />
     <DuplicateEventDropdownItem post={post} />
   </>;
@@ -100,6 +99,8 @@ const PostActions = ({post, closeMenu, includeBookmark=true}: {
 
   return (
     <DropdownMenu className={classes.root} >
+      {/* Edit stays at the top even when only admin powers allow it */}
+      <EditPostDropdownItem post={post} />
       {!editActionsAreModeratorOnly && editItems}
       <PostAnalyticsDropdownItem post={post} />
       <PostSubscriptionsDropdownItem post={post} />
