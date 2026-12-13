@@ -419,6 +419,8 @@ export const blackBarTitle = new PublicInstanceSetting<string | null>('blackBarT
 export const commentPermalinkStyleSetting = new PublicInstanceSetting<'top' | 'in-context'>('commentPermalinkStyle', 'top', "optional");
 
 export const userIdsWithAccessToLlmChat = new PublicInstanceSetting<string[]>('llmChat.userIds', [], "optional");
+/** The admins' AI chat sidebar; it needs private_anthropic_claudeTestKey on the server */
+export const llmChatEnabledSetting = new PublicInstanceSetting<boolean>('llmChat.enabled', true, "optional");
 
 export const textReplacementsSetting = new PublicInstanceSetting<Record<string, string>>('textReplacements', {}, "optional");
 
