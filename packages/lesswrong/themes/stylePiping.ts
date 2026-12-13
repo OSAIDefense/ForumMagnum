@@ -638,6 +638,8 @@ const baseBodyStyles = (theme: ThemeType) => ({
   '& h1': {
     ...theme.typography.display2,
     ...theme.typography.headerStyle,
+    fontSize: 40,
+    fontWeight: 600,
   },
   // If a post starts with a header, it should still be flush with the top of
   // the container
@@ -649,6 +651,8 @@ const baseBodyStyles = (theme: ThemeType) => ({
   '& h2': {
     ...theme.typography.display1,
     ...theme.typography.headerStyle,
+    fontSize: 30,
+    fontWeight: 600,
   },
   '& h2:first-child': {
     marginTop: 0,
@@ -657,6 +661,8 @@ const baseBodyStyles = (theme: ThemeType) => ({
   '& h3': {
     ...theme.typography.display0,
     ...theme.typography.headerStyle,
+    fontSize: 23,
+    fontWeight: 600,
   },
   '& h3:first-child': {
     marginTop: 0,
