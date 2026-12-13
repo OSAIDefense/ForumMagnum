@@ -1,13 +1,9 @@
 import { getForumTypeForRequest } from "@/server/utils/requestUtil";
+import { validateReturnUrl } from "@/lib/auth/osaiReturn";
 import { connection, NextRequest, NextResponse } from "next/server";
-import { getOsaiSsoConfig, validateReturnUrl } from "@/server/osaiSso/osaiSso";
+import { getOsaiSsoConfig, isOsaiSsoV3Enabled } from "@/server/osaiSso/osaiSso";
 
-const chatPaths: Record<string, string> = {
-  signin: "/sso/signin",
-  signup: "/sso/signup",
-  signout: "/sso/signout",
-  account: "/sso/account",
-};
+import { osaiAccountAction, sharedOsaiAccountUrl } from "@/lib/auth/osaiAccountLinks";
 
 /**
  * The forum's own sign-in, create-account, sign-out and account links. The
@@ -16,17 +12,15 @@ const chatPaths: Record<string, string> = {
  */
 export async function GET(request: NextRequest) {
   await connection(); // per-request only: never prerendered at build time
-  const config = getOsaiSsoConfig(getForumTypeForRequest(request));
+  const forumType = getForumTypeForRequest(request);
+  const config = getOsaiSsoConfig(forumType);
   if (!config) return new Response("Not found", { status: 404 });
-  const chatPath = chatPaths[request.nextUrl.searchParams.get("to") ?? ""];
-  if (!chatPath) {
+  const destination = osaiAccountAction(request.nextUrl.searchParams.get("to"));
+  if (!destination) {
     return new Response("Unknown destination", { status: 400 });
   }
   const returnUrl = validateReturnUrl(request.nextUrl.searchParams.get("return"), config);
-  const target = chatPath === "/sso/account"
-    ? `${config.chatUrl}${chatPath}`
-    : `${config.chatUrl}${chatPath}?return=${encodeURIComponent(returnUrl)}`;
-  const response = NextResponse.redirect(target);
-  response.headers.set("Cache-Control", "no-store");
-  return response;
+  return NextResponse.redirect(sharedOsaiAccountUrl(destination, returnUrl, config.authUrl ?? config.chatUrl, config, isOsaiSsoV3Enabled()), {
+    headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+  });
 }

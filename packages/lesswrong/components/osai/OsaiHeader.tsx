@@ -6,7 +6,8 @@ import { mainSiteUrlSetting } from '@/lib/instanceSettings';
 import { getAllTagsPath } from '@/lib/pathConstants';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useLocation } from '@/lib/routeUtil';
-import { osaiAccountLinkProps, useOsaiChatSignIn } from './OsaiChatSignIn';
+import { useOsaiChatSignIn } from './OsaiChatSignIn';
+import { osaiAccountLinkProps } from '@/lib/auth/osaiAccountLinks';
 import { osaiNavyText } from './osaiColors';
 import OsaiLogo from './OsaiLogo';
 

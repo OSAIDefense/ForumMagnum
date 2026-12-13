@@ -1,6 +1,9 @@
+import { OsaiSharedAuthContext } from "../layout/OsaiSharedAuth";
+import { useOsaiChatSignIn } from "../osai/OsaiChatSignIn";
+import { osaiAccountHref, osaiAccountLinkProps } from "@/lib/auth/osaiAccountLinks";
+import { useLocation } from "@/lib/routeUtil";
 import { useForumType } from '@/components/hooks/useForumType';
-import React, { MouseEvent, useContext } from 'react';
-import { osaiAccountHref, useOsaiChatSignIn } from '../osai/OsaiChatSignIn';
+import React, { MouseEvent, useContext, useEffect, useId, useRef, useState } from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { userCanDo, userCanQuickTake, userIsMemberOf } from '../../lib/vulcan-users/permissions';
 import { userGetDisplayName, userGetProfileUrl, userCanPost } from '../../lib/collections/users/helpers';
@@ -12,6 +15,7 @@ import EyeIcon from '@/lib/vendor/@material-ui/icons/src/Visibility';
 import { useCurrentUser } from '../common/withUser';
 import { useDialog } from '../common/withDialog'
 import { useHover } from '../common/withHover'
+import { useOnNavigateOrHide } from '../hooks/useOnNavigateOrHide';
 import {afNonMemberDisplayInitialPopup} from "../../lib/alignment-forum/displayAFNonMemberPopups";
 import { DisableNoKibitzContext } from '../common/sharedContexts';
 import { useAdminToggle } from '../admin/useAdminToggle';
@@ -104,18 +108,64 @@ const styles = defineStyles('UsersMenu', (theme: ThemeType) => ({
 const UsersMenu = () => {
   const { isAF, forumType } = useForumType();
   const classes = useStyles(styles);
+  const { location } = useLocation();
+  const sharedAuth = useContext(OsaiSharedAuthContext);
+  const chatSignIn = useOsaiChatSignIn();
+  const logoutLink = chatSignIn
+    ? osaiAccountLinkProps("signout", location.pathname + location.search + location.hash)
+    : { href: "/logout" };
   const currentUser = useCurrentUser();
   const {eventHandlers, hover, forceUnHover, anchorEl} = useHover();
+  const [openedBy, setOpenedBy] = useState<"touch" | "keyboard" | null>(null);
+  const triggerRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+  const menuOpen = openedBy !== null || hover;
+
+  useOnNavigateOrHide(() => setOpenedBy(null));
+
+  useEffect(() => {
+    if (openedBy === "keyboard") {
+      menuRef.current?.querySelector<HTMLElement>('a[href], button:not([disabled])')?.focus();
+    }
+  }, [openedBy]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const dismiss = () => {
+      setOpenedBy(null);
+      forceUnHover();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (openedBy && target instanceof Node &&
+          !triggerRef.current?.contains(target) && !menuRef.current?.contains(target)) {
+        dismiss();
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        dismiss();
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [forceUnHover, menuOpen, openedBy]);
   const {openDialog} = useDialog();
   const {disableNoKibitz, setDisableNoKibitz} = useContext(DisableNoKibitzContext );
   const {toggleOn, toggleOff} = useAdminToggle();
-  const chatSignIn = useOsaiChatSignIn();
   const [cookies, setCookie, removeCookie] = useCookiesWithConsent([HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE]);
 
   if (!currentUser) return null;
   if (currentUser.usernameUnset) {
-    return <div className={classes.root}>
-      <Button href='/logout' classes={{root: classes.userButtonRoot}}>
+    return <div className={classes.root} data-osai-member={chatSignIn ? "" : undefined}>
+      <Button {...logoutLink} classes={{root: classes.userButtonRoot}}>
         <span className={classes.userButtonContents}>
           {"LOG OUT"}
         </span>
@@ -143,36 +193,46 @@ const UsersMenu = () => {
     {isAF && !isAfMember && <span className={classes.notAMember}> (Not a Member) </span>}
   </span>
   
-  /** Prevent navigation to your dashboard on mobile, where the only way to open
-   * the menu is to click the button */
-  const menuButtonOnClick = (ev: MouseEvent) => {
-    if (isMobile()) {
-      ev.preventDefault();
-      ev.stopPropagation();
-    }
-  }
-  
+  const menuButtonOnClick = (event: MouseEvent<HTMLElement>) => {
+    const keyboard = event.detail === 0;
+    const touch = ("pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch") || isMobile();
+    if (!keyboard && !touch) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    triggerRef.current = event.currentTarget;
+    forceUnHover();
+    const mode = keyboard ? "keyboard" : "touch";
+    setOpenedBy(previous => previous === mode ? null : mode);
+  };
+
   const hasBookmarks = currentUser?.hasAnyBookmarks;
 
   return (
-    <div className={classes.root} {...eventHandlers}>
+    <div className={classes.root} data-osai-member={chatSignIn ? "" : undefined} {...eventHandlers}>
       <Link to="/account">
         <Button
           classes={{root: classes.userButtonRoot}}
           onClick={menuButtonOnClick}
+          onFocus={event => { triggerRef.current = event.currentTarget; }}
+          aria-expanded={menuOpen}
+          aria-controls={menuOpen ? menuId : undefined}
           data-testid="users-menu"
         >
           {userButtonNode}
         </Button>
       </Link>
       <PopperCard
-        open={hover}
-        anchorEl={anchorEl}
+        open={menuOpen}
+        anchorEl={openedBy ? triggerRef.current : anchorEl}
         placement="bottom-start"
       >
         <DropdownMenu>
           <div
+            id={menuId}
+            ref={menuRef}
             onClick={() => {
+              setOpenedBy(null);
               forceUnHover();
             }}
           >
@@ -281,7 +341,7 @@ const UsersMenu = () => {
             />
             {chatSignIn && <DropdownItem
               title="Name & OSAI account"
-              to={osaiAccountHref("account")}
+              to={osaiAccountHref("account", undefined, sharedAuth)}
               rawLink
             />}
 
@@ -311,7 +371,8 @@ const UsersMenu = () => {
 
             <DropdownItem
               title={"Log Out"}
-              to="/logout"
+              to={logoutLink.href}
+              data-osai-account={chatSignIn ? "signout" : undefined}
               rawLink
             />
           </div>

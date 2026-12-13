@@ -61,6 +61,12 @@ const CoreMenuItems = () => {
       link="/faq"
     />
     {chatSignIn && <TabNavigationItem
+      id="osaiWebsite"
+      title="Website"
+      link={chatSignIn.websiteUrl}
+      icon={homeIcon}
+    />}
+    {chatSignIn && <TabNavigationItem
       id="osaiChat"
       title="Mattermost"
       link={`${chatSignIn.chatUrl}/`}

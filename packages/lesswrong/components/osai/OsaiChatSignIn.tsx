@@ -1,3 +1,4 @@
+import { osaiAccountHref, osaiAccountLinkProps } from "@/lib/auth/osaiAccountLinks";
 import React from 'react';
 import { useForumType } from '@/components/hooks/useForumType';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -11,27 +12,6 @@ import { osaiChatSignInSetting } from '@/lib/instanceSettings';
 export function useOsaiChatSignIn() {
   const { forumType } = useForumType();
   return osaiChatSignInSetting.get(forumType);
-}
-
-type AccountDestination = "signin" | "signup" | "signout" | "account";
-
-/** Forum link that forwards to the chat (app/auth/osai/go) and back to `returnTo`. */
-export function osaiAccountHref(to: AccountDestination, returnTo?: string) {
-  const params = new URLSearchParams({ to });
-  if (returnTo) params.set("return", returnTo);
-  return `/auth/osai/go?${params.toString()}`;
-}
-
-/**
- * Link props that send the user to the chat and back to this exact page. The
- * server render cannot know the #hash; an inline script in
- * PageBackgroundWrapper refreshes `return` from window.location at click time.
- */
-export function osaiAccountLinkProps(to: "signin" | "signup", fallbackReturn: string) {
-  return {
-    href: osaiAccountHref(to, fallbackReturn),
-    "data-osai-account": to,
-  };
 }
 
 const styles = defineStyles('OsaiChatSignIn', (theme: ThemeType) => ({

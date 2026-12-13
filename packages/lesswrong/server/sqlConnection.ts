@@ -283,8 +283,10 @@ function getWrappedClient(
     // Trying a relatively shorter idle timeout to see if it reduces the connection starvation we see during deploys on Vercel
     idleTimeoutMillis: 5_000,
   });
-  // Keep the Vercel instance alive until idle connections close, so a suspended instance never reuses a dead socket
-  attachDatabasePool(db.$pool);
+  if (process.env.VERCEL_URL) {
+    // Keep Vercel instances alive until idle connections close before suspension.
+    attachDatabasePool(db.$pool);
+  }
 
   const client: SqlClient = {
     ...omit(db, queryMethods) as AnyBecauseHard,

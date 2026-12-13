@@ -2,7 +2,11 @@ import "@/components/momentjs";
 
 import React, { Suspense } from "react";
 import ClientAppGenerator from "@/components/layout/ClientAppGenerator";
-import { cookies } from "next/headers";
+import { OsaiSharedAuth } from "@/components/layout/OsaiSharedAuth";
+import { FORUM_OSAI_DOCUMENT, forumSessionDestination, SHARED_OSAI_HINT, sharedOsaiHint } from "@/lib/auth/osaiForumSession";
+import { isOsaiSsoV3Enabled } from "@/lib/auth/osaiSsoMode";
+import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
 import ClientIDAssigner from "@/components/analytics/ClientIDAssigner";
 import { TIMEZONE_COOKIE } from "@/lib/cookies/cookies";
 import { SharedScripts } from "@/components/next/SharedScripts";
@@ -11,7 +15,7 @@ import type { Metadata } from "next";
 import { BodyWithBackgroundColor } from "@/components/layout/PageBackgroundWrapper";
 import PageBackgroundColorSwitcher from "@/components/layout/PageBackgroundColorSwitcher";
 import { getForumTypeForPage } from "@/server/utils/pageUtil";
-import { faviconUrlSetting } from "@/lib/instanceSettings";
+import { faviconUrlSetting, osaiChatSignInSetting } from "@/lib/instanceSettings";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getDefaultMetadata();
@@ -73,7 +77,28 @@ const ClientAppGeneratorWithRequestId = async ({ children }: {
   // received (as it does for pages served from the CDN cache).
   const ssrTimezone = cookieStore.get(TIMEZONE_COOKIE)?.value ?? null;
 
-  return <ClientAppGenerator abTestGroupsUsed={{}} requestId={requestId} forumType={forumType} ssrTimezone={ssrTimezone}>
-    {children}
-  </ClientAppGenerator>
+  const sites = osaiChatSignInSetting.get(forumType);
+  const sharedAuth = sites && isOsaiSsoV3Enabled(process.env)
+    ? { authOrigin: process.env.OSAI_AUTH_URL!, forumOrigin: sites.forumUrl, mattermostOrigin: sites.chatUrl }
+    : undefined;
+  if (sharedAuth) {
+    const path = (await headers()).get(FORUM_OSAI_DOCUMENT);
+    const token = cookieStore.get("loginToken")?.value;
+    if (path?.startsWith("/") && !path.startsWith("//") && token) {
+      const { getUser } = await import("@/server/vulcan-lib/apollo-server/getUserFromReq");
+      if (!await getUser(token)) {
+        const original = new URL(path, sharedAuth.forumOrigin);
+        if (original.origin === sharedAuth.forumOrigin) {
+          redirect(forumSessionDestination(sharedAuth.forumOrigin, "login", original.href));
+        }
+      }
+    }
+  }
+  const sessionHint = sharedAuth ? sharedOsaiHint(cookieStore.get(SHARED_OSAI_HINT)?.value) : undefined;
+  return <OsaiSharedAuth origins={sharedAuth}>
+    <ClientAppGenerator abTestGroupsUsed={{}} requestId={requestId} forumType={forumType}
+      ssrTimezone={ssrTimezone} forumSessionHint={sessionHint}>
+      {children}
+    </ClientAppGenerator>
+  </OsaiSharedAuth>
 }

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { getSiteUrlFromReq } from '@/server/utils/getSiteUrl';
 import { getForumTypeForRequest } from '@/server/utils/requestUtil';
+import { isOsaiSsoV3Enabled } from "@/lib/auth/osaiSsoMode";
+import { osaiAccountHref } from "@/lib/auth/osaiAccountLinks";
 import { osaiChatSignInSetting } from '@/lib/instanceSettings';
 import { hashLoginToken } from '@/server/loginTokens';
 import { invalidateLoginToken } from '@/server/vulcan-lib/apollo-server/authentication';
@@ -12,6 +14,11 @@ export async function GET(request: NextRequest) {
   // With chat sign-in on, signing out here signs out of every OSAI Defense
   // site: the chat ends its session, then visits each site's /auth/osai/logout.
   const chat = osaiChatSignInSetting.get(getForumTypeForRequest(request));
+  if (chat && isOsaiSsoV3Enabled(process.env)) {
+    return NextResponse.redirect(new URL(osaiAccountHref("signout", "/"), chat.forumUrl), {
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
   if (chat) {
     const response = NextResponse.redirect(`${chat.chatUrl}/sso/signout?return=${encodeURIComponent(`${chat.forumUrl}/`)}`);
     response.headers.set('Cache-Control', 'no-store');

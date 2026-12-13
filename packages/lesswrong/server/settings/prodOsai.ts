@@ -11,7 +11,7 @@
 // it use.
 import { osaiChatSignInFromEnv } from "../osaiSso/chatSignInEnv";
 
-const siteHost = process.env.SITE_URL ?? "forum.osaidefense.org";
+const siteHost = process.env.OSAI_FORUM_URL ? new URL(process.env.OSAI_FORUM_URL).host : process.env.SITE_URL ?? "forum.osaidefense.org";
 // OSAI_WWW_URL points a staging forum at a staging main site.
 const mainSiteUrl = process.env.OSAI_WWW_URL?.replace(/\/+$/, "") || "https://osaidefense.org";
 
