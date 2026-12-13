@@ -668,6 +668,11 @@ const baseBodyStyles = (theme: ThemeType) => ({
     marginTop: 0,
     marginBlockStart: 0,
   },
+  // The editor wraps heading text in a <span>, and the global `h1 *` rule
+  // in globalStyles.ts sets that span to 500, hiding the heading's weight.
+  '& h1 span, & h2 span, & h3 span': {
+    fontWeight: 'inherit',
+  },
   '& h4': {
     ...theme.typography.body1,
     ...theme.typography.postStyle,
