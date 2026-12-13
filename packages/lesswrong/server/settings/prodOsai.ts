@@ -39,7 +39,7 @@ export const prodOsai = {
   mainSiteUrl: "https://osaidefense.org",
   welcomePostPath: "/posts/dqh27eYqBw7REdYfS/welcome-to-the-osai-defense-forum",
   homeIntro: {
-    title: "Join the debate over open models",
+    title: "Join the debate over open source models",
     text: "Anyone can read. Create a free account to post, reply and vote.",
     aboutLabel: "About OSAI Defense",
     aboutUrl: "https://osaidefense.org/about/",

@@ -209,7 +209,7 @@ const LoginLayout = ({ children }: { children: React.ReactNode }) => {
     <div className={classes.panel}>
       <OpenNetwork className={classes.network} />
       <div className={classes.content}>
-        <h2 className={classes.title}>Have your say on <em>open models</em></h2>
+        <h2 className={classes.title}>Have your say on <em>open source models</em></h2>
         <ul className={classes.reasons}>
           <li className={classes.reason}>
             <span className={classes.reasonTitle}>Join the conversation</span>
