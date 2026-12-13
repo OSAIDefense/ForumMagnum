@@ -15,7 +15,7 @@ import TabNavigationItem from './TabNavigationItem';
 
 // The navigation for a site with lessWrongCommunityContent off: only pages
 // that hold the site's own content.
-const CoreMenuItems = ({ osaiRail = false }: { osaiRail?: boolean }) => {
+const CoreMenuItems = ({ osaiStyle = false }: { osaiStyle?: boolean }) => {
   const { forumType } = useForumType();
   const wiki = useWikiLabels();
   return <>
@@ -23,34 +23,34 @@ const CoreMenuItems = ({ osaiRail = false }: { osaiRail?: boolean }) => {
       id="home"
       title="Home"
       link="/"
-      icon={osaiRail ? <HomeIcon /> : homeIcon}
+      icon={osaiStyle ? <HomeIcon /> : homeIcon}
       tooltip="Latest posts, comments and curated content."
     />
     <TabNavigationItem
       id="allPosts"
-      title={osaiRail ? "All posts" : "All Posts"}
+      title={osaiStyle ? "All posts" : "All Posts"}
       link="/allPosts"
-      icon={osaiRail ? <ListBulletIcon /> : allPostsIcon}
+      icon={osaiStyle ? <ListBulletIcon /> : allPostsIcon}
       tooltip="See all posts, filtered and sorted however you like."
     />
     <TabNavigationItem
       id="concepts"
       title={wiki.section}
       link={getAllTagsPath()}
-      icon={osaiRail ? <BookOpenIcon /> : conceptsIcon}
+      icon={osaiStyle ? <BookOpenIcon /> : conceptsIcon}
       tooltip={`Reference pages written by the ${siteNameWithArticleSetting.get(forumType)} community`}
     />
     <TabNavigationItem
       id="library"
       title="Library"
       link="/library"
-      icon={osaiRail ? <RectangleStackIcon /> : <BookIcon />}
+      icon={osaiStyle ? <RectangleStackIcon /> : <BookIcon />}
     />
     <TabNavigationItem
       id="about"
       title="About"
       link="/about"
-      icon={osaiRail ? <QuestionMarkCircleIcon /> : <AboutQuestionIcon />}
+      icon={osaiStyle ? <QuestionMarkCircleIcon /> : <AboutQuestionIcon />}
     />
     <TabNavigationItem
       subItem
