@@ -1,6 +1,7 @@
 import { linkDomainsSetting } from '@/lib/instanceSettings';
 import { classifyHost, classifyLink } from '@/lib/routeUtil';
 import { prodOsai } from '@/server/settings/prodOsai';
+import { routePreviewComponentMapping } from '@/lib/routeChecks/hoverPreviewRoutes';
 
 describe('classifyHost', () => {
   afterEach(() => {
@@ -20,5 +21,13 @@ describe('classifyHost', () => {
     expect(classifyLink('/posts/FoCwmT5yWmnqGMjfh')).toBe('onsite');
     expect(classifyLink('https://www.lesswrong.com/posts/gFMH3Cqw4XxwL69iy')).toBe('offsite');
     expect(classifyHost('www.greaterwrong.com')).toBe('offsite');
+  });
+});
+
+describe("OSAI's link preview samples", () => {
+  it('names only routes that have link previews', () => {
+    const previewRoutes = Object.keys(routePreviewComponentMapping);
+    const unknownRoutes = prodOsai.linkPreviewSamples.unusedRoutes.filter((route) => !previewRoutes.includes(route));
+    expect(unknownRoutes).toEqual([]);
   });
 });
