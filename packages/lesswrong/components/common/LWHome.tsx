@@ -25,6 +25,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import ErrorBoundary from './ErrorBoundary';
 import HomeIntro from '../osai/HomeIntro';
 import HomeSidebar from '../osai/HomeSidebar';
+import { useOsaiHomeRail } from '../osai/useOsaiHomeRail';
 import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
 import { SideItemsContainer, SideItemsSidebar } from '../contents/SideItems';
 import { RIGHT_COLUMN_WIDTH_WITH_SIDENOTES, RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES, RIGHT_COLUMN_WIDTH_XS, sidenotesHiddenBreakpoint } from '../posts/PostsPage/constants';
@@ -89,6 +90,7 @@ const LWHome = ({ spotlight }: {
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const osaiHomeRail = useOsaiHomeRail();
   const petrovDayRitualActive = useIsPetrovDayRitualActive();
 
   return (
@@ -98,7 +100,7 @@ const LWHome = ({ spotlight }: {
       <AnalyticsContext pageContext="homePage">
         <StructuredData generate={() => getStructuredData(forumType)}/>
         <UpdateLastVisitCookie />
-        <HomeSidebar />
+        {!osaiHomeRail && <HomeSidebar />}
         <HomeIntro />
         {reviewIsActive() && <>
           {getReviewPhase() !== "RESULTS" && <SingleColumnSection>

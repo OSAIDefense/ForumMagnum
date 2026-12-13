@@ -12,6 +12,9 @@ import classNames from 'classnames';
 import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
 import { forumHeaderTitleSetting, forumShortTitleSetting, siteThemeSetting } from '@/lib/instanceSettings';
 import { OsaiHeaderBrand, OsaiJoinButton } from '../osai/OsaiHeader';
+import { OSAI_RAIL_MIN_WIDTH, useOsaiHomeRail } from '../osai/useOsaiHomeRail';
+import railStyles from '../osai/osaiHomeRail.module.css';
+import { useIsAboveScreenWidth } from '../hooks/useScreenWidth';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { useLocation } from '../../lib/routeUtil';
 import SearchBar from "@/components/common/SearchBar";
@@ -372,6 +375,9 @@ const Header = ({
   const currentUserId = useCurrentUserId();
   const isLoggedIn = !!currentUserId;
   const isOsai = siteThemeSetting.get(forumType) === 'osai';
+  const osaiHomeRail = useOsaiHomeRail();
+  const railFits = useIsAboveScreenWidth(OSAI_RAIL_MIN_WIDTH);
+  const hasStandaloneNavigation = standaloneNavigationPresent && (!osaiHomeRail || railFits);
   const toc = useGetToC();
   const { captureEvent } = useTracking()
   const { notificationsOpened } = useUnreadNotifications();
@@ -454,7 +460,7 @@ const Header = ({
               <IconButton
                 className={classNames(
                   classes.menuButton,
-                  {[classes.hideLgUp]: standaloneNavigationPresent && unFixed}
+                  {[classes.hideLgUp]: hasStandaloneNavigation && unFixed}
                 )}
                 color="inherit"
                 aria-label="Menu"
@@ -467,7 +473,7 @@ const Header = ({
               <IconButton
                 className={classNames(
                   classes.menuButton,
-                  {[classes.hideLgUp]: standaloneNavigationPresent && unFixed}
+                  {[classes.hideLgUp]: hasStandaloneNavigation && unFixed}
                 )}
                 color="inherit"
                 aria-label="Menu"
@@ -480,7 +486,7 @@ const Header = ({
         : <IconButton
             className={classNames(
               classes.menuButton,
-              {[classes.hideLgUp]: standaloneNavigationPresent && unFixed}
+              {[classes.hideLgUp]: hasStandaloneNavigation && unFixed}
             )}
             color="inherit"
             aria-label="Menu"
@@ -489,7 +495,7 @@ const Header = ({
             <ForumIcon icon="Menu" className={classes.icon} />
           </IconButton>
       }
-      {standaloneNavigationPresent && unFixed && <IconButton
+      {hasStandaloneNavigation && unFixed && <IconButton
         className={classNames(
           classes.menuButton,
           classes.hideMdDown
@@ -558,7 +564,7 @@ const Header = ({
         <Headroom
           disableInlineStyles
           downTolerance={1} upTolerance={1}
-          height={showFundraiserBanner ? getHeaderHeight() + FUNDRAISER_BANNER_HEIGHT : getHeaderHeight()}
+          height={(osaiHomeRail ? 60 : getHeaderHeight()) + (showFundraiserBanner ? FUNDRAISER_BANNER_HEIGHT : 0)}
           className={classNames(classes.headroom, {
             [classes.headroomPinnedOpen]: searchOpen,
             [classes.reserveSpaceForLlmChatSidebar]: llmChatSidebarOpen && !unFixed,
@@ -569,8 +575,10 @@ const Header = ({
         >
           {showFundraiserBanner && <FundraiserBanner />}
           <header
+            data-osai-home-rail={osaiHomeRail || undefined}
             className={classNames(
               classes.appBar,
+              osaiHomeRail && railStyles.masthead,
               useContrastText && classes.appBarDarkBackground,
               !isGrayBackground && classes.blackBackgroundAppBar,
             )}
