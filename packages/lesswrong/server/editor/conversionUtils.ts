@@ -3,6 +3,7 @@ import { convertFromRaw } from 'draft-js';
 import { draftToHTML } from '../draftConvert';
 import { captureException } from '@/lib/sentryWrapper';
 import type TurndownService from 'turndown';
+import { turndown4Escape } from './turndownEscape';
 import { isAnyTest } from '../../lib/executionEnvironment';
 import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { sanitize } from "@/lib/utils/sanitize";
@@ -142,15 +143,6 @@ function flankingAwareEmphasis(marker: string): (content: string, node: Node) =>
     }
     return `${leading}${marker}${core}${marker}${trailing}`;
   };
-}
-
-function isLexicalIframeWidgetElement(node: Node): node is Element {
-  if (node?.nodeType !== ServerSafeNode.ELEMENT_NODE) {
-    return false;
-  }
-  const element = node as Element;
-  return element.nodeName.toUpperCase() === 'IFRAME'
-    && element.getAttribute('data-lexical-iframe-widget') !== null;
 }
 
 function iframeWidgetElementToMarkdown(element: Element): string {
@@ -387,7 +379,7 @@ function markdownLinkDestination(url: string): string {
 }
 
 let _turndownService: TurndownService|null = null;
-const TURNDOWN_BUILD_MARKER = 'widget-markdown-v11-bracket-placeholders';
+const TURNDOWN_BUILD_MARKER = 'widget-markdown-v12-turndown-7';
 function getTurndown(): TurndownService {
   const cachedMarker = (_turndownService as AnyBecauseHard | null)?.__buildMarker;
   if (!_turndownService || cachedMarker !== TURNDOWN_BUILD_MARKER) {
@@ -405,9 +397,6 @@ function getTurndown(): TurndownService {
 
     const turndownService = new TurndownService({
       blankReplacement: (content: string, node: Node) => {
-        if (isLexicalIframeWidgetElement(node)) {
-          return iframeWidgetElementToMarkdown(node);
-        }
         if (hasDataMarkdownAttribute(node)) {
           const element = node as Element;
           const markdown = element.getAttribute('data-markdown') ?? '';
@@ -418,18 +407,9 @@ function getTurndown(): TurndownService {
         if (node?.nodeType === ServerSafeNode.ELEMENT_NODE && isBlockTag(node.nodeName)) {
           return '\n\n'
         }
-        // For an inline element whose only content is non-ASCII whitespace
-        // (e.g. <i><span>&nbsp;</span></i> produced by Lexical when a user
-        // italicizes a single space), Turndown's flankingWhitespace pass
-        // doesn't see the whitespace (it only matches [ \r\n\t]), so the
-        // entire element collapses to "" — joining the surrounding words
-        // together. Return the textContent so the whitespace survives.
-        if (node?.nodeType === ServerSafeNode.ELEMENT_NODE) {
-          const text = (node as Element).textContent ?? '';
-          if (text && /^\s+$/.test(text) && !/^[ \r\n\t\f\v]+$/.test(text)) {
-            return text;
-          }
-        }
+        // An inline element holding only whitespace, such as <i>&nbsp;</i>,
+        // needs nothing here: Turndown 7 keeps that whitespace as the
+        // element's flanking whitespace.
         return ''
       },
     })
@@ -438,7 +418,9 @@ function getTurndown(): TurndownService {
       replacement: (_content, node) => {
         const element = node as Element;
         if (element.getAttribute('data-lexical-iframe-widget') === null) {
-          return element.outerHTML;
+          // Embeds such as YouTube iframes have no Markdown form, so drop them.
+          // Keep the tag only when it holds fallback text.
+          return element.textContent?.trim() ? element.outerHTML : '';
         }
         return iframeWidgetElementToMarkdown(element);
       }
@@ -675,7 +657,7 @@ function getTurndown(): TurndownService {
         return prefixed ? `\n\n${prefixed}\n\n` : '';
       },
     });
-    turndownService.escape = escapeMarkingTextBrackets.bind(null, turndownService.escape.bind(turndownService));
+    turndownService.escape = escapeMarkingTextBrackets.bind(null, turndown4Escape);
     (turndownService as AnyBecauseHard).__buildMarker = TURNDOWN_BUILD_MARKER;
     _turndownService = turndownService;
   }
