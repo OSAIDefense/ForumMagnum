@@ -2,6 +2,22 @@
   --header-height: 60px;
 }
 
+/* The menu button and logo head the rail's column: when the header slides
+   up out of view, they slide down by the same amount and stay, and only
+   the rest of the bar leaves. Only while the rail shows, and not while
+   search holds the header open. */
+@media (min-width: 1280px) {
+  :global(body):has(.rail) .masthead :global(.Header-menuButton),
+  :global(body):has(.rail) .masthead [data-osai-brand] {
+    transition: transform 200ms ease-in-out;
+  }
+
+  :global(body):has(.rail) :global(.Header-headroom:not(.Header-headroomPinnedOpen) .headroom--unpinned) .masthead :global(.Header-menuButton),
+  :global(body):has(.rail) :global(.Header-headroom:not(.Header-headroomPinnedOpen) .headroom--unpinned) .masthead [data-osai-brand] {
+    transform: translateY(var(--header-height));
+  }
+}
+
 .masthead[data-osai-home-rail] {
   background: #0a1730;
   box-shadow: none;
@@ -93,17 +109,6 @@
   padding: calc(18px + var(--header-height)) 14px 24px;
   background: var(--rail-navy);
   color: var(--rail-text);
-}
-
-/* Sits exactly under the header's logo (48 px in, centred in the bar), so
-   the logo stays put when the rest of the header slides away. */
-.railBrand {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  height: var(--header-height);
-  margin: calc(-18px - var(--header-height)) -14px 18px;
-  padding-left: 48px;
 }
 
 :is(.rail, .drawer) :global(.TabNavigationMenu-root) {
