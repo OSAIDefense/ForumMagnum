@@ -921,6 +921,7 @@ const PostForm = ({
                         }
                       }}
                       label="Search for co-authors"
+                      excludeUserIds={[initialData.userId ?? currentUser?._id ?? "", ...(field.state.value ?? [])]}
                     />
                   )}
                 </form.Field>

@@ -13,39 +13,71 @@ const usersSearchByNameQuery = gql(`
     UsersSearchByName(query: $query) {
       _id
       displayName
+      username
       slug
+      profileImageId
       karma
       createdAt
     }
   }
 `);
 
-const styles = defineStyles("UsersNameAutoComplete", (theme: ThemeType) => ({
-  root: {
-    '& input': {
-      ...theme.typography.body2,
-      backgroundColor: "transparent"
+const MIN_QUERY_LENGTH = 2;
+
+const styles = defineStyles("UsersNameAutoComplete", (theme: ThemeType) => {
+  const dropdown = {
+    position: "absolute" as const,
+    top: "calc(100% + 4px)",
+    left: 0,
+    zIndex: theme.zIndexes.searchResults,
+    minWidth: 260,
+    width: "100%",
+    backgroundColor: theme.palette.panelBackground.default,
+    border: theme.palette.border.faint,
+    borderRadius: 8,
+    boxShadow: theme.palette.boxShadow.notificationsDrawer,
+    overflow: "hidden",
+  };
+  return {
+    root: {
+      position: "relative",
+      '& input': {
+        ...theme.typography.body2,
+        backgroundColor: "transparent",
+      },
+      "& .react-autosuggest__suggestions-container--open": {
+        ...dropdown,
+        padding: "4px 0",
+      },
+      "& .react-autosuggest__suggestions-list": {
+        margin: 0,
+        padding: 0,
+      },
+      "& li": {
+        listStyle: "none",
+      },
+      "& .react-autosuggest__suggestion--highlighted": {
+        backgroundColor: theme.palette.panelBackground.darken05,
+      },
     },
-    "& li": {
-      listStyle: "none",
+    status: {
+      ...dropdown,
+      padding: "9px 12px",
+      fontFamily: theme.typography.fontFamily,
+      fontSize: 13,
+      color: theme.palette.text.dim,
     },
-    "& .react-autosuggest__suggestion--highlighted": {
-      backgroundColor: theme.palette.panelBackground.darken05,
-    },
-    "& ul": {
-      marginLeft: 0,
-      paddingLeft: 0,
-    },
-  },
-}));
+  };
+});
 
 /**
  * User picker backed by a Postgres name lookup, for when Elasticsearch is
- * off. Same props and suggestion rendering as the search-backed picker.
+ * off. Same props and suggestion rows as the search-backed picker.
  */
-const UsersNameAutoComplete = ({clickAction, label}: {
+const UsersNameAutoComplete = ({clickAction, label, excludeUserIds}: {
   clickAction: (id: string, result: SearchUser) => void;
   label?: string;
+  excludeUserIds?: readonly string[];
 }) => {
   const classes = useStyles(styles);
   const [value, setValue] = useState("");
@@ -59,12 +91,20 @@ const UsersNameAutoComplete = ({clickAction, label}: {
   });
 
   const trimmedQuery = debouncedQuery.trim();
-  const { data } = useQuery(usersSearchByNameQuery, {
+  const isActive = trimmedQuery.length >= MIN_QUERY_LENGTH;
+  const { data, loading } = useQuery(usersSearchByNameQuery, {
     variables: { query: trimmedQuery },
-    skip: trimmedQuery.length < 2,
+    skip: !isActive,
   });
-  const suggestions = trimmedQuery.length < 2 ? [] : (data?.UsersSearchByName ?? []);
+  const suggestions = isActive
+    ? (data?.UsersSearchByName ?? []).filter((user) => !excludeUserIds?.includes(user._id))
+    : [];
   type UserSuggestion = (typeof suggestions)[number];
+
+  let statusMessage: string | null = null;
+  if (isActive && suggestions.length === 0) {
+    statusMessage = loading ? "Searching…" : "No users found";
+  }
 
   const onSuggestionSelected: OnSuggestionSelected<UserSuggestion> = (event, { suggestion }) => {
     event.preventDefault();
@@ -83,14 +123,15 @@ const UsersNameAutoComplete = ({clickAction, label}: {
       onSuggestionsClearRequested={() => setDebouncedQuery("")}
       getSuggestionValue={(user) => user.displayName ?? ""}
       renderInputComponent={({key, ...otherProps}: any) => <UsersSearchInput key={key || "users-search-input"} inputProps={otherProps} />}
-      renderSuggestion={(user) => <UsersAutoCompleteHit document={user as unknown as SearchUser} />}
+      renderSuggestion={(user) => <UsersAutoCompleteHit document={user} />}
       inputProps={{
-        placeholder: label || "Search for Users",
+        placeholder: label || "Search for users",
         value,
         onChange: (_event, { newValue }) => setValue(newValue),
       }}
       highlightFirstSuggestion
     />
+    {statusMessage && <div className={classes.status}>{statusMessage}</div>}
   </div>;
 };
 

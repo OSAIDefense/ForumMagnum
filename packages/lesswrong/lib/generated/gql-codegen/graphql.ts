@@ -19514,7 +19514,7 @@ export type UsersSearchByNameQueryVariables = Exact<{
 }>;
 
 
-export type UsersSearchByNameQuery = { __typename?: 'Query', UsersSearchByName: Array<{ __typename?: 'User', _id: string, displayName: string, slug: string, karma: number, createdAt: string }> };
+export type UsersSearchByNameQuery = { __typename?: 'Query', UsersSearchByName: Array<{ __typename?: 'User', _id: string, displayName: string, username: string | null, slug: string, profileImageId: string | null, karma: number, createdAt: string }> };
 
 export type HomepageCommunityMapQueryVariables = Exact<{
   documentId?: InputMaybe<Scalars['String']['input']>;
@@ -24684,7 +24684,7 @@ export const PostsRevisionSelectDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"Posts
 export const multiRevisionTagPageRevisionSelectQueryDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"multiRevisionTagPageRevisionSelectQuery"),_1206,_1684),_652,_62,_768]) as unknown as DocumentNode<multiRevisionTagPageRevisionSelectQueryQuery, multiRevisionTagPageRevisionSelectQueryQueryVariables>;
 export const multiRSSFeedNewFeedButtonQueryDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"multiRSSFeedNewFeedButtonQuery"),[_o12(_1056,_1125,_o4(_5,_o3(_3,"RSSFeedSelector"))),_1120,_1193],_o5(_7,[_o7(_8,_o3(_3,"rSSFeeds"),_1195,_o5(_7,[_o6(_8,_1092,_611),_861]))])),_62,_606]) as unknown as DocumentNode<multiRSSFeedNewFeedButtonQueryQuery, multiRSSFeedNewFeedButtonQueryQueryVariables>;
 export const createRSSFeedNewFeedButtonDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"createRSSFeedNewFeedButton"),[_o12(_1056,_1182,_o13(_1058,_o4(_5,_o3(_3,"CreateRSSFeedDataInput"))))],_o5(_7,[_o7(_8,_o3(_3,"createRSSFeed"),_1184,_o5(_7,[_o6(_8,_270,_o5(_7,[_o4(_25,_810)]))]))])),_811]) as unknown as DocumentNode<createRSSFeedNewFeedButtonMutation, createRSSFeedNewFeedButtonMutationVariables>;
-export const UsersSearchByNameDocument = _o1(_1,[_o11(_1054,_500,_1853,_1854,_o5(_7,[_o7(_8,_1853,_1855,_o5(_7,[_10,_31,_12,_52,_48]))]))]) as unknown as DocumentNode<UsersSearchByNameQuery, UsersSearchByNameQueryVariables>;
+export const UsersSearchByNameDocument = _o1(_1,[_o11(_1054,_500,_1853,_1854,_o5(_7,[_o7(_8,_1853,_1855,_o5(_7,[_10,_31,_50,_12,_51,_52,_48]))]))]) as unknown as DocumentNode<UsersSearchByNameQuery, UsersSearchByNameQueryVariables>;
 export const HomepageCommunityMapDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"HomepageCommunityMap"),_1294,_1540),_23,_135,_62,_144,_154,_180,_188,_194]) as unknown as DocumentNode<HomepageCommunityMapQuery, HomepageCommunityMapQueryVariables>;
 export const launchPetrovMissileDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"launchPetrovMissile"),[_o12(_1056,_1857,_1059)],_o5(_7,[_o7(_8,_o3(_3,"PetrovDayLaunchMissile"),[_o8(_638,_1856,_1857)],_o5(_7,[_o4(_8,_1856)]))]))]) as unknown as DocumentNode<launchPetrovMissileMutation, launchPetrovMissileMutationVariables>;
 export const petrovDayLaunchResolversDocument = _o1(_1,[_o18(_1054,_500,_o3(_3,"petrovDayLaunchResolvers"),_o5(_7,[_o6(_8,_o3(_3,"PetrovDayCheckIfIncoming"),_o5(_7,[_o4(_8,_o3(_3,"launched")),_48]))]))]) as unknown as DocumentNode<petrovDayLaunchResolversQuery, petrovDayLaunchResolversQueryVariables>;

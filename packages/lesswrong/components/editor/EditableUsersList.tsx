@@ -46,6 +46,7 @@ export function EditableUsersList({value, setValue, label}: {
           setValue([...value, added]);
         }}
         label={label}
+        excludeUserIds={value}
       />
     </ErrorBoundary>
     <SortableList

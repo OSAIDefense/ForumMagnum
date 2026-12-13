@@ -20366,7 +20366,7 @@ type createRSSFeedNewFeedButtonMutationVariables = Exact<{
 
 type createRSSFeedNewFeedButtonMutation = createRSSFeedNewFeedButtonMutation_Mutation;
 
-type UsersSearchByNameQuery_UsersSearchByName_User = { __typename?: 'User', _id: string, displayName: string, slug: string, karma: number, createdAt: string };
+type UsersSearchByNameQuery_UsersSearchByName_User = { __typename?: 'User', _id: string, displayName: string, username: string | null, slug: string, profileImageId: string | null, karma: number, createdAt: string };
 
 type UsersSearchByNameQuery_Query = { __typename?: 'Query', UsersSearchByName: Array<UsersSearchByNameQuery_UsersSearchByName_User> };
 

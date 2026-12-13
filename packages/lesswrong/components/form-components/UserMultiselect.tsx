@@ -44,6 +44,7 @@ const UserMultiselect = ({value, setValue, label}: {
             setValue([...value, userId]);
           }}
           label={label}
+          excludeUserIds={value}
         />
       </ErrorBoundary>
       <SortableList

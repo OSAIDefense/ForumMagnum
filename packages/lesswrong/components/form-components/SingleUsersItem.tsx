@@ -3,6 +3,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { Chip } from '@/components/widgets/Chip';
 import Loading from "../vulcan-core/Loading";
+import UsersProfileImage from "../users/UsersProfileImage";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
@@ -29,7 +30,13 @@ const styles = defineStyles('SingleUsersItem', (theme: ThemeType) => ({
       overflowWrap: 'anywhere',
       paddingTop: 3,
       paddingBottom: 3,
+      paddingLeft: 4,
+      gap: 6,
+      fontWeight: 600,
     },
+  },
+  avatar: {
+    flexShrink: 0,
   },
   wrapper: {
     display: 'flex',
@@ -52,7 +59,10 @@ const SingleUsersItem = ({userId, removeItem}: {
       <Chip
         onDelete={() => removeItem(document._id)}
         className={classes.chip}
-        label={document.displayName}
+        label={<>
+          <UsersProfileImage user={document} size={22} className={classes.avatar} />
+          {document.displayName}
+        </>}
       />
     </span>
   } else {

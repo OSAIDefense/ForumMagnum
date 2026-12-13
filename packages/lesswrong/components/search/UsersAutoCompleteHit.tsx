@@ -1,39 +1,63 @@
 import React from 'react';
-import MetaInfo from "../common/MetaInfo";
-import FormatDate from "../common/FormatDate";
-import Loading from "../vulcan-core/Loading";
+import UsersProfileImage from "../users/UsersProfileImage";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('UsersAutoCompleteHit', (theme: ThemeType) => ({
   root: {
-    cursor: "pointer"
-  }
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    padding: "7px 12px",
+    cursor: "pointer",
+    fontFamily: theme.typography.fontFamily,
+    minWidth: 0,
+  },
+  avatar: {
+    flexShrink: 0,
+  },
+  names: {
+    display: "flex",
+    alignItems: "baseline",
+    gap: 6,
+    minWidth: 0,
+  },
+  displayName: {
+    fontSize: 14,
+    fontWeight: 600,
+    color: theme.palette.text.normal,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  },
+  username: {
+    fontSize: 13,
+    color: theme.palette.text.dim,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  },
 }));
 
+export type UserHit = {
+  displayName: string | null,
+  username?: string | null,
+  profileImageId?: string | null,
+};
+
 const UsersAutoCompleteHit = ({document}: {
-  document: SearchUser
+  document: UserHit
 }) => {
   const classes = useStyles(styles);
+  const showUsername = !!document.username && document.username !== document.displayName;
 
-  if (document) {
-    return <div className={classes.root}>
-      <MetaInfo>
-        {document.displayName}
-      </MetaInfo>
-      <MetaInfo>
-        {document.karma} karma
-      </MetaInfo>
-      <MetaInfo>
-        <FormatDate date={document.createdAt}/>
-      </MetaInfo>
+  return <div className={classes.root}>
+    <UsersProfileImage user={document} size={24} className={classes.avatar} />
+    <div className={classes.names}>
+      <span className={classes.displayName}>{document.displayName}</span>
+      {showUsername && <span className={classes.username}>@{document.username}</span>}
     </div>
-  } else {
-    return <Loading />
-  }
+  </div>
 };
 
 export default UsersAutoCompleteHit;
-
-
-
