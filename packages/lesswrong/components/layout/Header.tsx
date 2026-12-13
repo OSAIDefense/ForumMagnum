@@ -1,5 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
-import React, { use, createContext, useContext, useState, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { Link } from '../../lib/reactRouterWrapper';
 import Headroom from '../../lib/react-headroom'
@@ -12,6 +12,8 @@ import classNames from 'classnames';
 import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
 import { forumHeaderTitleSetting, forumShortTitleSetting, siteThemeSetting } from '@/lib/instanceSettings';
 import { OsaiHeaderBrand, OsaiJoinButton } from '../osai/OsaiHeader';
+import { OSAI_RAIL_MIN_WIDTH, useOsaiHomeRail } from '../osai/useOsaiHomeRail';
+import railStyles from '../osai/osaiHomeRail.module.css';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { useLocation } from '../../lib/routeUtil';
 import SearchBar from "@/components/common/SearchBar";
@@ -34,9 +36,7 @@ import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_FUNDRAISER_BANNER_COOKIE } from '@/lib/cookies/cookies';
 import { useStyles, defineStyles } from '../hooks/useStyles';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
-import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProvider';
-import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
-import { gql } from '@/lib/generated/gql-codegen';
+import { useToggleNavigationSidebar } from './useToggleNavigationSidebar';
 import { breakpoints } from '@/lib/breakpoints';
 
 /** Height of the fundraiser banner */
@@ -230,6 +230,16 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
       display:"none !important"
     }
   },
+  hideRailUp: {
+    [breakpoints.up(OSAI_RAIL_MIN_WIDTH)]: {
+      display:"none !important"
+    }
+  },
+  hideRailDown: {
+    [breakpoints.down(OSAI_RAIL_MIN_WIDTH)]: {
+      display:"none !important"
+    }
+  },
   hideSmDown: {
     [breakpoints.down('sm')]: {
       display: "none !important",
@@ -319,16 +329,6 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
   },
 }));
 
-const UsersCurrentUpdateMutation = gql(`
-  mutation updateUserLayout($selector: SelectorInput!, $data: UpdateUserDataInput!) {
-    updateUser(selector: $selector, data: $data) {
-      data {
-        ...UsersCurrent
-      }
-    }
-  }
-`);
-
 const subscribeHydration = () => () => {};
 const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
@@ -372,27 +372,20 @@ const Header = ({
   const currentUserId = useCurrentUserId();
   const isLoggedIn = !!currentUserId;
   const isOsai = siteThemeSetting.get(forumType) === 'osai';
+  const osaiHomeRail = useOsaiHomeRail();
+  // The OSAI home rail shows from OSAI_RAIL_MIN_WIDTH, below LessWrong's sidebar breakpoint.
+  const menuButtonHiddenClass = osaiHomeRail ? classes.hideRailUp : classes.hideLgUp;
+  const sidebarToggleHiddenClass = osaiHomeRail ? classes.hideRailDown : classes.hideMdDown;
+  // LessWrong swaps the sidebar toggle for the drawer button once the header
+  // is fixed; the OSAI home rail stays on screen, so its toggle stays too.
+  const showSidebarToggle = standaloneNavigationPresent && (unFixed || osaiHomeRail);
   const toc = useGetToC();
   const { captureEvent } = useTracking()
   const { notificationsOpened } = useUnreadNotifications();
   const { pathname, hash } = useLocation();
   let headerStyle = { ...(backgroundColor ? { backgroundColor } : {}) };
 
-  const { hideNavigationSidebar, setHideNavigationSidebar } = use(HideNavigationSidebarContext)!;
-  const [updateUserNoCache] = useMutationNoCache(UsersCurrentUpdateMutation);
-  const toggleStandaloneNavigation = useCallback(() => {
-    if (currentUserId) {
-      void updateUserNoCache({
-        variables: {
-          selector: { _id: currentUserId },
-          data: {
-            hideNavigationSidebar: !hideNavigationSidebar
-          }
-        }
-      })
-    }
-    setHideNavigationSidebar(!hideNavigationSidebar);
-  }, [updateUserNoCache, currentUserId, setHideNavigationSidebar, hideNavigationSidebar]);
+  const toggleStandaloneNavigation = useToggleNavigationSidebar();
 
 
   useEffect(() => {
@@ -454,7 +447,7 @@ const Header = ({
               <IconButton
                 className={classNames(
                   classes.menuButton,
-                  {[classes.hideLgUp]: standaloneNavigationPresent && unFixed}
+                  {[menuButtonHiddenClass]: showSidebarToggle}
                 )}
                 color="inherit"
                 aria-label="Menu"
@@ -467,7 +460,7 @@ const Header = ({
               <IconButton
                 className={classNames(
                   classes.menuButton,
-                  {[classes.hideLgUp]: standaloneNavigationPresent && unFixed}
+                  {[menuButtonHiddenClass]: showSidebarToggle}
                 )}
                 color="inherit"
                 aria-label="Menu"
@@ -480,7 +473,7 @@ const Header = ({
         : <IconButton
             className={classNames(
               classes.menuButton,
-              {[classes.hideLgUp]: standaloneNavigationPresent && unFixed}
+              {[menuButtonHiddenClass]: showSidebarToggle}
             )}
             color="inherit"
             aria-label="Menu"
@@ -489,10 +482,10 @@ const Header = ({
             <ForumIcon icon="Menu" className={classes.icon} />
           </IconButton>
       }
-      {standaloneNavigationPresent && unFixed && <IconButton
+      {showSidebarToggle && <IconButton
         className={classNames(
           classes.menuButton,
-          classes.hideMdDown
+          sidebarToggleHiddenClass
         )}
         color="inherit"
         aria-label="Menu"
@@ -558,7 +551,7 @@ const Header = ({
         <Headroom
           disableInlineStyles
           downTolerance={1} upTolerance={1}
-          height={showFundraiserBanner ? getHeaderHeight() + FUNDRAISER_BANNER_HEIGHT : getHeaderHeight()}
+          height={(osaiHomeRail ? 60 : getHeaderHeight()) + (showFundraiserBanner ? FUNDRAISER_BANNER_HEIGHT : 0)}
           className={classNames(classes.headroom, {
             [classes.headroomPinnedOpen]: searchOpen,
             [classes.reserveSpaceForLlmChatSidebar]: llmChatSidebarOpen && !unFixed,
@@ -569,8 +562,10 @@ const Header = ({
         >
           {showFundraiserBanner && <FundraiserBanner />}
           <header
+            data-osai-home-rail={osaiHomeRail || undefined}
             className={classNames(
               classes.appBar,
+              osaiHomeRail && railStyles.masthead,
               useContrastText && classes.appBarDarkBackground,
               !isGrayBackground && classes.blackBackgroundAppBar,
             )}
