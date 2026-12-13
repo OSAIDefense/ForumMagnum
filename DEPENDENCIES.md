@@ -72,7 +72,7 @@ handlers, `middleware.ts`, `instrumentation.js`, `migrate.ts` and
 | Email | Resend through `fetch` when `RESEND_API_KEY` is set, `mailgun.js` otherwise; `juice` inlines CSS; vendored `react-html-email` | `server/emails/sendEmail.ts`, `server/mailgun/mailgunSend.ts`, `server/vendor/react-html-email` |
 | Search | `@elastic/elasticsearch` 8.7. `algoliasearch` 3 is imported as types only | `server/search/elastic/ElasticClient.ts`; `private_elasticsearch_disableElastic` turns it off |
 | LLM and AI | `ai` 6 (main path, about 20 files, uses the Vercel AI Gateway), `@anthropic-ai/sdk` 0.78, `openai` 6 (types and old scripts), `voyageai` 0.0.8 (embeddings), `js-tiktoken`, `@fal-ai/client` (cover-art scripts), `@modelcontextprotocol/sdk`, `@vercel/sandbox` 2.0.0-beta.21 | `server/languageModels/`, `app/api/mcp/`, `server/research/sandbox/sandboxManager.ts` |
-| Content conversion | `draft-js` 0.10 and `draft-convert` (old documents), `turndown` 4, `markdown-it` 14 with 4 plugins, `mathjax-full` 3 (server only), `cheerio` 1.0.0-rc.9, `jsdom` 26, `linkedom`, `htmlparser2` (one script), `sanitize-html`, `html-to-text`, `@extractus/article-extractor`, `feedparser-promised`, `rss` | `server/editor/conversionUtils.ts`, `server/rss-integration/cron.ts`, `server/rss.ts` |
+| Content conversion | `draft-js` 0.10 and `draft-convert` (old documents), `turndown` 4, `markdown-it` 14 with 4 plugins, `mathjax-full` 3 (server only), `cheerio` 1.0.0-rc.9, `jsdom` 26, `linkedom`, `htmlparser2` (one script), `sanitize-html`, `html-to-text`, `@extractus/article-extractor`, `feedparser` 2.6 (RSS import, fetched with `fetch`), `rss` | `server/editor/conversionUtils.ts`, `server/rss-integration/fetchFeedItems.ts`, `server/rss.ts` |
 | Images and media | `cloudinary` (unsigned upload presets; the server SDK appears in one script only), `@vercel/blob` (narration audio), `jimp` 2, `sharp` (undeclared, comes with `next`) | `server/emails/mathImages.ts`, `server/narration/` |
 | Integrations | `stripe` 17, `@slack/web-api` 7, `twitter-api-v2`, `intercom-client` 5, `recombee-api-client` 4, `@googlemaps/google-maps-services-js` | One file each |
 | Observability | `@sentry/nextjs` 11.17, in-house perf metrics | `sentry.server.config.ts`, `instrumentation.js`, `server/perfMetrics`. Sentry is off without `NEXT_PUBLIC_SENTRY_DSN` |
@@ -154,12 +154,10 @@ Libraries that do the same job:
 1. Apollo Server 4 reached end of life on 2026-01-26 and gets no security
    fixes. It serves both GraphQL endpoints. Moving to v5 or v6 also needs a
    compatible `@as-integrations/next`; check its peer range when you upgrade.
-2. `server/vulcan-lib/apollo-server/authentication.tsx:334` loads `request`
-   for reCAPTCHA verification. `request` is deprecated and undeclared. Two
-   deprecated packages bring it in: `feedparser-promised` (used by the RSS
-   import cron) and the old `jsdom` nested under `turndown` 4. The code
-   runs only when the reCAPTCHA secret database setting is set. Replace the
-   call with `fetch`.
+2. `request` is deprecated and still installed, because `turndown` 4 depends
+   on `jsdom` 11, which depends on `request`. No code in this repository
+   calls it: the reCAPTCHA check and the RSS import use `fetch`, and
+   Turndown never makes `jsdom` load resources. `turndown` 7 removes it.
 3. Passwords are stored as bcrypt (cost 10) of a sha256. A legacy sha1 path
    still accepts LessWrong 1 hashes, through the discontinued `crypto-js`.
 4. `hailbox` installs from a GitHub release URL. Only the lockfile integrity
@@ -190,7 +188,7 @@ Production findings that matter, worst first:
 
 | Advisory | Comes from | Fix |
 |---|---|---|
-| Critical: SSRF in `request`; CRLF injection and weak boundaries in `form-data` 2.3.3. Moderate: `tough-cookie`, `qs`, `uuid` on the same chain | `request`, brought in by `turndown` 4 (through `jsdom` 16) and `feedparser-promised`; also loaded by `authentication.tsx:334` | `turndown` 7, replace `feedparser-promised`, and use `fetch` in `authentication.tsx` (section 7, item 2) |
+| Critical: SSRF in `request`; CRLF injection and weak boundaries in `form-data` 2.3.3. Moderate: `tough-cookie`, `qs`, `uuid` on the same chain | `request`, brought in by `turndown` 4 (through `jsdom` 11). When this audit ran, `feedparser-promised` and `authentication.tsx` also used it; both now use `fetch` | `turndown` 7 (section 7, item 2) |
 | High: XS-Search bypass in `@apollo/server` 4.13 (all versions up to 5.4.0) | Direct | `@apollo/server` 6 (section 7, item 1) |
 | High: prototype pollution in `@graphql-tools/utils` 9.2.1 | `@graphql-tools/schema` 9, held there by the root `overrides` entry `"@graphql-tools/schema": "^9.0.0"` | Raise the override together with the Apollo Server upgrade |
 | High: CRLF injection and denial of service in `undici` 5.29 and `@fastify/busboy` 2.0 | `@elastic/transport` 8 | In range: update `@elastic/elasticsearch` within `^8` |
@@ -241,7 +239,6 @@ so an upgrade of the parent can break them.
 | `axios` | `server/editor/googleDocUtils.ts` | `mailgun.js`, `@slack/web-api`, `intercom-client` |
 | `history` | `lib/routeUtil.tsx` | `react-router` |
 | `@graphql-tools/schema` | `initGraphQL.ts` | `@apollo/server` (pinned in `overrides`) |
-| `request` | `authentication.tsx` | `feedparser-promised`, `turndown`'s `jsdom` |
 
 Declared with no use found. A search of imports and of config strings found
 nothing for these: `chokidar` (commented-out code only), `cross-env`,
@@ -287,7 +284,7 @@ in the appendix.
 
 Deprecated on npm: `@apollo/server` 4 (end of life), `eslint` 8,
 `@playwright/test` 1.43, `recharts` 2, `react-instantsearch-dom`, `popper.js`,
-`react-geosuggest`, `mathjax-full`, `crypto-js`, `feedparser-promised`,
+`react-geosuggest`, `mathjax-full`, `crypto-js`,
 `node-abort-controller`, `@types/moment`, and the two
 `@babel/plugin-proposal-*` packages. Unmaintained but not flagged:
 `draft-js` (archived), `moment` (maintenance only), `request`, `lolex`
@@ -460,7 +457,7 @@ configs or npm scripts shows as none.
 | `eslint-plugin-react-hooks` | dev | `^7.0.1` | 7.0.1 | 7.1.1 | none |  |
 | `eslint-plugin-unused-imports` | dev | `^4.4.1` | 4.4.1 | 4.4.1 | none |  |
 | `fast-xml-parser` | dep | `^5.12.1` | 5.12.1 | 5.12.1 | tool 1, srv 1 |  |
-| `feedparser-promised` | dep | `^1.2.2` | 1.5.0 | 2.0.1 | srv 3 | deprecated, major behind |
+| `feedparser` | dep | `^2.6.1` | 2.6.1 | 2.6.1 | srv 1 |  |
 | `fp-ts` | dep | `^2.13.1` | 2.13.1 | 2.16.11 | lib 1, srv 1 |  |
 | `geist` | dep | `^1.7.2` | 1.7.2 | 1.10.0 | app 1 |  |
 | `glob` | dev | `^14.0.6` | 14.0.6 | 15.0.3 | srv 1, tool 1 | major behind |
