@@ -72,7 +72,7 @@ handlers, `middleware.ts`, `instrumentation.js`, `migrate.ts` and
 | Email | Resend through `fetch` when `RESEND_API_KEY` is set, `mailgun.js` otherwise; `juice` inlines CSS; vendored `react-html-email` | `server/emails/sendEmail.ts`, `server/mailgun/mailgunSend.ts`, `server/vendor/react-html-email` |
 | Search | `@elastic/elasticsearch` 8.7. `algoliasearch` 3 is imported as types only | `server/search/elastic/ElasticClient.ts`; `private_elasticsearch_disableElastic` turns it off |
 | LLM and AI | `ai` 6 (main path, about 20 files, uses the Vercel AI Gateway), `@anthropic-ai/sdk` 0.78, `openai` 6 (types and old scripts), `voyageai` 0.0.8 (embeddings), `js-tiktoken`, `@fal-ai/client` (cover-art scripts), `@modelcontextprotocol/sdk`, `@vercel/sandbox` 2.0.0-beta.21 | `server/languageModels/`, `app/api/mcp/`, `server/research/sandbox/sandboxManager.ts` |
-| Content conversion | `draft-js` 0.10 and `draft-convert` (old documents), `turndown` 4, `markdown-it` 14 with 4 plugins, `mathjax-full` 3 (server only), `cheerio` 1.0.0-rc.9, `jsdom` 26, `linkedom`, `htmlparser2` (one script), `sanitize-html`, `html-to-text`, `@extractus/article-extractor`, `feedparser` 2.6 (RSS import, fetched with `fetch`), `rss` | `server/editor/conversionUtils.ts`, `server/rss-integration/fetchFeedItems.ts`, `server/rss.ts` |
+| Content conversion | `draft-js` 0.10 and `draft-convert` (old documents), `turndown` 7 (with Turndown 4's escaping kept in `server/editor/turndownEscape.ts`), `markdown-it` 14 with 4 plugins, `mathjax-full` 3 (server only), `cheerio` 1.0.0-rc.9, `jsdom` 26, `linkedom`, `htmlparser2` (one script), `sanitize-html`, `html-to-text`, `@extractus/article-extractor`, `feedparser` 2.6 (RSS import, fetched with `fetch`), `rss` | `server/editor/conversionUtils.ts`, `server/rss-integration/fetchFeedItems.ts`, `server/rss.ts` |
 | Images and media | `cloudinary` (unsigned upload presets; the server SDK appears in one script only), `@vercel/blob` (narration audio), `jimp` 2, `sharp` (undeclared, comes with `next`) | `server/emails/mathImages.ts`, `server/narration/` |
 | Integrations | `stripe` 17, `@slack/web-api` 7, `twitter-api-v2`, `intercom-client` 5, `recombee-api-client` 4, `@googlemaps/google-maps-services-js` | One file each |
 | Observability | `@sentry/nextjs` 11.17, in-house perf metrics | `sentry.server.config.ts`, `instrumentation.js`, `server/perfMetrics`. Sentry is off without `NEXT_PUBLIC_SENTRY_DSN` |
@@ -154,10 +154,9 @@ Libraries that do the same job:
 1. Apollo Server 4 reached end of life on 2026-01-26 and gets no security
    fixes. It serves both GraphQL endpoints. Moving to v5 or v6 also needs a
    compatible `@as-integrations/next`; check its peer range when you upgrade.
-2. `request` is deprecated and still installed, because `turndown` 4 depends
-   on `jsdom` 11, which depends on `request`. No code in this repository
-   calls it: the reCAPTCHA check and the RSS import use `fetch`, and
-   Turndown never makes `jsdom` load resources. `turndown` 7 removes it.
+2. `request` is gone. `turndown` 4 brought it in through `jsdom` 11;
+   `turndown` 7 parses with `@mixmark-io/domino` instead, so the upgrade
+   on 2026-12-13 removed 68 packages, `request` among them.
 3. Passwords are stored as bcrypt (cost 10) of a sha256. A legacy sha1 path
    still accepts LessWrong 1 hashes, through the discontinued `crypto-js`.
 4. `hailbox` installs from a GitHub release URL. Only the lockfile integrity
@@ -184,11 +183,15 @@ dependency tree to the npm registry.
 | `excalidraw/` | 5 | 0 | 3 | 2 | 0 | 2 | 1 | 2 |
 | `fly/hocuspocusServer/` | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 
+After the `turndown` 7 upgrade the same day, the root reports 99 findings
+(0 critical, 53 high, 42 moderate, 4 low), and 35 in production only
+(0 critical, 18 high, 13 moderate, 4 low).
+
 Production findings that matter, worst first:
 
 | Advisory | Comes from | Fix |
 |---|---|---|
-| Critical: SSRF in `request`; CRLF injection and weak boundaries in `form-data` 2.3.3. Moderate: `tough-cookie`, `qs`, `uuid` on the same chain | `request`, brought in by `turndown` 4 (through `jsdom` 11). When this audit ran, `feedparser-promised` and `authentication.tsx` also used it; both now use `fetch` | `turndown` 7 (section 7, item 2) |
+| Critical: SSRF in `request`; CRLF injection and weak boundaries in `form-data` 2.3.3. Moderate: `tough-cookie`, `qs`, `uuid` on the same chain | `request`, brought in by `turndown` 4 (through `jsdom` 11). When this audit ran, `feedparser-promised` and `authentication.tsx` also used it; both now use `fetch` | Fixed: `turndown` 7 (section 7, item 2) |
 | High: XS-Search bypass in `@apollo/server` 4.13 (all versions up to 5.4.0) | Direct | `@apollo/server` 6 (section 7, item 1) |
 | High: prototype pollution in `@graphql-tools/utils` 9.2.1 | `@graphql-tools/schema` 9, held there by the root `overrides` entry `"@graphql-tools/schema": "^9.0.0"` | Raise the override together with the Apollo Server upgrade |
 | High: CRLF injection and denial of service in `undici` 5.29 and `@fastify/busboy` 2.0 | `@elastic/transport` 8 | In range: update `@elastic/elasticsearch` within `^8` |
@@ -266,7 +269,7 @@ Keep these, though they look unused:
 - Major version differs from the runtime package: `@types/jsdom` 16 for
   `jsdom` 26, `@types/jest` 26 for `jest` 29, `@types/bcrypt` 3 for `bcrypt`
   6, `@types/crypto-js` 3 for 4, `@types/intercom-client` 2 for 5,
-  `@types/turndown` 5 for 4, `@types/speakingurl` 13 for 9, `@types/rss`,
+  `@types/speakingurl` 13 for 9, `@types/rss`,
   `@types/warning`, `@types/lolex`. `@types/node` is 22 for a Node 24
   runtime.
 - No runtime package: `@types/mocha`, `@types/react-router-dom`,
@@ -287,7 +290,7 @@ Deprecated on npm: `@apollo/server` 4 (end of life), `eslint` 8,
 `react-geosuggest`, `mathjax-full`, `crypto-js`,
 `node-abort-controller`, `@types/moment`, and the two
 `@babel/plugin-proposal-*` packages. Unmaintained but not flagged:
-`draft-js` (archived), `moment` (maintenance only), `request`, `lolex`
+`draft-js` (archived), `moment` (maintenance only), `lolex`
 (renamed `@sinonjs/fake-timers`).
 
 Upgrades that need care:
@@ -549,7 +552,7 @@ configs or npm scripts shows as none.
 | `ts-morph` | dev | `^25.0.1` | 25.0.1 | 28.0.0 | tool 8, srv 7 | major behind |
 | `ts-node` | dev | `^10.9.2` | 10.9.2 | 10.9.2 | tool 1 |  |
 | `tsconfig-paths` | dev | `^4.2.0` | 4.2.0 | 4.2.0 | none |  |
-| `turndown` | dep | `^4.0.2` | 4.0.2 | 7.2.5 | sub 2, srv 1 | major behind |
+| `turndown` | dep | `^7.2.5` | 7.2.5 | 7.2.5 | sub 2, srv 1 |  |
 | `twitter-api-v2` | dep | `^1.17.1` | 1.17.1 | 1.31.0 | srv 1 |  |
 | `type-fest` | dep | `^1.1.1` | 1.1.1 | 6.0.3 | ui 2, test 1 | major behind |
 | `typescript` | dep | `^5.9.3` | 5.9.3 | 7.0.2 | srv 4, sub 1 | major behind |
