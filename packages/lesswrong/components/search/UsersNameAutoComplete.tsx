@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Autosuggest, { OnSuggestionSelected } from 'react-autosuggest';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
@@ -81,6 +81,7 @@ const UsersNameAutoComplete = ({clickAction, label, excludeUserIds}: {
 }) => {
   const classes = useStyles(styles);
   const [value, setValue] = useState("");
+  const [isFocused, setIsFocused] = useState(false);
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
   const updateDebouncedQuery = useDebouncedCallback(setDebouncedQuery, {
@@ -96,13 +97,18 @@ const UsersNameAutoComplete = ({clickAction, label, excludeUserIds}: {
     variables: { query: trimmedQuery },
     skip: !isActive,
   });
-  const suggestions = isActive
-    ? (data?.UsersSearchByName ?? []).filter((user) => !excludeUserIds?.includes(user._id))
-    : [];
+  // Keep the last results on screen while the next lookup loads, so the
+  // list doesn't flicker to "Searching…" on every keystroke
+  const lastResults = useRef<NonNullable<typeof data>["UsersSearchByName"]>([]);
+  if (data?.UsersSearchByName) {
+    lastResults.current = data.UsersSearchByName;
+  }
+  const results = isActive ? (data?.UsersSearchByName ?? lastResults.current) : [];
+  const suggestions = results.filter((user) => !excludeUserIds?.includes(user._id));
   type UserSuggestion = (typeof suggestions)[number];
 
   let statusMessage: string | null = null;
-  if (isActive && suggestions.length === 0) {
+  if (isFocused && isActive && value.trim().length >= MIN_QUERY_LENGTH && suggestions.length === 0) {
     statusMessage = loading ? "Searching…" : "No users found";
   }
 
@@ -128,6 +134,13 @@ const UsersNameAutoComplete = ({clickAction, label, excludeUserIds}: {
         placeholder: label || "Search for users",
         value,
         onChange: (_event, { newValue }) => setValue(newValue),
+        onFocus: () => setIsFocused(true),
+        onBlur: () => setIsFocused(false),
+        // Enter picks the highlighted user; it must never submit the
+        // surrounding form (eg the post editor)
+        onKeyDown: (event) => {
+          if (event.key === "Enter") event.preventDefault();
+        },
       }}
       highlightFirstSuggestion
     />
