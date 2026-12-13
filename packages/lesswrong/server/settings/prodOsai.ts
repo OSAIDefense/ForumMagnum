@@ -70,6 +70,9 @@ export const prodOsai = {
     tag: "Tag",
     tags: "Tags",
   },
+  // The forum's own About and FAQ posts, by the OSAIDefense account, behind /about and /faq.
+  aboutPostId: "FoCwmT5yWmnqGMjfh",
+  faqPostId: "meMHPPb5yG85LZ5Rx",
   // Empty: the default is LessWrong's Intercom workspace, which would receive
   // our users' names and email addresses.
   intercomAppId: "",
