@@ -44,9 +44,22 @@ export const styles = (theme: ThemeType) => ({
   plainEditorContentStyles: {
     marginTop: 0,
   },
+  // The Markdown and HTML editors show source text, so they use a monospace
+  // font: alignment matters in tables, lists and code blocks.
   markdownEditor: {
-    fontSize: "inherit",
-    fontFamily: "inherit",
+    border: theme.palette.border.grey300,
+    borderRadius: theme.borderRadius.small,
+    backgroundColor: theme.palette.grey[60],
+    padding: "12px 14px",
+    '&& textarea': {
+      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
+      fontSize: 15,
+      lineHeight: 1.65,
+      letterSpacing: 0,
+      fontVariantLigatures: "none",
+      tabSize: 4,
+      color: theme.palette.text.normal,
+    },
   },
   postBodyStyles: {
     ...editorStyles(theme),
