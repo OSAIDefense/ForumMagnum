@@ -1,6 +1,7 @@
 import { getForumTypeForRequest } from "@/server/utils/requestUtil";
 import { isProduction } from "@/lib/executionEnvironment";
 import { robotsTxtSetting } from "@/server/databaseSettings";
+import { lessWrongCommunityContentSetting } from "@/lib/instanceSettings";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import type { NextRequest } from "next/server";
 
@@ -59,5 +60,5 @@ Crawl-Delay: 3
 
 User-Agent: SemrushBot
 Disallow: /
-`, {status: 200});
+${lessWrongCommunityContentSetting.get(forumType) ? "" : `\nSitemap: ${getSiteUrlFromReq(req).replace(/\/+$/, "")}/sitemap.xml\n`}`, {status: 200});
 }
