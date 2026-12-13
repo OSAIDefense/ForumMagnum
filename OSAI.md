@@ -25,6 +25,10 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
 - Post collaboration is off when `HOCUSPOCUS_URL` is unset at build time.
   The post editor is then Lexical without collaboration
   (`packages/lesswrong/lib/editor/postCollaboration.ts`).
+- Logged-out homepage cache: `app/cache/home/route.ts` and
+  `packages/lesswrong/lib/homePageCache/cachedHomeRoute.ts`, modeled on the
+  post page cache and switched by `HOME_PAGE_CACHE_ENABLED`. Hooked into
+  `middleware.ts` beside the post page cache rewrite.
 - CI: `.github/workflows/osaiChecks.yaml` runs lint and typecheck. Upstream's
   three workflows are disabled in the repository's Actions settings, because
   they need LessWrong's secrets and one deploys LessWrong.
