@@ -17,6 +17,8 @@ const CACHED_POST_ROUTE_PREFIX = '/cache/posts';
 export const HTML_CACHE_ALLOWED_COOKIES: ReadonlySet<string> = new Set([
   'clientId',
   'clientIdUnset',
+  // OSAI: no longer set or read (pages render in UTC), but still held by browsers.
+  'timezone',
   '_vercel_jwt',
   '_vercel_sso_nonce',
 ]);

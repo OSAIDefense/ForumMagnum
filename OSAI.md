@@ -29,6 +29,10 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
   `packages/lesswrong/lib/homePageCache/cachedHomeRoute.ts`, modeled on the
   post page cache and switched by `HOME_PAGE_CACHE_ENABLED`. Hooked into
   `middleware.ts` beside the post page cache rewrite.
+- Dates render in UTC on the server, and the browser switches to its own
+  timezone after hydration (`packages/lesswrong/components/common/withTimezone.tsx`).
+  Upstream's `timezone` cookie is gone, so pages stay cacheable for every
+  visitor.
 - CI: `.github/workflows/osaiChecks.yaml` runs lint and typecheck. Upstream's
   three workflows are disabled in the repository's Actions settings, because
   they need LessWrong's secrets and one deploys LessWrong.

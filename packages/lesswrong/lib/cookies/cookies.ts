@@ -26,12 +26,6 @@ export const LOGIN_TOKEN_COOKIE = registerCookie({
   description: "The user's login token",
 });
 
-export const TIMEZONE_COOKIE = registerCookie({
-  name: "timezone",
-  type: "necessary",
-  description: "Stores the user's timezone",
-});
-
 export const THEME_COOKIE = registerCookie({ name: "theme", type: "necessary", description: "Stores the user's theme preferences" });
 
 export const HIDE_FEATURED_RESOURCE_COOKIE = registerCookie({

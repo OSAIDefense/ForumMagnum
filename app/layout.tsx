@@ -2,9 +2,7 @@ import "@/components/momentjs";
 
 import React, { Suspense } from "react";
 import ClientAppGenerator from "@/components/layout/ClientAppGenerator";
-import { cookies } from "next/headers";
 import ClientIDAssigner from "@/components/analytics/ClientIDAssigner";
-import { TIMEZONE_COOKIE } from "@/lib/cookies/cookies";
 import { SharedScripts } from "@/components/next/SharedScripts";
 import { getDefaultMetadata } from "@/server/pageMetadata/sharedMetadata";
 import type { Metadata } from "next";
@@ -67,13 +65,9 @@ const ClientAppGeneratorWithRequestId = async ({ children }: {
 }) => {
   const { getRequestIdForServerComponentOrGenerateMetadata } = await import("@/server/rendering/requestId");
   const requestId = await getRequestIdForServerComponentOrGenerateMetadata();
-  const [forumType, cookieStore] = await Promise.all([getForumTypeForPage(), cookies()]);
-  // Passed down explicitly so that the client hydrates with the timezone this
-  // render used, even if the browser's own cookie differs from what the server
-  // received (as it does for pages served from the CDN cache).
-  const ssrTimezone = cookieStore.get(TIMEZONE_COOKIE)?.value ?? null;
+  const forumType = await getForumTypeForPage();
 
-  return <ClientAppGenerator abTestGroupsUsed={{}} requestId={requestId} forumType={forumType} ssrTimezone={ssrTimezone}>
+  return <ClientAppGenerator abTestGroupsUsed={{}} requestId={requestId} forumType={forumType}>
     {children}
   </ClientAppGenerator>
 }

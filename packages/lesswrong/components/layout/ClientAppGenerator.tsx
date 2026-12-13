@@ -140,11 +140,10 @@ function useLocationHash() {
   return hash;
 }
 
-const ClientAppGenerator = ({ abTestGroupsUsed, requestId, forumType, ssrTimezone, children }: {
+const ClientAppGenerator = ({ abTestGroupsUsed, requestId, forumType, children }: {
   abTestGroupsUsed: RelevantTestGroupAllocation,
   requestId: string,
   forumType: ForumTypeString,
-  ssrTimezone: string | null,
   children: React.ReactNode,
 }) => {
   return <ForumTypeProvider forumType={forumType}>
@@ -158,7 +157,7 @@ const ClientAppGenerator = ({ abTestGroupsUsed, requestId, forumType, ssrTimezon
                   <HelmetProvider>
                     <LocationContextProvider>
                       <MessageContextProvider>
-                        <TimezoneWrapper ssrTimezone={ssrTimezone}>
+                        <TimezoneWrapper>
                           <Layout>
                             {children}
                           </Layout>
