@@ -39,7 +39,7 @@ export const TimezoneWrapper = ({children}: {
   const updateUser = useUpdateCurrentUser();
 
   useEffect(() => {
-    setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    setTimezone(new Intl.DateTimeFormat().resolvedOptions().timeZone);
   }, []);
 
   useEffect(() => {
