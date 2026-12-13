@@ -14,7 +14,7 @@ const CACHED_POST_ROUTE_PREFIX = '/cache/posts';
 // first response, and the `_vercel_*` cookies are set by deployment protection
 // on preview deployments. Any other cookie (theme, timezone, login) changes the
 // rendered page.
-const HTML_CACHE_ALLOWED_COOKIES: ReadonlySet<string> = new Set([
+export const HTML_CACHE_ALLOWED_COOKIES: ReadonlySet<string> = new Set([
   'clientId',
   'clientIdUnset',
   '_vercel_jwt',

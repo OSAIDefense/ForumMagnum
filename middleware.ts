@@ -5,6 +5,7 @@ import { STATUS_CODE_LOOPBACK_HEADER, findStatusCodeInStream, fixLoopbackUrl } f
 import { buildCachedPostPath, getCacheablePostPagePath } from './packages/lesswrong/lib/postPageCache/cachedPostRoute';
 import { postPageCacheConfig } from './packages/lesswrong/lib/postPageCache/config';
 import { getLegacyWikiRedirectUrl } from './packages/lesswrong/lib/routeChecks/legacyWikiRedirects';
+import { CACHED_HOME_ROUTE_PATH, homePageCacheEnabled, isCacheableHomePageRequest } from './packages/lesswrong/lib/homePageCache/cachedHomeRoute';
 
 // These need to be defined here instead of imported from @/lib/cookies/cookies
 // because that import chain contains a transitive import of lodash, which
@@ -66,6 +67,12 @@ export async function middleware(request: NextRequest) {
     if (cachedPostResponse) {
       return cachedPostResponse;
     }
+  }
+
+  // OSAI: the logged-out homepage cache (app/cache/home).
+  if (homePageCacheEnabled && isCacheableHomePageRequest(request)) {
+    const response = NextResponse.rewrite(new URL(CACHED_HOME_ROUTE_PATH, request.url));
+    return addedClientId ? addClientIdToResponseHeaders(response, addedClientId) : response;
   }
 
   if (shouldProxyForStatusCode(request)) {
@@ -365,7 +372,7 @@ export const config: MiddlewareConfig = {
      *   otherwise get a 406 when requested with Accept: text/markdown)
      */
     {
-      source: "/((?!api|$|auth|graphql|graphql2|hocuspocusWebhook|analyticsEvent|public|ckeditor-token|ckeditor-webhook|feed.xml|podcast|reactionImages|excalidraw-assets/|icons/|profile-placeholder-|cache/posts|_next/static|_next/image|favicon.ico|sitemap.xml|.well-known|oauth|logout|admin/debugHeaders|robots.txt|llms.txt|llms-full.txt|SKILL.md).*)",
+      source: "/((?!api|$|auth|graphql|graphql2|hocuspocusWebhook|analyticsEvent|public|ckeditor-token|ckeditor-webhook|feed.xml|podcast|reactionImages|excalidraw-assets/|icons/|profile-placeholder-|cache/|_next/static|_next/image|favicon.ico|sitemap.xml|.well-known|oauth|logout|admin/debugHeaders|robots.txt|llms.txt|llms-full.txt|SKILL.md).*)",
       missing: [
         { type: 'header', key: 'next-router-state-tree' },
         { type: 'header', key: 'rsc' },

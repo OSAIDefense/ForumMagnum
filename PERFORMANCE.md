@@ -51,7 +51,7 @@ The `searchParams` read in `app/page.tsx` is not the cause: a preview without it
 
 Upstream built a way around both: the signed-out post page cache. For a cookieless signed-out GET of `/posts/:id[/:slug]`, `middleware.ts` rewrites to `app/cache/posts/[postId]/[[...slug]]/route.ts`, which renders the page once and caches it at the CDN for a day. `invalidatePostPageCache` refreshes an entry when its post or comments change. It is off here: `POST_PAGE_CACHE_HTML_ENABLED` and `POST_PAGE_CACHE_ANONYMOUS_QUERY_CACHE_ENABLED` are unset (#108).
 
-A preview test of this cache passed (results on #108), with one limit. The first page load sets the `theme`, `timezone` and `cookie_preferences` cookies, which are outside `HTML_CACHE_ALLOWED_COOKIES`. So only a visitor's first page load can come from the cache. That covers new visitors arriving from a shared link, but not returning readers. Cached copies also belong to one deployment, so each deploy starts with an empty cache. The homepage has no equivalent yet, and the middleware matcher excludes `/` (#109).
+A preview test of this cache passed (results on #108), with one limit. The first page load sets the `theme`, `timezone` and `cookie_preferences` cookies, which are outside `HTML_CACHE_ALLOWED_COOKIES`. So only a visitor's first page load can come from the cache. That covers new visitors arriving from a shared link, but not returning readers. Cached copies also belong to one deployment, so each deploy starts with an empty cache. The homepage has its own short-lived cache, `app/cache/home`, switched by `HOME_PAGE_CACHE_ENABLED` (#109): a copy is fresh for 60 s, then refreshed in the background while the old one is served.
 
 ## Things that look slow but are not
 
