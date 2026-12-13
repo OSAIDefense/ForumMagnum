@@ -80,23 +80,20 @@
 }
 
 .rail {
+  /* Always the full screen height, running up behind the navy header, so
+     nothing opens up under the rail when the header slides away. */
   position: sticky;
-  top: calc(var(--header-pinned, 0) * var(--header-height));
+  top: 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  /* Fill the screen once the header has scrolled away; --header-pinned is 1 while it shows. */
-  height: calc(100dvh - var(--header-pinned, 0) * var(--header-height));
+  height: 100dvh;
+  margin-top: calc(-1 * var(--header-height));
   overflow-y: auto;
-  padding: 18px 14px 24px;
+  padding: calc(18px + var(--header-height)) 14px 24px;
   background: var(--rail-navy);
   color: var(--rail-text);
   border-top: 1px solid #1b3157;
-}
-
-/* At the top of the page the header is in the page flow, not pinned. */
-:global(body):has(:global(.headroom--unfixed)) .rail {
-  height: calc(100dvh - var(--header-height));
 }
 
 :is(.rail, .drawer) :global(.TabNavigationMenu-root) {
@@ -258,6 +255,20 @@
   border-radius: 16px;
   background: var(--rail-paper);
   color: var(--rail-ink);
+}
+
+/* The sheet also wraps Prev/Next, Quick Takes and Recent Discussion,
+   which have no inner padding of their own. */
+.sheet :global(aside:has(> .PrevNextNavigation-root)) {
+  padding: 12px 22px;
+}
+
+.sheet :global(.LWHome-feedSections) {
+  padding: 0 22px 16px;
+}
+
+.sheet :global(.LWHome-feedSections > .SingleColumnSection-root) {
+  margin-bottom: 8px;
 }
 
 .sheet .sheetHeader {
@@ -514,6 +525,11 @@
     height: 54px;
     padding: 0 6px 0 14px;
     border-radius: 0;
+  }
+
+  .sheet :global(aside:has(> .PrevNextNavigation-root)),
+  .sheet :global(.LWHome-feedSections) {
+    padding-inline: 14px;
   }
 
   .post:global(.PostCard-root) {
