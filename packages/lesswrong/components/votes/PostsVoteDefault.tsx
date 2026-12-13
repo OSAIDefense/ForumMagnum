@@ -43,6 +43,11 @@ const styles = defineStyles("PostsVoteDefault", (theme: ThemeType) => ({
       '&[aria-pressed=false] svg:first-child': {
         fill: 'light-dark(#1749cc, #8fb0ff)',
       },
+      // Unvoted and voted arrows are both blue here, so mark the vote with a ring.
+      '&[aria-pressed=true]': {
+        background: 'light-dark(#dce6ff, #2b4370)',
+        boxShadow: 'inset 0 0 0 2px currentColor',
+      },
     },
   },
   endSealScore: {
