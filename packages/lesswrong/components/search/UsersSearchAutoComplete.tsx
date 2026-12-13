@@ -1,14 +1,18 @@
 import React from 'react';
-import { getSearchIndexName } from '../../lib/search/searchUtil';
+import { getSearchIndexName, isSearchEnabled } from '../../lib/search/searchUtil';
 import SearchAutoComplete from "./SearchAutoComplete";
 import UsersAutoCompleteHit from "./UsersAutoCompleteHit";
 import UsersSearchInput from "./UsersSearchInput";
+import UsersNameAutoComplete from "./UsersNameAutoComplete";
 
 const UsersSearchAutoComplete = ({clickAction, label, facetFilters}: {
   clickAction: (id: string, result: SearchUser) => void;
   label?: string;
   facetFilters?: Record<string, boolean>;
 }) => {
+  if (!isSearchEnabled()) {
+    return <UsersNameAutoComplete clickAction={clickAction} label={label} />;
+  }
   return <SearchAutoComplete
     indexName={getSearchIndexName("Users")}
     resultType="Users"
@@ -22,6 +26,3 @@ const UsersSearchAutoComplete = ({clickAction, label, facetFilters}: {
 }
 
 export default UsersSearchAutoComplete;
-
-
-

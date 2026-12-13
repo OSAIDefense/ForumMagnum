@@ -127,6 +127,32 @@ class UsersRepo extends AbstractRepo<"Users"> {
     `, { query, limit });
   }
 
+  /**
+   * User picker lookup for when Elasticsearch is off. Case-insensitive
+   * substring match on public name fields only (never email), prefix matches
+   * first. LIKE wildcards in the query are escaped so they match literally.
+   */
+  searchUsersByName(query: string, limit: number): Promise<DbUser[]> {
+    const pattern = query.toLowerCase().replace(/[\\%_]/g, (ch) => `\\${ch}`);
+    return this.any(`
+      -- UsersRepo.searchUsersByName
+      SELECT *
+      FROM "Users"
+      WHERE
+        NOT COALESCE(deleted, FALSE)
+        AND (
+          LOWER("displayName") LIKE '%' || $(pattern) || '%'
+          OR LOWER(username) LIKE '%' || $(pattern) || '%'
+          OR LOWER(slug) LIKE '%' || $(pattern) || '%'
+        )
+      ORDER BY
+        (LOWER("displayName") LIKE $(pattern) || '%' OR LOWER(username) LIKE $(pattern) || '%') DESC,
+        karma DESC,
+        "createdAt" ASC
+      LIMIT $(limit)
+    `, { pattern, limit });
+  }
+
   // A single statement, so concurrent notes from different moderators are all kept
   async prependToSunshineNotes(userId: string, note: string): Promise<DbUser | null> {
     return this.oneOrNone(`
