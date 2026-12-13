@@ -58,6 +58,7 @@ export const CoauthorsListEditor = ({ field, post, label }: CoauthorsListEditorP
           <AnalyticsContext pageElementContext="coauthorsEditor">
             <UsersSearchAutoComplete
               clickAction={addUserId}
+              excludeUserIds={post.userId ? [post.userId, ...value] : value}
               label={post.collabEditorDialogue ? "Add participant" : label}
               />
           </AnalyticsContext>

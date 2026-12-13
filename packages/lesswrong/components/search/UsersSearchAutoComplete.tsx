@@ -5,13 +5,15 @@ import UsersAutoCompleteHit from "./UsersAutoCompleteHit";
 import UsersSearchInput from "./UsersSearchInput";
 import UsersNameAutoComplete from "./UsersNameAutoComplete";
 
-const UsersSearchAutoComplete = ({clickAction, label, facetFilters}: {
+const UsersSearchAutoComplete = ({clickAction, label, facetFilters, excludeUserIds}: {
   clickAction: (id: string, result: SearchUser) => void;
   label?: string;
   facetFilters?: Record<string, boolean>;
+  /** Users already picked, left out of the suggestions (name lookup only) */
+  excludeUserIds?: readonly string[];
 }) => {
   if (!isSearchEnabled()) {
-    return <UsersNameAutoComplete clickAction={clickAction} label={label} />;
+    return <UsersNameAutoComplete clickAction={clickAction} label={label} excludeUserIds={excludeUserIds} />;
   }
   return <SearchAutoComplete
     indexName={getSearchIndexName("Users")}

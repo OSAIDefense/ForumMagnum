@@ -18192,6 +18192,13 @@ export type createPostPostFormMutation = { __typename?: 'Mutation', createPost: 
       & PostsEditMutationFragment
     ) | null } | null };
 
+export type PostFormBylineChipUserQueryVariables = Exact<{
+  documentId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type PostFormBylineChipUserQuery = { __typename?: 'Query', user: { __typename?: 'SingleUserOutput', result: { __typename?: 'User', _id: string, slug: string, displayName: string, profileImageId: string | null } | null } | null };
+
 export type multiUserMostValuablePostPostMostValuableCheckboxQueryQueryVariables = Exact<{
   selector?: InputMaybe<UserMostValuablePostSelector>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -19514,7 +19521,7 @@ export type UsersSearchByNameQueryVariables = Exact<{
 }>;
 
 
-export type UsersSearchByNameQuery = { __typename?: 'Query', UsersSearchByName: Array<{ __typename?: 'User', _id: string, displayName: string, slug: string, karma: number, createdAt: string }> };
+export type UsersSearchByNameQuery = { __typename?: 'Query', UsersSearchByName: Array<{ __typename?: 'User', _id: string, displayName: string, username: string | null, slug: string, profileImageId: string | null, karma: number, createdAt: string }> };
 
 export type HomepageCommunityMapQueryVariables = Exact<{
   documentId?: InputMaybe<Scalars['String']['input']>;
@@ -24551,6 +24558,7 @@ export const createPostNewDialogueDialogDocument = _o1(_1,[_o11(_1054,_1055,_o3(
 export const multiPostPingbacksListQueryDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"multiPostPingbacksListQuery"),_1198,_1601),_23,_135,_62,_144,_154,_180,_188,_194]) as unknown as DocumentNode<multiPostPingbacksListQueryQuery, multiPostPingbacksListQueryQueryVariables>;
 export const updatePostPostFormDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"updatePostPostForm"),_1220,_o5(_7,[_o7(_8,_1221,_1217,_o5(_7,[_1681,_o4(_8,_o3(_3,"crosspostUpdateWarning"))]))])),_23,_135,_62,_144,_154,_180,_188,_433,_606,_194,_199,_203,_613,_230,_275,_702,_708]) as unknown as DocumentNode<updatePostPostFormMutation, updatePostPostFormMutationVariables>;
 export const createPostPostFormDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"createPostPostForm"),_1677,_o5(_7,[_o7(_8,_1678,_1184,_o5(_7,[_1681]))])),_23,_135,_62,_144,_154,_180,_188,_433,_606,_194,_199,_203,_613,_230,_275,_702,_708]) as unknown as DocumentNode<createPostPostFormMutation, createPostPostFormMutationVariables>;
+export const PostFormBylineChipUserDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"PostFormBylineChipUser"),_1294,_o5(_7,[_o7(_8,_30,_1074,_o5(_7,[_o6(_8,_1075,_o5(_7,[_10,_12,_31,_51]))]))]))]) as unknown as DocumentNode<PostFormBylineChipUserQuery, PostFormBylineChipUserQueryVariables>;
 export const multiUserMostValuablePostPostMostValuableCheckboxQueryDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"multiUserMostValuablePostPostMostValuableCheckboxQuery"),[_o12(_1056,_1125,_o4(_5,_o3(_3,"UserMostValuablePostSelector"))),_1120,_1193],_o5(_7,[_o7(_8,_o3(_3,"userMostValuablePosts"),_1195,_o5(_7,[_o6(_8,_1092,_1682),_861]))])),_913]) as unknown as DocumentNode<multiUserMostValuablePostPostMostValuableCheckboxQueryQuery, multiUserMostValuablePostPostMostValuableCheckboxQueryQueryVariables>;
 export const updateUserMostValuablePostPostMostValuableCheckboxDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"updateUserMostValuablePostPostMostValuableCheckbox"),[_1215,_o12(_1056,_1182,_o13(_1058,_o4(_5,_o3(_3,"UpdateUserMostValuablePostDataInput"))))],_o5(_7,[_o7(_8,_o3(_3,"updateUserMostValuablePost"),_1217,_1683)])),_913]) as unknown as DocumentNode<updateUserMostValuablePostPostMostValuableCheckboxMutation, updateUserMostValuablePostPostMostValuableCheckboxMutationVariables>;
 export const createUserMostValuablePostPostMostValuableCheckboxDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"createUserMostValuablePostPostMostValuableCheckbox"),[_o12(_1056,_1182,_o13(_1058,_o4(_5,_o3(_3,"CreateUserMostValuablePostDataInput"))))],_o5(_7,[_o7(_8,_o3(_3,"createUserMostValuablePost"),_1184,_1683)])),_913]) as unknown as DocumentNode<createUserMostValuablePostPostMostValuableCheckboxMutation, createUserMostValuablePostPostMostValuableCheckboxMutationVariables>;
@@ -24684,7 +24692,7 @@ export const PostsRevisionSelectDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"Posts
 export const multiRevisionTagPageRevisionSelectQueryDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"multiRevisionTagPageRevisionSelectQuery"),_1206,_1684),_652,_62,_768]) as unknown as DocumentNode<multiRevisionTagPageRevisionSelectQueryQuery, multiRevisionTagPageRevisionSelectQueryQueryVariables>;
 export const multiRSSFeedNewFeedButtonQueryDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"multiRSSFeedNewFeedButtonQuery"),[_o12(_1056,_1125,_o4(_5,_o3(_3,"RSSFeedSelector"))),_1120,_1193],_o5(_7,[_o7(_8,_o3(_3,"rSSFeeds"),_1195,_o5(_7,[_o6(_8,_1092,_611),_861]))])),_62,_606]) as unknown as DocumentNode<multiRSSFeedNewFeedButtonQueryQuery, multiRSSFeedNewFeedButtonQueryQueryVariables>;
 export const createRSSFeedNewFeedButtonDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"createRSSFeedNewFeedButton"),[_o12(_1056,_1182,_o13(_1058,_o4(_5,_o3(_3,"CreateRSSFeedDataInput"))))],_o5(_7,[_o7(_8,_o3(_3,"createRSSFeed"),_1184,_o5(_7,[_o6(_8,_270,_o5(_7,[_o4(_25,_810)]))]))])),_811]) as unknown as DocumentNode<createRSSFeedNewFeedButtonMutation, createRSSFeedNewFeedButtonMutationVariables>;
-export const UsersSearchByNameDocument = _o1(_1,[_o11(_1054,_500,_1853,_1854,_o5(_7,[_o7(_8,_1853,_1855,_o5(_7,[_10,_31,_12,_52,_48]))]))]) as unknown as DocumentNode<UsersSearchByNameQuery, UsersSearchByNameQueryVariables>;
+export const UsersSearchByNameDocument = _o1(_1,[_o11(_1054,_500,_1853,_1854,_o5(_7,[_o7(_8,_1853,_1855,_o5(_7,[_10,_31,_50,_12,_51,_52,_48]))]))]) as unknown as DocumentNode<UsersSearchByNameQuery, UsersSearchByNameQueryVariables>;
 export const HomepageCommunityMapDocument = _o1(_1,[_o11(_1054,_500,_o3(_3,"HomepageCommunityMap"),_1294,_1540),_23,_135,_62,_144,_154,_180,_188,_194]) as unknown as DocumentNode<HomepageCommunityMapQuery, HomepageCommunityMapQueryVariables>;
 export const launchPetrovMissileDocument = _o1(_1,[_o11(_1054,_1055,_o3(_3,"launchPetrovMissile"),[_o12(_1056,_1857,_1059)],_o5(_7,[_o7(_8,_o3(_3,"PetrovDayLaunchMissile"),[_o8(_638,_1856,_1857)],_o5(_7,[_o4(_8,_1856)]))]))]) as unknown as DocumentNode<launchPetrovMissileMutation, launchPetrovMissileMutationVariables>;
 export const petrovDayLaunchResolversDocument = _o1(_1,[_o18(_1054,_500,_o3(_3,"petrovDayLaunchResolvers"),_o5(_7,[_o6(_8,_o3(_3,"PetrovDayCheckIfIncoming"),_o5(_7,[_o4(_8,_o3(_3,"launched")),_48]))]))]) as unknown as DocumentNode<petrovDayLaunchResolversQuery, petrovDayLaunchResolversQueryVariables>;

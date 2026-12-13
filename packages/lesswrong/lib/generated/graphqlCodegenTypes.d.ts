@@ -18168,6 +18168,20 @@ type createPostPostFormMutationVariables = Exact<{
 
 type createPostPostFormMutation = createPostPostFormMutation_Mutation;
 
+type PostFormBylineChipUserQuery_user_SingleUserOutput_result_User = { __typename?: 'User', _id: string, slug: string, displayName: string, profileImageId: string | null };
+
+type PostFormBylineChipUserQuery_user_SingleUserOutput = { __typename?: 'SingleUserOutput', result: PostFormBylineChipUserQuery_user_SingleUserOutput_result_User | null };
+
+type PostFormBylineChipUserQuery_Query = { __typename?: 'Query', user: PostFormBylineChipUserQuery_user_SingleUserOutput | null };
+
+
+type PostFormBylineChipUserQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostFormBylineChipUserQuery = PostFormBylineChipUserQuery_Query;
+
 type multiUserMostValuablePostPostMostValuableCheckboxQueryQuery_userMostValuablePosts_MultiUserMostValuablePostOutput_results_UserMostValuablePost = (
   { __typename?: 'UserMostValuablePost' }
   & UserMostValuablePostInfo
@@ -20366,7 +20380,7 @@ type createRSSFeedNewFeedButtonMutationVariables = Exact<{
 
 type createRSSFeedNewFeedButtonMutation = createRSSFeedNewFeedButtonMutation_Mutation;
 
-type UsersSearchByNameQuery_UsersSearchByName_User = { __typename?: 'User', _id: string, displayName: string, slug: string, karma: number, createdAt: string };
+type UsersSearchByNameQuery_UsersSearchByName_User = { __typename?: 'User', _id: string, displayName: string, username: string | null, slug: string, profileImageId: string | null, karma: number, createdAt: string };
 
 type UsersSearchByNameQuery_Query = { __typename?: 'Query', UsersSearchByName: Array<UsersSearchByNameQuery_UsersSearchByName_User> };
 
