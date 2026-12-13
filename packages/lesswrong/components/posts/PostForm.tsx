@@ -1,6 +1,4 @@
 import { EditablePost, PostSubmitMeta, canUserEditPostMetadata, detectLinkpost } from "@/lib/collections/posts/helpers";
-import { userGetProfileUrl } from "@/lib/collections/users/helpers";
-import { Link } from "@/lib/reactRouterWrapper";
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { useForm } from "@tanstack/react-form";
 import classNames from "classnames";
@@ -33,7 +31,7 @@ import { localGroupTypeFormOptions } from "@/lib/collections/localgroups/groupTy
 import { isClient } from "@/lib/executionEnvironment";
 import FormatDate from "../common/FormatDate";
 import UsersSearchAutoComplete from "../search/UsersSearchAutoComplete";
-import UsersNameWrapper from "../users/UsersNameWrapper";
+import PostFormBylineChip, { BylineChip } from "./PostFormBylineChip";
 import ErrorBoundary from "../common/ErrorBoundary";
 import { InlineCommentsPanelContext, EditorUserModeContext } from "../common/sharedContexts";
 import { useAutoSavePostFields } from "./useAutoSavePostFields";
@@ -219,7 +217,7 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
   // Metadata row below title — matches LWPostsPageHeader.authorAndSecondaryInfo exactly
   metadataRow: {
     display: "flex",
-    alignItems: "baseline",
+    alignItems: "center",
     columnGap: 20,
     ...theme.typography.commentStyle,
     fontSize: 16,
@@ -229,38 +227,31 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     marginBottom: 96,
   },
   metaAuthorInfo: {
+    display: "inline-flex",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
     color: theme.palette.text.primary,
   },
-  metaAuthorName: {
-    fontWeight: 600,
-  },
-  metaCoauthorName: {
-    fontWeight: 600,
-  },
-  metaCoauthorRemove: {
-    cursor: "pointer",
-    marginLeft: 3,
-    opacity: 0.35,
-    "&:hover": {
-      opacity: 0.7,
-    },
-  },
   addCoauthorButton: {
-    ...theme.typography.commentStyle,
-    display: "inline",
-    background: "none",
-    border: "none",
-    padding: "0 2px",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: 30,
+    height: 30,
+    padding: 0,
     margin: 0,
-    marginLeft: 2,
+    borderRadius: 15,
+    border: `1px dashed ${theme.palette.greyAlpha(.3)}`,
+    background: "none",
     cursor: "pointer",
-    color: theme.palette.text.dim3,
-    opacity: 0.4,
-    fontSize: "1.1em",
+    color: theme.palette.text.dim,
+    fontFamily: theme.typography.fontFamily,
+    fontSize: 18,
     lineHeight: 1,
-    verticalAlign: "baseline",
     "&:hover": {
-      opacity: 0.85,
+      borderColor: theme.palette.greyAlpha(.6),
+      color: theme.palette.text.normal,
     },
   },
   metaDate: {
@@ -741,19 +732,18 @@ const PostForm = ({
         <LegacyFormGroupLayout groupStyling={false} paddingStyling={false}>
           <div className={classes.metadataRow}>
             <span className={classes.metaAuthorInfo}>
-              by{" "}
-              <Link to={userGetProfileUrl(initialData.user ?? currentUser)} className={classes.metaAuthorName}>
-                {initialData.user?.displayName ?? currentUser?.displayName}
-              </Link>
+              by
+              <BylineChip user={initialData.user ?? currentUser} />
               <form.Field name="coauthorUserIds">
                 {(field) => <>
                   {(field.state.value ?? []).map((userId) => (
-                    <span key={userId}>
-                      , <UsersNameWrapper documentId={userId} simple className={classes.metaCoauthorName} />
-                      {canEditMetadata && <span className={classes.metaCoauthorRemove} onClick={() => {
+                    <PostFormBylineChip
+                      key={userId}
+                      userId={userId}
+                      onRemove={canEditMetadata ? () => {
                         field.handleChange((field.state.value ?? []).filter((uid) => uid !== userId));
-                      }}>&times;</span>}
-                    </span>
+                      } : undefined}
+                    />
                   ))}
                   {canEditMetadata && (
                     <LWTooltip title="Add co-author">
@@ -763,7 +753,7 @@ const PostForm = ({
                         aria-label="Add co-author"
                         onClick={() => setShowCoauthorSearch((v) => !v)}
                       >
-                        {" +"}
+                        +
                       </button>
                     </LWTooltip>
                   )}
