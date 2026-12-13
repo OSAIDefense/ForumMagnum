@@ -61,6 +61,7 @@ const styles = defineStyles('PostCard', (theme: ThemeType) => ({
     color: theme.palette.text.dim,
   },
   excerpt: {
+    fontFamily: theme.palette.fonts.serifStack,
     margin: '8px 0 0',
     fontSize: 15,
     lineHeight: 1.5,
