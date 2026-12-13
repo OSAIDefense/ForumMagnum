@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { CACHED_POST_RENDERER_USER_AGENT, FORUM_WIDE_CACHE_TAG } from '@/lib/postPageCache/config';
-import { HOME_PAGE_CACHE_TAG, homePageCacheEnabled } from '@/lib/homePageCache/cachedHomeRoute';
+import { FORUM_WIDE_CACHE_TAG } from '@/lib/postPageCache/config';
+import { CACHED_HOME_RENDERER_USER_AGENT, HOME_PAGE_CACHE_TAG, homePageCacheEnabled } from '@/lib/homePageCache/cachedHomeRoute';
 import { STATUS_CODE_LOOPBACK_HEADER, findStatusCodeInStream, fixLoopbackUrl } from '@/lib/routeChecks/statusCodeLoopback';
 
 // OSAI: renders the homepage for logged-out visitors in a form that Vercel's
@@ -65,7 +65,7 @@ function getLoopbackHeaders(): Headers {
     'accept': 'text/html',
     'accept-encoding': 'gzip, br',
     'accept-language': 'en-US,en',
-    'user-agent': CACHED_POST_RENDERER_USER_AGENT,
+    'user-agent': CACHED_HOME_RENDERER_USER_AGENT,
   });
   // Preview deployments sit behind deployment protection, which the loopback
   // must pass too.
