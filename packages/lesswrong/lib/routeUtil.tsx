@@ -5,6 +5,8 @@ import { createPath, type LocationDescriptor, parsePath } from 'history';
 import { parseQuery } from './routeChecks/parseRoute';
 import { urlIsAbsolute } from './vulcan-lib/utils';
 import { LocationContext, NavigationContext, SubscribeLocationContext } from './locationContexts';
+import { linkDomainsSetting } from './instanceSettings';
+import { forumTypeSetting } from './forumTypeUtils';
 
 type MaybeRelativeLocationDescriptor = LocationDescriptor|1|-1;
 
@@ -200,11 +202,12 @@ export const classifyHost = (host: string): "onsite"|"offsite"|"mirrorOfUs" => {
     return a===b || "www."+a===b || a==="www."+b;
   }
 
-  LwAfDomainWhitelist.onsiteDomains.forEach((domain) => {
+  const domainList = linkDomainsSetting.get(forumTypeSetting.get()) ?? LwAfDomainWhitelist;
+  domainList.onsiteDomains.forEach((domain) => {
     if (isSameDomainModuloWWW(host, domain))
       urlType = "onsite";
   })
-  LwAfDomainWhitelist.mirrorDomains.forEach((domain) => {
+  domainList.mirrorDomains.forEach((domain) => {
     if (isSameDomainModuloWWW(host, domain))
       urlType = "mirrorOfUs";
   })

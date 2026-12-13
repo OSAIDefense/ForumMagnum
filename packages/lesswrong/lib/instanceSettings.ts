@@ -233,6 +233,8 @@ export const allowTypeIIIPlayerSetting = new PublicInstanceSetting<boolean>('all
 export const faqPostIdSetting = new PublicInstanceSetting<string>('faqPostId', '2rWKkWuPrgTMpLRbp', "warning"); // Post ID for the /faq route
 export const contactPostIdSetting = new PublicInstanceSetting<string>('contactPostId', "ehcYkvyz7dh9L7Wt8", "warning");
 // Posts for /terms and /privacy (app/terms, app/privacy). Null: those routes 404.
+// The editor's "Claude" and "Connect Claude" buttons (posts/EditorSettingsSidebar).
+export const editorClaudeButtonsSetting = new PublicInstanceSetting<boolean>('editorClaudeButtons', true, "optional");
 export const termsPostIdSetting = new PublicInstanceSetting<string | null>('termsPostId', null, "optional");
 export const privacyPostIdSetting = new PublicInstanceSetting<string | null>('privacyPostId', null, "optional");
 export const introPostIdSetting = new PublicInstanceSetting<string | null>('introPostId', null, "optional");
@@ -333,6 +335,9 @@ export const newcomerRateLimitsSetting = new PublicInstanceSetting<boolean>('new
 // Whether "Subscribe to Curated posts" starts ticked on the sign-up form.
 // Some countries don't count a pre-ticked box as consent.
 export const curatedSignupDefaultSetting = new PublicInstanceSetting<boolean>('curatedSignupDefault', true, "optional");
+// Show "Disable Admin Powers" in the user menu. Off: admins can't drop their
+// powers by a stray click. "Re-enable Admin Powers" shows either way.
+export const adminPowersToggleSetting = new PublicInstanceSetting<boolean>('adminPowersToggle', true, "optional");
 // Offer OSAI Defense's mailing list on the sign-up form (server/osaiUpdates.ts).
 export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('osaiUpdatesCheckbox', false, "optional");
 // Sign-in providers shown on the login form. Each needs its oAuth.* server
@@ -362,6 +367,17 @@ export const wikiLabelsSetting = new PublicInstanceSetting<{
   tags: string,
   edits: string,
 } | null>('wikiLabels', null, "optional");
+
+// Domains whose links open in place with on-site previews ("onsite"), and
+// mirrors of the site ("mirrorOfUs"), in lib/routeUtil.tsx. Null keeps
+// LessWrong's list.
+export const linkDomainsSetting = new PublicInstanceSetting<{
+  onsiteDomains: string[],
+  mirrorDomains: string[],
+} | null>('linkDomains', null, "optional");
+// On-site paths listed on /debug/linkPreview. They must exist in this site's
+// database. Null keeps LessWrong's examples.
+export const linkPreviewSamplePathsSetting = new PublicInstanceSetting<string[] | null>('linkPreviewSamplePaths', null, "optional");
 
 // these are deprecated, but preserved for now in case we want to revert
 // export const annualReviewStart = new PublicInstanceSetting('annualReview.start', "2021-11-30", "optional")

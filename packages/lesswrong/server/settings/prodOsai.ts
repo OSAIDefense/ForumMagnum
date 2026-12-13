@@ -58,6 +58,8 @@ export const prodOsai = {
   newcomerRateLimits: false,
   // Email subscriptions start unticked: a pre-ticked box isn't consent everywhere.
   curatedSignupDefault: false,
+  // No "Disable Admin Powers" in the user menu: too easy to click by accident.
+  adminPowersToggle: false,
   // No ElevenLabs key: hide the narration voice settings and players.
   narrationEnabled: false,
   // Sign-up spam check. Off unless both keys are set.
@@ -78,10 +80,18 @@ export const prodOsai = {
   // The forum's own About and FAQ posts, by the OSAIDefense account, behind /about and /faq.
   aboutPostId: "FoCwmT5yWmnqGMjfh",
   faqPostId: "meMHPPb5yG85LZ5Rx",
+  // The team account: sends moderation messages and system DMs, and the
+  // moderation sidebar's auto-classified list needs it. The email is public.
+  adminAccount: {
+    _id: "vXCm7vgSf3GDaDWWT",
+    username: "OSAIDefense",
+    email: "superphly+osai@gmail.com",
+  },
   // "Coming soon" placeholders until the real pages are written (#12).
   contactPostId: "cYEQxat2obAdbwE9m",
   termsPostId: "DaHS7tzGMKv5HMAZ6",
   privacyPostId: "bp26TwyFcZqgfs4JF",
+  editorClaudeButtons: false,
   // Empty: the default is LessWrong's Intercom workspace, which would receive
   // our users' names and email addresses.
   intercomAppId: "",
@@ -109,4 +119,28 @@ export const prodOsai = {
   // Sign in through the chat instead of local accounts. Off unless its
   // environment variables are set (OSAI-CHAT-SIGN-IN.md).
   osaiChatSignIn: osaiChatSignInFromEnv({ forumUrl: `https://${siteHost}`, websiteUrl: mainSiteUrl }),
+  // Absolute links to this forum open in place with post, tag and user
+  // previews. LessWrong's domains are ordinary external links here.
+  linkDomains: {
+    onsiteDomains: [siteHost],
+    mirrorDomains: [],
+  },
+  // OSAI content for /debug/linkPreview: the OSAIDefense account's posts, its
+  // sequence, a tag, a comment and a user. LessWrong-only routes are left out.
+  linkPreviewSamplePaths: [
+    "/posts/FoCwmT5yWmnqGMjfh",
+    "/posts/FoCwmT5yWmnqGMjfh/about-this-forum",
+    "/posts/slug/forum-faq",
+    "/posts/BCLArcwPgxyRNnEgv/what-exactly-do-you-mean-by-open-source-llms?commentId=kZxFD5owSmY6AAitq",
+    "/posts/BCLArcwPgxyRNnEgv/what-exactly-do-you-mean-by-open-source-llms/comment/kZxFD5owSmY6AAitq",
+    "/s/JxGZZpkSWwgQpKr4L",
+    "/s/JxGZZpkSWwgQpKr4L/p/LvFdoJSymp9sRAj8A",
+    "/sequences/JxGZZpkSWwgQpKr4L",
+    "/w/frontier-act",
+    "/w/frontier-act/discussion",
+    "/users/osai-defense",
+    "/user/osai-defense",
+    "/u/osai-defense",
+    "/inbox",
+  ],
 };
