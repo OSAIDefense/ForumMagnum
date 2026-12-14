@@ -51,8 +51,11 @@
   }
 
   .interior :global(.LWPostsPageHeader-root:not(.LWPostsPageHeader-rootWithSplashPageHeader)) {
-    padding-top: 0;
     margin-bottom: 32px;
+  }
+
+  .interior :where(:global(#postBody)) :global(.LWPostsPageHeader-root:not(.LWPostsPageHeader-rootWithSplashPageHeader)) {
+    padding-top: 0;
   }
 
   .interior :global(.LWPostsPageHeader-root:not(.LWPostsPageHeader-rootWithSplashPageHeader) .LWPostsPageHeader-topRight) {
