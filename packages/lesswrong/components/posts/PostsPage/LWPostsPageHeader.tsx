@@ -64,10 +64,9 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
       pointerEvents: 'none',
     },
     '&&': {
-      padding: '40px 0 0',
+      padding: '45px 0 0',
       margin: 0,
       textAlign: 'center',
-      [breakpoints.down('sm')]: { paddingTop: 28 },
     },
     '@media print': { '&::before': { display: 'none' } },
   },
