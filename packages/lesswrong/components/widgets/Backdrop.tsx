@@ -34,10 +34,11 @@ const styles = defineStyles("Backdrop", (theme: ThemeType) => ({
  * parent is responsible for keeping it mounted for the duration of the
  * fade-out. `fadeDurationMs` overrides the default 300ms fade.
  */
-export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
+export const Backdrop = ({visible, style="darken", fadeDurationMs, onClick}: {
   visible: boolean
   style?: "darken"|"blur"
   fadeDurationMs?: number
+  onClick?: React.MouseEventHandler<HTMLDivElement>
 }) => {
   const classes = useStyles(styles);
   const nodeRef = useRef<HTMLDivElement|null>(null);
@@ -69,6 +70,7 @@ export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
   return <>{createPortal(
     <div
       ref={nodeRef}
+      onClick={onClick}
       className={classNames(classes.root, {
         [classes.visible]: visible && fadedIn,
         [classes.blur]: style==="blur" && fadedIn,
