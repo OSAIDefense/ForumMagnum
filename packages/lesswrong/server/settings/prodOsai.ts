@@ -110,8 +110,11 @@ export const prodOsai = {
     uploadPresetEventImage: "osai_event_image",
     uploadPresetDigest: "osai_digest",
   },
-  // No OAuth apps are registered for this site yet.
-  oAuthLoginProviders: [],
+  // A provider's button shows once its OAuth app keys are set.
+  oAuthLoginProviders: [
+    ...(process.env.private_oAuth_google_clientId ? ["google" as const] : []),
+    ...(process.env.private_oAuth_github_clientId ? ["github" as const] : []),
+  ],
   // Only offered once the key that connects it to osaidefense.org is set.
   osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
   // Absolute links to this forum open in place with post, tag and user
