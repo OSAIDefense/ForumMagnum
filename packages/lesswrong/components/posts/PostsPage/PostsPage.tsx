@@ -1,7 +1,9 @@
 import { getPostBottomVoteComponent } from "@/components/votes/PostsVote";
 import type { VotingSystemName } from "@/lib/voting/votingSystemNames";
+import { SidebarsContext } from '@/components/layout/SidebarsWrapper';
+import { isPostsSingleRoute } from '@/lib/routeChecks';
 import { useForumType } from '@/components/hooks/useForumType';
-import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
+import React, { useEffect, useState, useMemo, useCallback, useContext, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
 import { commentGetDefaultView, commentIncludedInCounts } from '../../../lib/collections/comments/helpers'
@@ -403,7 +405,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   });
 
   const answersAndReplies = answersAndRepliesData?.comments?.results;
-  const answers = answersAndReplies?.filter(c => c.answer) ?? [];
+  const answers = useMemo(() => answersAndReplies?.filter(c => c.answer) ?? [], [answersAndReplies]);
 
   // note: these are from a debate feature that was deprecated in favor of collabEditorDialogue.
   // we're leaving it for now to keep supporting the few debates that were made with it, but
@@ -563,6 +565,21 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   // which don't exists locally. TODO: Remove this gating when we finally
   // rewrite crossposting.
   const hasTableOfContents = !!sectionData && !isCrosspostedQuestion;
+  const setPostNavigation = useContext(SidebarsContext)?.setPostNavigation;
+  const postNavigationEnabled = osaiPostFooter && !!currentUser && !!fullPost && !preview && !embedded
+    && isPostsSingleRoute(location.pathname);
+  const postNavigationSections = hasTableOfContents ? sectionData.sections : null;
+  const postCommentCount = typeof post.commentCount === "number" && (!post.question || !!answersAndReplies)
+    && Number.isFinite(totalComments) && totalComments >= 0 ? totalComments : null;
+  const { pathname } = location;
+  const { title } = post;
+  useEffect(() => {
+    if (!postNavigationEnabled || !setPostNavigation) return;
+
+    setPostNavigation({ pathname, title, sections: postNavigationSections ?? [], commentCount: postCommentCount });
+    return () => setPostNavigation(null);
+  }, [setPostNavigation, postNavigationEnabled, pathname, title, postNavigationSections, postCommentCount]);
+
   const tableOfContents = hasTableOfContents
     ? <TableOfContents
         sectionData={sectionData}
