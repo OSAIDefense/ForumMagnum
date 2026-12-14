@@ -6,7 +6,7 @@ import { usersFindAllByEmail } from '../commonQueries';
 import { getUnusedSlugByCollectionName } from '../utils/slugUtil';
 import { slugify } from '@/lib/utils/slugify';
 import { createAnonymousContext } from '../vulcan-lib/createContexts';
-import { ConflictingAccountsError, OAuthLoginResult, otherUserHasEmail } from './conflictingAccountsError';
+import { assertAccountEmailVerified, ConflictingAccountsError, OAuthLoginResult, otherUserHasEmail } from './conflictingAccountsError';
 
 export async function getOrCreateGoogleUser(profile: GoogleUserProfile, forumType: ForumTypeString): Promise<OAuthLoginResult> {
   // Accounts are linked to existing users by email, so an unverified email
@@ -55,6 +55,7 @@ export async function getOrCreateGoogleUser(profile: GoogleUserProfile, forumTyp
     
     if (matchingUsers.length === 1) {
       const matchingUser = matchingUsers[0];
+      assertAccountEmailVerified(matchingUser, profile.email);
       // We do a bit of type erasure because `updateUser` only wants to accept top-level fields,
       // even though we can update nested fields.
       const servicePath: string = 'services.google';
