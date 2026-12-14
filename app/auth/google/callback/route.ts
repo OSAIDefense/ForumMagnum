@@ -6,7 +6,7 @@ import { getOrCreateGoogleUser } from '@/server/authentication/googleAccounts';
 import { createAndSetToken } from '@/server/vulcan-lib/apollo-server/authentication';
 import { captureException } from '@/lib/sentryWrapper';
 import { getSiteUrlFromReq } from '@/server/utils/getSiteUrl';
-import { ConflictingAccountsError } from '@/server/authentication/conflictingAccountsError';
+import { ConflictingAccountsError, UnverifiedAccountEmailError } from '@/server/authentication/conflictingAccountsError';
 import { getLoginErrorUrl, getLoginWarningUrl, loginErrorCodes, loginWarningCodes, sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
 
 
@@ -69,7 +69,9 @@ export async function GET(request: NextRequest) {
     captureException(error);
     const errorCode = error instanceof ConflictingAccountsError
       ? loginErrorCodes.conflictingAccounts
-      : loginErrorCodes.authenticationFailed;
+      : error instanceof UnverifiedAccountEmailError
+        ? loginErrorCodes.unverifiedAccountEmail
+        : loginErrorCodes.authenticationFailed;
     return NextResponse.redirect(new URL(getLoginErrorUrl(errorCode), siteUrl));
   } finally {
     cookieStore.delete('google_oauth_state');

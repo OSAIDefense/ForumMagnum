@@ -39,6 +39,14 @@ const LoginNoticeMessage = ({ error, warning, returnTo }: {
     </Typography>;
   }
 
+  if (error === loginErrorCodes.unverifiedAccountEmail) {
+    return <Typography variant='body2' gutterBottom>
+      An account with this email already exists, but its email isn't verified yet.{' '}
+      <Link to='/login'>Log in with your password</Link> and verify your email from your
+      account settings, then try again.
+    </Typography>;
+  }
+
   return <Typography variant='body2' gutterBottom>
     Sorry, something went wrong while logging you in. You can{' '}
     <Link to='/login'>try again</Link>, and if the problem persists,

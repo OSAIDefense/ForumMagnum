@@ -4,6 +4,7 @@
  */
 export const loginErrorCodes = {
   conflictingAccounts: "conflicting_accounts",
+  unverifiedAccountEmail: "unverified_account_email",
   authenticationFailed: "authentication_failed",
 } as const;
 

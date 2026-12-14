@@ -10,6 +10,27 @@ import { userFindOneByEmail } from '../commonQueries';
 export class ConflictingAccountsError extends Error {}
 
 /**
+ * Thrown during OAuth login when an existing account has the provider's email
+ * address but never verified it. Anyone can sign up with someone else's
+ * address, so linking to that account could hand it to whoever made it.
+ */
+export class UnverifiedAccountEmailError extends Error {}
+
+/**
+ * Throws UnverifiedAccountEmailError unless `user` has verified `email`.
+ * Call before attaching an OAuth identity to an existing account by email.
+ */
+export function assertAccountEmailVerified(user: DbUser, email: string): void {
+  const address = email.toLowerCase();
+  const verified = (user.emails ?? []).some(
+    (entry) => entry?.address?.toLowerCase() === address && entry.verified,
+  );
+  if (!verified) {
+    throw new UnverifiedAccountEmailError(`User ${user._id} has not verified ${email}`);
+  }
+}
+
+/**
  * Whether a user other than `userId` has `email`. Used before syncing an
  * OAuth-provided email onto an account, since that update would otherwise fail
  * with an email-already-taken error.

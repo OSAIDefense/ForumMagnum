@@ -6,7 +6,7 @@ import { usersFindAllByEmail } from '../commonQueries';
 import { getUnusedSlugByCollectionName } from '../utils/slugUtil';
 import { slugify } from '@/lib/utils/slugify';
 import { createAnonymousContext } from '../vulcan-lib/createContexts';
-import { ConflictingAccountsError, OAuthLoginResult, otherUserHasEmail } from './conflictingAccountsError';
+import { assertAccountEmailVerified, ConflictingAccountsError, OAuthLoginResult, otherUserHasEmail } from './conflictingAccountsError';
 
 export async function getOrCreateGitHubUser(profile: GitHubUserProfile, forumType: ForumTypeString): Promise<OAuthLoginResult> {
   // GitHub IDs are stored as strings in the database (even though they're numbers)
@@ -52,6 +52,7 @@ export async function getOrCreateGitHubUser(profile: GitHubUserProfile, forumTyp
     
     if (matchingUsers.length === 1) {
       const matchingUser = matchingUsers[0];
+      assertAccountEmailVerified(matchingUser, profile.email);
       // Store the full profile but with ID as string for backwards compatibility
       const githubProfile = {
         ...profile,
