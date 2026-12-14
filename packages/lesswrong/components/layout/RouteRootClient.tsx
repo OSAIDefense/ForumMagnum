@@ -77,7 +77,8 @@ export const RouteRootClient = ({fullscreen, children}: {
   const currentUser = useCurrentUser();
   const renderSunshineSidebar = isSunshineSidebarRoute(pathname) && !!(userCanDo(currentUser, 'posts.moderate.all') || currentUser?.groups?.includes('alignmentForumAdmins')) && !currentUser?.hideSunshineSidebar;
   
-  const hideNavigationSidebar = !!use(HideNavigationSidebarContext)?.hideNavigationSidebar;
+  const sidebar = use(HideNavigationSidebarContext);
+  const hideNavigationSidebar = !!(sidebar?.hideNavigationSidebar || sidebar?.navigationSidebarCovered);
 
   const isFullscreen = isFullscreenRoute(pathname);
   const osaiHomeRail = useOsaiHomeRail();

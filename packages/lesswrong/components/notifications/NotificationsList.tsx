@@ -1,4 +1,8 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
+import moment from 'moment-timezone';
+import { useTimezone } from '../common/withTimezone';
+import osaiStyles from './osaiNotificationsDrawer.module.css';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import NotificationsItem, { CommentNotificationFilterSuggestionItem } from "./NotificationsItem";
 import Loading from "../vulcan-core/Loading";
@@ -41,9 +45,10 @@ const styles = defineStyles('NotificationsList', (theme: ThemeType) => ({
 
 const MANY_UNREAD_NOTIFICATIONS = 10;
 
-const NotificationsList = ({terms, closeMenu}: {
+const NotificationsList = ({terms, closeMenu, osaiStyle = false}: {
   terms: NotificationsViewTerms,
   closeMenu: () => void,
+  osaiStyle?: boolean,
 }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
@@ -60,6 +65,7 @@ const NotificationsList = ({terms, closeMenu}: {
 
   const results = data?.notifications?.results;
   const { loadMore } = loadMoreProps;
+  const { timezone } = useTimezone();
 
   const [lastNotificationsCheck] = useState(
     ((currentUser?.lastNotificationsCheck) || ""),
@@ -77,16 +83,29 @@ const NotificationsList = ({terms, closeMenu}: {
   };
 
   if (results?.length) {
+    const verification = osaiStyle ? results.find(notification => notification.type === 'emailVerificationRequired') : undefined;
+    const notifications = verification ? results.filter(notification => notification !== verification) : results;
+    const today = moment().tz(timezone).startOf('day');
+    const isToday = (notification: NotificationsList) => !!notification.createdAt && moment(notification.createdAt).isSameOrAfter(today);
+    const renderItem = (notification: NotificationsList) => <NotificationsItem
+      key={notification._id}
+      notification={notification}
+      lastNotificationsCheck={lastNotificationsCheck}
+      closeMenu={osaiStyle ? closeMenu : undefined}
+    />;
+
     return (
-      <ul className={classes.root}>
-        {showFilterSuggestion && <CommentNotificationFilterSuggestionItem onClick={onClickFilterSuggestion}/>}
-        {results.map(notification =>
-          <NotificationsItem
-            notification={notification}
-            lastNotificationsCheck={lastNotificationsCheck}
-            key={notification._id}
-          />
-        )}
+      <ul className={classNames(classes.root, osaiStyle && osaiStyles.notificationList)}>
+        {verification && <li>{renderItem(verification)}</li>}
+        {showFilterSuggestion && <li><CommentNotificationFilterSuggestionItem onClick={onClickFilterSuggestion}/></li>}
+        {notifications.map((notification, index) => {
+          if (!osaiStyle) return renderItem(notification);
+          const startsGroup = index === 0 || isToday(notifications[index - 1]) !== isToday(notification);
+          return <li key={notification._id}>
+            {startsGroup && <h3 className={osaiStyles.groupHeading}>{isToday(notification) ? 'Today' : 'Earlier'}</h3>}
+            {renderItem(notification)}
+          </li>;
+        })}
         {results.length >= 20 &&
           <div
             className={classes.loadMoreButton}
@@ -107,7 +126,7 @@ const NotificationsList = ({terms, closeMenu}: {
       : (terms.type === 'newComment') ? (<b>new comment</b>)
       : (terms.type === 'newMessage') ? (<b>new message</b>)
       : "of these";
-    return <div className={classes.empty}> You don't have any {modifier} notifications yet</div>
+    return <div className={classNames(classes.empty, osaiStyle && osaiStyles.empty)}> You don't have any {modifier} notifications yet</div>
   }
 }
 
