@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { ArrowUpIcon, ChatBubbleLeftRightIcon } from '@heroicons/react/24/outline';
 import type { PostNavigation } from '@/components/layout/SidebarsWrapper';
 import { useScrollHighlight } from '@/components/hooks/useScrollHighlight';
@@ -15,6 +15,37 @@ export default function OsaiPostNavigation({ navigation, open, onClose }: {
 }) {
   const navigate = useNavigate();
   const outline = useRef<HTMLOListElement>(null);
+  const navigationRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const wrapper = document.getElementById('wrapper');
+    const paper = navigationRef.current?.closest('.Drawer-paper');
+    if (!wrapper || !paper) return;
+    const viewport = window.visualViewport;
+
+    const updateMask = () => {
+      const { bottom, width } = paper.getBoundingClientRect();
+      const visibleBottom = viewport ? Math.min(bottom, viewport.offsetTop + viewport.height) : bottom;
+      const top = Math.max(0, visibleBottom - wrapper.getBoundingClientRect().top);
+      wrapper.style.setProperty('--osai-post-drawer-mask-top', `${top}px`);
+      wrapper.style.setProperty('--osai-post-drawer-mask-width', `${width}px`);
+    };
+
+    updateMask();
+    window.addEventListener('scroll', updateMask, { passive: true });
+    window.addEventListener('resize', updateMask);
+    viewport?.addEventListener('resize', updateMask);
+    viewport?.addEventListener('scroll', updateMask);
+    return () => {
+      window.removeEventListener('scroll', updateMask);
+      window.removeEventListener('resize', updateMask);
+      viewport?.removeEventListener('resize', updateMask);
+      viewport?.removeEventListener('scroll', updateMask);
+      wrapper.style.removeProperty('--osai-post-drawer-mask-top');
+      wrapper.style.removeProperty('--osai-post-drawer-mask-width');
+    };
+  }, [open]);
   const sections = navigation.sections.filter(({ anchor, title, divider, spacer }) =>
     anchor !== 'comments' && title?.trim() && !divider && !spacer
   );
@@ -58,7 +89,7 @@ export default function OsaiPostNavigation({ navigation, open, onClose }: {
     jumpToY(anchorY === null ? 0 : anchorY + window.scrollY);
   }
 
-  return <div className={styles.navigation}>
+  return <div className={styles.navigation} ref={navigationRef}>
     <div className={styles.context}>
       <div className={styles.eyebrow}>
         <span>This post</span>
