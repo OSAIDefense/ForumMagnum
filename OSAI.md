@@ -42,9 +42,9 @@ files. That keeps upstream merges small.
 
 ## Performance
 
-`PERFORMANCE.md` covers speed and capacity on Vercel: cold starts, why pages
-are not cached at the CDN, what to do before a traffic peak, and how to run
-the load test and profiler. Read it before you investigate a slowdown or
+`PERFORMANCE.md` covers speed and capacity on Vercel: cold starts, the page
+caches, what to do before a traffic peak, the future work, and how to run the
+load test and profiler. Read it before you investigate a slowdown or
 change caching.
 
 ## Dependencies
