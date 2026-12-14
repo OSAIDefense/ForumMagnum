@@ -1,14 +1,14 @@
 # Performance on Vercel
 
-What we know about the forum's speed and capacity, how we measured it, and what is still open. Read it before you investigate a slowdown, prepare for a traffic peak, or change caching. Measurements are from 2026-12-13, on master at `518f908` to `a68de0f`. Paths starting with `server/` or `lib/` are under `packages/lesswrong/`.
+What we know about the forum's speed and capacity, how we measured it, and what is still open. Read it before you investigate a slowdown, prepare for a traffic peak, or change caching. Measurements are from 2026-12-13 and 2026-12-14, on master at `518f908` to `e754c32`. Paths starting with `server/` or `lib/` are under `packages/lesswrong/`.
 
 ## Summary
 
 - Capacity is not the problem. A preview handled 400 page loads per minute with no errors and flat response times. The expected peak is 150 to 200.
 - The problem is the first request on a new Vercel instance. It needs about 6 s of CPU, and the visitor sees a blank page for 6 to 12 s. Deploys and scale-outs start new instances.
-- No page body is cached at the CDN. Every page renders in a function on every visit, because the root layout and the server data layer read cookies.
+- Since 2026-12-14, signed-out visitors without personal cookies get post pages and the homepage from the CDN in about 0.3 s, with no function and no cold start. Returning visitors with a `theme` cookie, and signed-in users, still get a per-request render. See [Page caches](#page-caches).
 - Before a traffic peak, do not deploy. See [Before a traffic peak](#before-a-traffic-peak).
-- Open work: #108, #109, #110, #111.
+- What is left to do, and in what order: [Future work](#future-work).
 
 ## Warm and cold requests
 
@@ -38,20 +38,22 @@ The schema is built twice because the server code loads as two module copies, pr
 
 #103 removed Sentry's share. Production has no `NEXT_PUBLIC_SENTRY_DSN`, but importing `@sentry/node` installs a module compile hook (`@sentry/node/build/cjs/index.js` requires `@sentry/server-runtime-injection/register`). Without a DSN the build now leaves Sentry out. CPU median of a cold homepage request fell from 7.2 s to 5.8 s. Setting a DSN (#20) brings the cost back.
 
-## Why pages are not cached at the CDN
+## Page caches
 
-Every route is Partial Prerender (◐ in the build output), but the prerendered shell holds no content. The homepage shell's only visible text is "OSAI Defense". Vercel reports `pprState` "resuming" for `/` and post pages: the function renders the body on every visit.
+Without the caches below, every route is Partial Prerender (◐ in the build output), but the prerendered shell holds no content. The homepage shell's only visible text is "OSAI Defense". Vercel reports `pprState` "resuming" for `/` and post pages: the function renders the body on every visit.
 
 Two things read per-request data:
 
-1. `app/layout.tsx` wraps every page body in a `<Suspense>` whose `ClientAppGeneratorWithRequestId` reads cookies: forum type, timezone and request ID. Each could be computed elsewhere (#110).
+1. `app/layout.tsx` wraps every page body in a `<Suspense>` whose `ClientAppGeneratorWithRequestId` reads forum type and request ID. It also read the `timezone` cookie until #119 (2026-12-14), which made the server render dates in UTC.
 2. `createResolverContextForSSR` in `server/rendering/ssrApolloClient.ts` reads the `loginToken` cookie and runs every server-rendered query as the visitor. Moving the three layout values does not fix this. Pages would need a signed-out server render with the signed-in parts added in the browser.
 
 The `searchParams` read in `app/page.tsx` is not the cause: a preview without it still ran a function on 6 of 6 homepage loads.
 
-Upstream built a way around both: the signed-out post page cache. For a cookieless signed-out GET of `/posts/:id[/:slug]`, `middleware.ts` rewrites to `app/cache/posts/[postId]/[[...slug]]/route.ts`, which renders the page once and caches it at the CDN for a day. `invalidatePostPageCache` refreshes an entry when its post or comments change. It is off here: `POST_PAGE_CACHE_HTML_ENABLED` and `POST_PAGE_CACHE_ANONYMOUS_QUERY_CACHE_ENABLED` are unset (#108).
+The caches work around both by rendering one shared signed-out copy. Upstream built the post page cache: For a cookieless signed-out GET of `/posts/:id[/:slug]`, `middleware.ts` rewrites to `app/cache/posts/[postId]/[[...slug]]/route.ts`, which renders the page once and caches it at the CDN for a day. `invalidatePostPageCache` refreshes an entry when its post or comments change. It is on in production since 2026-12-13: `POST_PAGE_CACHE_HTML_ENABLED` and `POST_PAGE_CACHE_ANONYMOUS_QUERY_CACHE_ENABLED` are `true` (#108). A real edit was checked to refresh the cached page.
 
-A preview test of this cache passed (results on #108), with one limit. The first page load sets the `theme` and `cookie_preferences` cookies, which are outside `HTML_CACHE_ALLOWED_COOKIES`, so returning visitors get the regular route. Until 2026-12-14 the first load also set a `timezone` cookie; the server now renders dates in UTC and the cookie is gone (#110). Cached copies also belong to one deployment, so each deploy starts with an empty cache. The homepage has its own short-lived cache, `app/cache/home`, switched by `HOME_PAGE_CACHE_ENABLED` (#109): a copy is fresh for 60 s, then refreshed in the background while the old one is served.
+Limit: the first page load sets the `theme` and `cookie_preferences` cookies, which are outside `HTML_CACHE_ALLOWED_COOKIES`, so returning visitors get the regular route. Cached copies also belong to one deployment, so each deploy starts with an empty cache. The homepage has its own short-lived cache, `app/cache/home`, on in production since 2026-12-14 (`HOME_PAGE_CACHE_ENABLED`, #109, #117). A copy is fresh for 60 s, then refreshed in the background while the old one is served, so new posts reach signed-out visitors about a minute late. Its loopback uses its own user agent: the post cache's user agent is in `htmlLimitedBots` in `next.config.ts`, and that blocking render leaves out the homepage navigation, which breaks hydration. Link-preview crawlers skip the homepage cache and keep the blocking render.
+
+To turn a cache off, remove its variable in production and redeploy the newest production deploy (`vercel ls --prod`). Redeploying the one that is live can roll back a change merged minutes earlier.
 
 ## Things that look slow but are not
 
@@ -73,6 +75,22 @@ A preview test of this cache passed (results on #108), with one limit. The first
 
 1. Merge the last change well before the peak, then do not deploy. After a fresh deploy, 8% of homepage loads took 4 to 12 s; with no deploy, about 1.5% during scale-outs.
 2. After the last deploy, load the homepage and a few post pages. This only warms the instances that exist; instances added later still pay the cold start.
+
+## Future work
+
+In rough order of value. Each item has an issue with the details.
+
+1. Let returning visitors use the caches (#110). The `theme` cookie is the main blocker: the server renders the visitor's theme, so the page differs per visitor. A likely design is to render the default theme on the server and apply the stored theme in the browser before first paint, with a small inline script; check how `ThemeContextProvider` reads the theme first. `cookie_preferences` (the consent banner's state) probably only matters in the browser and could join the allow-list. Forum type can come from `FORUM_TYPE`, since OSAI runs one forum.
+2. Shorten the cold start (#111). It still hits signed-in users, returning visitors and every first render after a deploy. Trim what `server/pageMetadata/sharedMetadata.ts` imports (1.6 s), and find out why the GraphQL schema is built twice (1.1 s).
+3. Replace moment and moment-timezone with built-in `Intl` across the site (#118). Gains bundle size only if moment leaves completely; 137 files, mostly upstream.
+4. Lower the Neon minimum from 2 to 0.5 CU after the traffic peak (#28). Saves money; the database was never the bottleneck.
+5. Identify the `OSAI-public-forum-sync/1` client that made 1,765 uncached requests in 15 h (#124).
+6. Decide on Sentry (#20). Setting a DSN brings back about 1.4 s of cold-start CPU.
+
+Open questions, not yet worth an issue:
+
+- The 30 s post-response holds on `/graphql` and `/api/streamGraphql` are probably the trailing cache purge. Confirm from the logs after an edit.
+- The load test covered signed-out page loads only. Signed-in traffic and the browser's GraphQL calls after load are untested at peak rates.
 
 ## How to measure
 
