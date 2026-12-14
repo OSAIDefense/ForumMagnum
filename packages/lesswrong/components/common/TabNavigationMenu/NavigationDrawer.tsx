@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { SidebarsContext } from '@/components/layout/SidebarsWrapper';
 import { useLocation } from '@/lib/routeUtil';
+import OsaiDrawerMask from '../../osai/OsaiDrawerMask';
 import OsaiPostNavigation from '../../osai/OsaiPostNavigation';
 import postStyles from '../../osai/osaiPostNavigation.module.css';
 import classNames from 'classnames';
@@ -77,8 +78,9 @@ const NavigationDrawer = ({open, handleClose, toc}: {
   return <Drawer
     open={open}
     onClose={(event) => handleClose()}
-    paperClassName={classNames(tocSections ? classes.paperWithToC : classes.paperWithoutToC, osaiNavigation && railStyles.drawer, showPostNavigation && postStyles.paper, showPostNavigation && open && postStyles.openPaper)}
+    paperClassName={classNames(tocSections ? classes.paperWithToC : classes.paperWithoutToC, osaiNavigation && railStyles.drawer, osaiNavigation && open && railStyles.drawerMaskActive, showPostNavigation && postStyles.paper, showPostNavigation && open && postStyles.openPaper)}
   >
+    {osaiNavigation && <OsaiDrawerMask open={open} />}
     {showPostNavigation ? <OsaiPostNavigation navigation={postNavigation} open={open} onClose={handleClose} /> : <>
       <div className={classNames(
         classes.drawerNavigationMenuUncompressed,

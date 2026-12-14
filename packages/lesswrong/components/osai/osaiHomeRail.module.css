@@ -255,6 +255,22 @@
   white-space: nowrap;
 }
 
+@media (max-width: 599.95px) {
+  /* Safari can clip fixed layers behind its bottom controls. Cover the
+     underlying document there, without extending either fixed layer. */
+  :global(body):has(.drawerMaskActive) :global(#wrapper)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1311; /* Above Backdrop (1310) so the mask is dimmed only once. */
+    pointer-events: none;
+    background:
+      linear-gradient(to right, #0a1730 var(--osai-drawer-mask-width, 0px),
+        color-mix(in srgb, var(--page-background, Canvas), black) 0)
+      no-repeat left bottom / 100% max(0px, calc(100% - var(--osai-drawer-mask-top, 100%)));
+  }
+}
+
 .drawer:global(.Drawer-paper) {
   --rail-text: #c4cfe3;
   --rail-sans: "Public Sans Variable", "Public Sans", system-ui, sans-serif;

@@ -274,20 +274,6 @@
 
 
 @media (max-width: 599.95px) {
-  /* Safari can clip fixed layers behind its bottom controls. Cover the
-     underlying document there, without extending either fixed layer. */
-  :global(body):has(.openPaper) :global(#wrapper)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1311; /* Above Backdrop (1310) so the mask is dimmed only once. */
-    pointer-events: none;
-    background:
-      linear-gradient(to right, #0a1730 var(--osai-post-drawer-mask-width, 0px),
-        color-mix(in srgb, var(--page-background, Canvas), black) 0)
-      no-repeat left bottom / 100% max(0px, calc(100% - var(--osai-post-drawer-mask-top, 100%)));
-  }
-
   :global(body):has(.openPaper):has(:global(.PostsBottomBar-headroom .headroom--pinned)) {
     --posts-bottom-bar-shown: 0;
   }
