@@ -235,6 +235,7 @@
 }
 
 .forum :global(.TabNavigationMenu-root .TabNavigationItem-menuItem) {
+  box-sizing: border-box;
   gap: 7px;
   width: 100%;
   padding: 6px 9px;
@@ -268,4 +269,15 @@
   width: auto;
   padding: 0;
   white-space: normal;
+}
+
+
+@media (max-width: 599.95px) {
+  :global(body):has(.openPaper):has(:global(.PostsBottomBar-headroom .headroom--pinned)) {
+    --posts-bottom-bar-shown: 0;
+  }
+
+  :global(body):has(.openPaper) :global(.PostsBottomBar-headroom) {
+    display: none;
+  }
 }

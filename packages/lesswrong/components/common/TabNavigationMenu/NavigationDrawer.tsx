@@ -77,7 +77,7 @@ const NavigationDrawer = ({open, handleClose, toc}: {
   return <Drawer
     open={open}
     onClose={(event) => handleClose()}
-    paperClassName={classNames(tocSections ? classes.paperWithToC : classes.paperWithoutToC, osaiNavigation && railStyles.drawer, showPostNavigation && postStyles.paper)}
+    paperClassName={classNames(tocSections ? classes.paperWithToC : classes.paperWithoutToC, osaiNavigation && railStyles.drawer, showPostNavigation && postStyles.paper, showPostNavigation && open && postStyles.openPaper)}
   >
     {showPostNavigation ? <OsaiPostNavigation navigation={postNavigation} open={open} onClose={handleClose} /> : <>
       <div className={classNames(
