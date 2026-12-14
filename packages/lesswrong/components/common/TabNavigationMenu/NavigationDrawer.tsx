@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useContext } from 'react';
+import { SidebarsContext } from '@/components/layout/SidebarsWrapper';
+import { useLocation } from '@/lib/routeUtil';
+import OsaiPostNavigation from '../../osai/OsaiPostNavigation';
+import postStyles from '../../osai/osaiPostNavigation.module.css';
 import classNames from 'classnames';
 import type { ToCData } from '../../../lib/tableOfContents';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -65,31 +69,36 @@ const NavigationDrawer = ({open, handleClose, toc}: {
 }) => {
   const classes = useStyles(styles);
   const osaiNavigation = useOsaiNavigation();
+  const { pathname } = useLocation();
+  const postNavigation = useContext(SidebarsContext)?.postNavigation;
+  const showPostNavigation = osaiNavigation && postNavigation && postNavigation.pathname === pathname;
   const tocSections = osaiNavigation ? null : toc?.sections;
 
   return <Drawer
     open={open}
     onClose={(event) => handleClose()}
-    paperClassName={classNames(tocSections ? classes.paperWithToC : classes.paperWithoutToC, osaiNavigation && railStyles.drawer)}
+    paperClassName={classNames(tocSections ? classes.paperWithToC : classes.paperWithoutToC, osaiNavigation && railStyles.drawer, showPostNavigation && postStyles.paper)}
   >
-    <div className={classNames(
-      classes.drawerNavigationMenuUncompressed,
-      {[classes.hideOnMobile]: !!tocSections}
-    )}>
-      <TabNavigationMenu onClickSection={handleClose} osaiStyle={osaiNavigation} />
-    </div>
-    {tocSections && <React.Fragment>
-      <div className={classes.drawerNavigationMenuCompressed}>
-        <TabNavigationMenuCompressed onClickSection={handleClose}/>
+    {showPostNavigation ? <OsaiPostNavigation navigation={postNavigation} open={open} onClose={handleClose} /> : <>
+      <div className={classNames(
+        classes.drawerNavigationMenuUncompressed,
+        {[classes.hideOnMobile]: !!tocSections}
+      )}>
+        <TabNavigationMenu onClickSection={handleClose} osaiStyle={osaiNavigation} />
       </div>
-      <div className={classes.tableOfContents}>
-        <TableOfContentsList
-          tocSections={tocSections}
-          title={null}
-          onClickSection={() => handleClose()}
-        />
-      </div>
-    </React.Fragment>}
+      {tocSections && <React.Fragment>
+        <div className={classes.drawerNavigationMenuCompressed}>
+          <TabNavigationMenuCompressed onClickSection={handleClose}/>
+        </div>
+        <div className={classes.tableOfContents}>
+          <TableOfContentsList
+            tocSections={tocSections}
+            title={null}
+            onClickSection={() => handleClose()}
+          />
+        </div>
+      </React.Fragment>}
+    </>}
   </Drawer>
 }
 
