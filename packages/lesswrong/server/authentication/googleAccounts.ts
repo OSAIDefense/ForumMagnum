@@ -9,6 +9,12 @@ import { createAnonymousContext } from '../vulcan-lib/createContexts';
 import { ConflictingAccountsError, OAuthLoginResult, otherUserHasEmail } from './conflictingAccountsError';
 
 export async function getOrCreateGoogleUser(profile: GoogleUserProfile, forumType: ForumTypeString): Promise<OAuthLoginResult> {
+  // Accounts are linked to existing users by email, so an unverified email
+  // could take over someone else's account.
+  if (profile.email && !profile.verified_email) {
+    throw new Error(`Google account ${profile.id} has an unverified email`);
+  }
+
   // First, try to find user by Google ID
   const user = await Users.findOne({ 'services.google.id': profile.id });
 

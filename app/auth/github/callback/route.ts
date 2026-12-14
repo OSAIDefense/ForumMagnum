@@ -46,10 +46,9 @@ export async function GET(request: NextRequest) {
     // Fetch user profile
     const profile = await fetchGitHubUserProfile(tokens.access_token);
     
-    // Fetch primary email if not in profile
-    if (!profile.email) {
-      profile.email = await getGitHubPrimaryEmail(tokens.access_token);
-    }
+    // Use the verified primary email, never the unverified public profile
+    // email: accounts are linked to existing users by email.
+    profile.email = await getGitHubPrimaryEmail(tokens.access_token);
     
     // Create or update user
     const { user, conflictingAccounts } = await getOrCreateGitHubUser(profile, getForumTypeForRequest(request));
