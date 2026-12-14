@@ -391,7 +391,7 @@ const LWPostsPageHeader = ({post, showEmbeddedPlayer, toggleEmbeddedPlayer, audi
     <div className={classNames(!frontispiece && classes.titleSection, {[classes.titleSectionWithSplashPageHeader]: showSplashPageHeader})}>
       <div className={frontispiece ? undefined : classes.title}>
         <PostsPageTitle post={post} className={frontispiece ? classes.frontispieceTitle : showSplashPageHeader ? splashPageTitleClass : undefined}/>
-        {frontispiece && <div className={classes.frontispieceAuthor}><PostsAuthors post={post} /></div>}
+        {frontispiece && <div className={classes.frontispieceAuthor}><PostsAuthors post={post} disableTooltipOnMobile /></div>}
         <div className={classNames(classes.authorAndSecondaryInfo, frontispiece && classes.frontispieceMeta)}>
           {!frontispiece && <div className={classes.authorInfo}>
             <PostsAuthors post={post} />
