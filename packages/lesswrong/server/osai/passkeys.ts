@@ -50,7 +50,7 @@ export function passkeyRoute(handler: PasskeyHandler) {
   return async (req: NextRequest): Promise<Response> => {
     const rpID = process.env.PASSKEY_RP_ID;
     if (!rpID) {
-      return new NextResponse(null, { status: 404 });
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     // SITE_URL, not the request's forwarded host, which a client can set.
     const forumType = getForumTypeForRequest(req);

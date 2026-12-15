@@ -3,6 +3,7 @@ import { isFriendlyUI } from '@/themes/forumTheme';
 import { hasAccountDeletionFlow } from '@/lib/betas';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import SettingsSection from './SettingsSection';
+import PasskeysSection from '@/components/osai/PasskeysSection';
 import ExplicitSaveTextSetting from './ExplicitSaveTextSetting';
 import type { SettingsTabProps } from './settingsTabTypes';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -114,6 +115,7 @@ const AccountSettingsTab = ({
               Reset Password
             </Button>
           </div>
+          <PasskeysSection />
         </SettingsSection>}
 
       {!hasAccountDeletionFlow() && (
