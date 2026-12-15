@@ -15,6 +15,7 @@ import { Users } from "@/server/collections/users/collection";
 import PasskeyChallengesRepo from "@/server/repos/PasskeyChallengesRepo";
 import { getUserFromReq } from "@/server/vulcan-lib/apollo-server/getUserFromReq";
 import { getForumTypeForRequest } from "@/server/utils/requestUtil";
+import { isPostgresUniqueViolation } from "@/server/utils/postgresErrors";
 
 // Passkey sign-in (WebAuthn). The only module that loads @simplewebauthn/server,
 // and only the routes in app/auth/passkey import it.
@@ -88,23 +89,34 @@ async function issueChallenge(challenge: string, userId: string | null) {
   await PasskeyChallenges.rawInsert({ challenge, userId, createdAt: new Date() });
 }
 
-function consumeChallenge(userId: string | null) {
-  return (challenge: string) => new PasskeyChallengesRepo().consume(
-    challenge,
-    userId,
-    new Date(Date.now() - CHALLENGE_LIFETIME_MS),
-  );
-}
+type ChallengeCheck = (challenge: string) => Promise<boolean>;
 
 /**
- * The library throws plain Errors when a response fails its checks, so turn
- * those into PasskeyErrors. Everything inside is a check on the response,
- * apart from the one-row challenge delete.
+ * Runs a library verify, passing it a check that consumes the challenge
+ * issued to `userId`. The library reports a failed check as a plain Error,
+ * which becomes a PasskeyError. A database error inside the challenge check
+ * would be reported the same way, so it is kept aside and rethrown as itself.
  */
-async function verifyOrReject<T>(verify: () => Promise<T>): Promise<T> {
+async function verifyWithChallenge<T>(
+  userId: string | null,
+  verify: (expectedChallenge: ChallengeCheck) => Promise<T>,
+): Promise<T> {
+  let databaseError: unknown = null;
+  const expectedChallenge: ChallengeCheck = async (challenge) => {
+    try {
+      const issuedAfter = new Date(Date.now() - CHALLENGE_LIFETIME_MS);
+      return await new PasskeyChallengesRepo().consume(challenge, userId, issuedAfter);
+    } catch (error) {
+      databaseError = error;
+      return false;
+    }
+  };
   try {
-    return await verify();
+    return await verify(expectedChallenge);
   } catch (error) {
+    if (databaseError) {
+      throw databaseError;
+    }
     throw new PasskeyError(error instanceof Error ? error.message : "Passkey check failed");
   }
 }
@@ -116,8 +128,6 @@ export async function registrationOptions(user: DbUser, rp: RelyingParty) {
     rpID: rp.id,
     userName: user.username ?? user.email ?? user._id,
     userDisplayName: user.displayName,
-    // A stable handle, so a device replaces its passkey for this member
-    // rather than keeping two.
     userID: isoUint8Array.fromUTF8String(user._id),
     attestationType: "none",
     excludeCredentials: existing.map(passkey => ({ id: passkey.credentialId })),
@@ -128,9 +138,9 @@ export async function registrationOptions(user: DbUser, rp: RelyingParty) {
 }
 
 export async function addPasskey(user: DbUser, rp: RelyingParty, response: RegistrationResponseJSON) {
-  const { verified, registrationInfo } = await verifyOrReject(() => verifyRegistrationResponse({
+  const { verified, registrationInfo } = await verifyWithChallenge(user._id, expectedChallenge => verifyRegistrationResponse({
     response,
-    expectedChallenge: consumeChallenge(user._id),
+    expectedChallenge,
     expectedOrigin: rp.origin,
     expectedRPID: rp.id,
     requireUserVerification: true,
@@ -139,14 +149,21 @@ export async function addPasskey(user: DbUser, rp: RelyingParty, response: Regis
     throw new PasskeyError("Passkey not verified");
   }
   const { credential } = registrationInfo;
-  await Passkeys.rawInsert({
-    userId: user._id,
-    credentialId: credential.id,
-    publicKey: isoBase64URL.fromBuffer(credential.publicKey),
-    counter: credential.counter,
-    createdAt: new Date(),
-    lastUsedAt: null,
-  });
+  try {
+    await Passkeys.rawInsert({
+      userId: user._id,
+      credentialId: credential.id,
+      publicKey: isoBase64URL.fromBuffer(credential.publicKey),
+      counter: credential.counter,
+      createdAt: new Date(),
+      lastUsedAt: null,
+    });
+  } catch (error) {
+    if (isPostgresUniqueViolation(error)) {
+      throw new PasskeyError("This passkey is already added");
+    }
+    throw error;
+  }
 }
 
 export async function signInOptions(rp: RelyingParty) {
@@ -164,9 +181,9 @@ export async function verifySignIn(rp: RelyingParty, response: AuthenticationRes
   if (!passkey) {
     throw new PasskeyError("Unknown passkey");
   }
-  const { verified, authenticationInfo } = await verifyOrReject(() => verifyAuthenticationResponse({
+  const { verified, authenticationInfo } = await verifyWithChallenge(null, expectedChallenge => verifyAuthenticationResponse({
     response,
-    expectedChallenge: consumeChallenge(null),
+    expectedChallenge,
     expectedOrigin: rp.origin,
     expectedRPID: rp.id,
     credential: {

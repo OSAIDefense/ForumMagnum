@@ -33,6 +33,11 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
   timezone after hydration (`packages/lesswrong/components/common/withTimezone.tsx`).
   Upstream's `timezone` cookie is gone, so pages stay cacheable for every
   visitor.
+- Passkey sign-in: `packages/lesswrong/server/osai/passkeys.ts` and the
+  routes in `app/auth/passkey/`, on when `PASSKEY_RP_ID` is set. Passkeys
+  are bound to that domain (`osaidefense.org`), so www and chat can accept
+  the same passkeys later. The `Passkeys` and `PasskeyChallenges` tables have
+  no GraphQL type.
 - CI: `.github/workflows/osaiChecks.yaml` runs lint and typecheck. Upstream's
   three workflows are disabled in the repository's Actions settings, because
   they need LessWrong's secrets and one deploys LessWrong.

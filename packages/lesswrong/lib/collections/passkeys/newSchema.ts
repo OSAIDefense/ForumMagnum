@@ -8,14 +8,12 @@ const schema = {
       nullable: false,
     },
   },
-  // Base64url, as the browser reports it.
   credentialId: {
     database: {
       type: "TEXT",
       nullable: false,
     },
   },
-  // Base64url COSE public key.
   publicKey: {
     database: {
       type: "TEXT",
