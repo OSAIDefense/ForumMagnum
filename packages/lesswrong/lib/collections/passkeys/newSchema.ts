@@ -22,9 +22,10 @@ const schema = {
       nullable: false,
     },
   },
+  // The authenticator's signature counter: a uint32, too big for INTEGER.
   counter: {
     database: {
-      type: "INTEGER",
+      type: "DOUBLE PRECISION",
       nullable: false,
     },
   },

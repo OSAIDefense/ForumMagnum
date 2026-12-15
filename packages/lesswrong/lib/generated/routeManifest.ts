@@ -85,6 +85,9 @@ export const routeTrie = {
         "random-user": {
           "hasPage": true
         },
+        "server": {
+          "hasPage": true
+        },
         "supermod": {
           "hasPage": true
         },
@@ -107,6 +110,7 @@ export const routeTrie = {
         "moderationtemplates": "moderationTemplates",
         "pangram": "pangram",
         "random-user": "random-user",
+        "server": "server",
         "supermod": "supermod",
         "synonyms": "synonyms",
         "tagmerge": "tagMerge"
@@ -443,6 +447,9 @@ export const routeTrie = {
         "notificationEvents": {
           "hasRoute": true
         },
+        "osaiUpdates": {
+          "hasRoute": true
+        },
         "registerClientId": {
           "hasRoute": true
         },
@@ -680,6 +687,7 @@ export const routeTrie = {
         "mcp": "mcp",
         "notificationcount": "notificationCount",
         "notificationevents": "notificationEvents",
+        "osaiupdates": "osaiUpdates",
         "registerclientid": "registerClientId",
         "research": "research",
         "search": "search",
@@ -724,12 +732,50 @@ export const routeTrie = {
         },
         "linkgdrive": {
           "hasRoute": true
+        },
+        "passkey": {
+          "staticChildren": {
+            "login": {
+              "staticChildren": {
+                "options": {
+                  "hasRoute": true
+                },
+                "verify": {
+                  "hasRoute": true
+                }
+              },
+              "lowerCase": {
+                "options": "options",
+                "verify": "verify"
+              }
+            },
+            "register": {
+              "staticChildren": {
+                "options": {
+                  "hasRoute": true
+                },
+                "verify": {
+                  "hasRoute": true
+                }
+              },
+              "lowerCase": {
+                "options": "options",
+                "verify": "verify"
+              }
+            }
+          },
+          "lowerCase": {
+            "login": "login",
+            "register": "register"
+          },
+          "hasRoute": true
         }
       },
       "lowerCase": {
         "github": "github",
         "google": "google",
-        "linkgdrive": "linkgdrive"
+        "linkgdrive": "linkgdrive",
+        "passkey": "passkey"
       }
     },
     "autocompleteSettings": {
@@ -780,6 +826,9 @@ export const routeTrie = {
     },
     "cache": {
       "staticChildren": {
+        "home": {
+          "hasRoute": true
+        },
         "posts": {
           "dynamicChild": {
             "paramName": "postId",
@@ -795,6 +844,7 @@ export const routeTrie = {
         }
       },
       "lowerCase": {
+        "home": "home",
         "posts": "posts"
       }
     },
@@ -1237,6 +1287,9 @@ export const routeTrie = {
     "postsWithApprovedJargon": {
       "hasPage": true
     },
+    "privacy": {
+      "hasPage": true
+    },
     "questions": {
       "hasPage": true
     },
@@ -1385,7 +1438,13 @@ export const routeTrie = {
     "sequencesNew": {
       "hasPage": true
     },
+    "sitemap.xml": {
+      "hasRoute": true
+    },
     "spotlights": {
+      "hasPage": true
+    },
+    "terms": {
       "hasPage": true
     },
     "u": {
@@ -1574,6 +1633,7 @@ export const routeTrie = {
     "postanalytics": "postAnalytics",
     "posts": "posts",
     "postswithapprovedjargon": "postsWithApprovedJargon",
+    "privacy": "privacy",
     "questions": "questions",
     "quickreview": "quickReview",
     "quicktakes": "quicktakes",
@@ -1592,7 +1652,9 @@ export const routeTrie = {
     "search": "search",
     "sequences": "sequences",
     "sequencesnew": "sequencesNew",
+    "sitemap.xml": "sitemap.xml",
     "spotlights": "spotlights",
+    "terms": "terms",
     "u": "u",
     "upcomingevents": "upcomingEvents",
     "user": "user",

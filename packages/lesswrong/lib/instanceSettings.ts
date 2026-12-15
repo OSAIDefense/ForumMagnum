@@ -343,6 +343,8 @@ export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('os
 // Sign-in providers shown on the login form. Each needs its oAuth.* server
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
+// Passkey sign-in and the Passkeys list in account settings (server/osai/passkeys.ts).
+export const passkeyLoginSetting = new PublicInstanceSetting<boolean>('passkeyLogin', false, "optional");
 export const lessWrongCommunityContentSetting = new PublicInstanceSetting<boolean>('lessWrongCommunityContent', true, "optional");
 // Put every published post on the frontpage, unless its author unticks
 // "Moderators may promote to Frontpage" (lib/collections/posts/frontpageEveryPost.ts).

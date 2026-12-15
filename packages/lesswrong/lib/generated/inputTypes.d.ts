@@ -10731,6 +10731,8 @@ interface CreateInputsByCollectionName {
   OAuthAccessTokens: never;
   OAuthAuthorizationCodes: never;
   OAuthClients: never;
+  PasskeyChallenges: never;
+  Passkeys: never;
   PetrovDayLaunchs: never;
   Podcasts: never;
   PostEmbeddings: never;
@@ -10843,6 +10845,8 @@ interface UpdateInputsByCollectionName {
   OAuthAccessTokens: never;
   OAuthAuthorizationCodes: never;
   OAuthClients: never;
+  PasskeyChallenges: never;
+  Passkeys: never;
   PetrovDayActions: never;
   PetrovDayLaunchs: never;
   PodcastEpisodes: never;
