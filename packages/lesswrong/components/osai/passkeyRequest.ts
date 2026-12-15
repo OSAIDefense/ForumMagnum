@@ -1,4 +1,3 @@
-/** Calls a route in app/auth/passkey. Throws the route's error message. */
 export async function passkeyRequest<T>(path: string, method: "GET" | "POST" | "DELETE" = "POST", body?: unknown): Promise<T> {
   const response = await fetch(`/auth/passkey${path}`, {
     method,

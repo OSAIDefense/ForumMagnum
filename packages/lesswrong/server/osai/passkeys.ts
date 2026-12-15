@@ -25,16 +25,11 @@ import { isPostgresUniqueViolation } from "@/server/utils/postgresErrors";
 
 const CHALLENGE_LIFETIME_MS = 5 * 60 * 1000;
 
-/** A request the member or their browser got wrong: answered with a 400. */
 class PasskeyError extends Error {}
 
-/** Who passkeys are made for and checked against. */
 interface RelyingParty {
-  /** The domain a passkey is bound to. */
   id: string;
-  /** The origin a response must come from. */
   origin: string;
-  /** The site name the browser shows when making a passkey. */
   name: string;
 }
 
@@ -73,7 +68,6 @@ export function passkeyRoute(handler: PasskeyHandler) {
   };
 }
 
-/** passkeyRoute, for a signed-in member only. */
 export function signedInPasskeyRoute(handler: SignedInPasskeyHandler) {
   return passkeyRoute(async (req, rp) => {
     const user = await getUserFromReq(req);
