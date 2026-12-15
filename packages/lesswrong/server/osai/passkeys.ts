@@ -94,8 +94,9 @@ type ChallengeCheck = (challenge: string) => Promise<boolean>;
 /**
  * Runs a library verify, passing it a check that consumes the challenge
  * issued to `userId`. The library reports a failed check as a plain Error,
- * which becomes a PasskeyError. A database error inside the challenge check
- * would be reported the same way, so it is kept aside and rethrown as itself.
+ * which is logged and becomes a PasskeyError. A database error inside the
+ * challenge check would be reported the same way, so it is kept aside and
+ * rethrown as itself.
  */
 async function verifyWithChallenge<T>(
   userId: string | null,
@@ -117,7 +118,9 @@ async function verifyWithChallenge<T>(
     if (databaseError) {
       throw databaseError;
     }
-    throw new PasskeyError(error instanceof Error ? error.message : "Passkey check failed");
+    // eslint-disable-next-line no-console
+    console.warn("Passkey response refused:", error);
+    throw new PasskeyError("That passkey didn't work. Try again.");
   }
 }
 
@@ -179,7 +182,7 @@ export async function verifySignIn(rp: RelyingParty, response: AuthenticationRes
   }
   const passkey = await Passkeys.findOne({ credentialId: response.id });
   if (!passkey) {
-    throw new PasskeyError("Unknown passkey");
+    throw new PasskeyError("That passkey isn't on any account here.");
   }
   const { verified, authenticationInfo } = await verifyWithChallenge(null, expectedChallenge => verifyAuthenticationResponse({
     response,

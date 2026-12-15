@@ -12,6 +12,10 @@ export async function passkeyRequest<T>(path: string, method: "GET" | "POST" | "
   return data;
 }
 
-export function errorMessage(error: unknown): string {
+/** What to show for a failed passkey action. Null when the member cancelled the browser's prompt. */
+export function errorMessage(error: unknown): string | null {
+  if (error instanceof Error && error.name === "NotAllowedError") {
+    return null;
+  }
   return error instanceof Error ? error.message : String(error);
 }
