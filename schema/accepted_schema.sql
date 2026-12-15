@@ -1529,7 +1529,7 @@ CREATE TABLE "Passkeys" (
   "userId" TEXT NOT NULL,
   "credentialId" TEXT NOT NULL,
   "publicKey" TEXT NOT NULL,
-  "counter" INTEGER NOT NULL,
+  "counter" DOUBLE PRECISION NOT NULL,
   "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
   "lastUsedAt" TIMESTAMPTZ
 );
