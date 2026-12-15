@@ -17,6 +17,7 @@ import { getCollection } from "../collections/allCollections";
 import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
 import { updateUser } from '../collections/users/mutations';
 import { invalidateLoginTokensFor } from '../vulcan-lib/apollo-server/authentication';
+import { Passkeys } from '../collections/passkeys/collection';
 
 type TransferableCollectionName = 
  | 'Bans'
@@ -619,6 +620,7 @@ export const mergeAccounts = async ({sourceUserId, targetUserId, dryRun, deadlin
       // a merged-away account has to lose its credentials.
       await Users.rawUpdateOne({_id: sourceUserId}, {$set: {'services.password': null}})
       await invalidateLoginTokensFor(sourceUserId)
+      await Passkeys.rawRemove({userId: sourceUserId})
     }})
   }
 

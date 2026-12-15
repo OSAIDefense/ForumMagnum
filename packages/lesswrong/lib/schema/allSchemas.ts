@@ -47,6 +47,8 @@ import { default as LlmRuns } from '../collections/llmRuns/newSchema';
 import { default as LlmRunTranscriptEntries } from '../collections/llmRunTranscriptEntries/newSchema';
 import { default as Localgroups } from '../collections/localgroups/newSchema';
 import { default as LoginTokens } from '../collections/loginTokens/newSchema';
+import { default as Passkeys } from '../collections/passkeys/newSchema';
+import { default as PasskeyChallenges } from '../collections/passkeyChallenges/newSchema';
 import { default as LWEvents } from '../collections/lwevents/newSchema';
 import { default as ManifoldProbabilitiesCaches } from '../collections/manifoldProbabilitiesCaches/newSchema';
 import { default as MailgunValidations } from '../collections/mailgunValidations/newSchema';
@@ -138,7 +140,7 @@ export const allSchemas = {
   ResearchConversations, ResearchDocuments, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents, Revisions,
   SandboxBaselineSnapshots, Sequences, Sessions, SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels, Tags,
   Tweets, TypingIndicators, TypoSuggestions, UltraFeedEvents, UserActivities,
-  UserMostValuablePosts, UserRateLimits, UserTagRels, Users, Votes, YjsDocuments, ...testSchemas,
+  UserMostValuablePosts, UserRateLimits, UserTagRels, Users, Votes, YjsDocuments, PasskeyChallenges, Passkeys, ...testSchemas,
 } satisfies Record<CollectionNameString, Record<string, CollectionFieldSpecification<CollectionNameString>>>;
 
 export function getAllSchemas() {

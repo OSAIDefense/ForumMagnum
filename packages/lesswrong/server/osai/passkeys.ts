@@ -1,0 +1,186 @@
+import { NextResponse, type NextRequest } from "next/server";
+import {
+  generateAuthenticationOptions,
+  generateRegistrationOptions,
+  verifyAuthenticationResponse,
+  verifyRegistrationResponse,
+  type AuthenticationResponseJSON,
+  type RegistrationResponseJSON,
+} from "@simplewebauthn/server";
+import { isoBase64URL, isoUint8Array } from "@simplewebauthn/server/helpers";
+import { forumTitleSetting, siteUrlSetting } from "@/lib/instanceSettings";
+import { Passkeys } from "@/server/collections/passkeys/collection";
+import { PasskeyChallenges } from "@/server/collections/passkeyChallenges/collection";
+import { Users } from "@/server/collections/users/collection";
+import PasskeyChallengesRepo from "@/server/repos/PasskeyChallengesRepo";
+import { getUserFromReq } from "@/server/vulcan-lib/apollo-server/getUserFromReq";
+
+// Passkey sign-in (WebAuthn). The only module that loads @simplewebauthn/server,
+// and only the routes in app/auth/passkey import it.
+//
+// PASSKEY_RP_ID is the domain passkeys are bound to (osaidefense.org in
+// production). Unset, passkeys are off and every route returns 404.
+
+const CHALLENGE_LIFETIME_MS = 5 * 60 * 1000;
+
+/** A request the member or their browser got wrong: answered with a 400. */
+class PasskeyError extends Error {}
+
+type PasskeyHandler = (req: NextRequest, rpID: string) => Promise<Response>;
+type SignedInPasskeyHandler = (req: NextRequest, rpID: string, user: DbUser) => Promise<Response>;
+
+/**
+ * Wraps a passkey route: 404 while passkeys are off, JSON bodies only (so
+ * another site can't post here without a CORS preflight), and a 400 for a
+ * failed verification.
+ */
+export function passkeyRoute(handler: PasskeyHandler) {
+  return async (req: NextRequest): Promise<Response> => {
+    const rpID = process.env.PASSKEY_RP_ID;
+    if (!rpID) {
+      return new NextResponse(null, { status: 404 });
+    }
+    if (req.method !== "GET" && !req.headers.get("content-type")?.startsWith("application/json")) {
+      return NextResponse.json({ error: "Expected JSON" }, { status: 415 });
+    }
+    try {
+      return await handler(req, rpID);
+    } catch (error) {
+      if (error instanceof PasskeyError) {
+        return NextResponse.json({ error: error.message }, { status: 400 });
+      }
+      throw error;
+    }
+  };
+}
+
+/** passkeyRoute, for a signed-in member only. */
+export function signedInPasskeyRoute(handler: SignedInPasskeyHandler) {
+  return passkeyRoute(async (req, rpID) => {
+    const user = await getUserFromReq(req);
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    return handler(req, rpID, user);
+  });
+}
+
+function expectedOrigin(): string {
+  return new URL(siteUrlSetting.get()).origin;
+}
+
+async function issueChallenge(challenge: string, userId: string | null) {
+  await PasskeyChallenges.rawRemove({ createdAt: { $lt: new Date(Date.now() - CHALLENGE_LIFETIME_MS) } });
+  await PasskeyChallenges.rawInsert({ challenge, userId, createdAt: new Date() });
+}
+
+function consumeChallenge(userId: string | null) {
+  return (challenge: string) => new PasskeyChallengesRepo().consume(
+    challenge,
+    userId,
+    new Date(Date.now() - CHALLENGE_LIFETIME_MS),
+  );
+}
+
+/**
+ * The library throws plain Errors when a response fails its checks, so turn
+ * those into PasskeyErrors. Everything inside is a check on the response,
+ * apart from the one-row challenge delete.
+ */
+async function verifyOrReject<T>(verify: () => Promise<T>): Promise<T> {
+  try {
+    return await verify();
+  } catch (error) {
+    throw new PasskeyError(error instanceof Error ? error.message : "Passkey check failed");
+  }
+}
+
+export async function registrationOptions(user: DbUser, rpID: string) {
+  const existing = await Passkeys.find({ userId: user._id }).fetch();
+  const options = await generateRegistrationOptions({
+    rpName: forumTitleSetting.get(),
+    rpID,
+    userName: user.username ?? user.email ?? user._id,
+    userDisplayName: user.displayName,
+    // A stable handle, so a device replaces its passkey for this member
+    // rather than keeping two.
+    userID: isoUint8Array.fromUTF8String(user._id),
+    attestationType: "none",
+    excludeCredentials: existing.map(passkey => ({ id: passkey.credentialId })),
+    authenticatorSelection: { residentKey: "required", userVerification: "required" },
+  });
+  await issueChallenge(options.challenge, user._id);
+  return options;
+}
+
+export async function addPasskey(user: DbUser, rpID: string, response: RegistrationResponseJSON) {
+  const { verified, registrationInfo } = await verifyOrReject(() => verifyRegistrationResponse({
+    response,
+    expectedChallenge: consumeChallenge(user._id),
+    expectedOrigin: expectedOrigin(),
+    expectedRPID: rpID,
+    requireUserVerification: true,
+  }));
+  if (!verified) {
+    throw new PasskeyError("Passkey not verified");
+  }
+  const { credential } = registrationInfo;
+  await Passkeys.rawInsert({
+    userId: user._id,
+    credentialId: credential.id,
+    publicKey: isoBase64URL.fromBuffer(credential.publicKey),
+    counter: credential.counter,
+    createdAt: new Date(),
+    lastUsedAt: null,
+  });
+}
+
+export async function signInOptions(rpID: string) {
+  const options = await generateAuthenticationOptions({ rpID, userVerification: "required" });
+  await issueChallenge(options.challenge, null);
+  return options;
+}
+
+/** The member the passkey belongs to. The caller checks for a ban. */
+export async function verifySignIn(rpID: string, response: AuthenticationResponseJSON): Promise<DbUser> {
+  if (typeof response?.id !== "string") {
+    throw new PasskeyError("Missing passkey id");
+  }
+  const passkey = await Passkeys.findOne({ credentialId: response.id });
+  if (!passkey) {
+    throw new PasskeyError("Unknown passkey");
+  }
+  const { verified, authenticationInfo } = await verifyOrReject(() => verifyAuthenticationResponse({
+    response,
+    expectedChallenge: consumeChallenge(null),
+    expectedOrigin: expectedOrigin(),
+    expectedRPID: rpID,
+    credential: {
+      id: passkey.credentialId,
+      publicKey: isoBase64URL.toBuffer(passkey.publicKey),
+      counter: passkey.counter,
+    },
+    requireUserVerification: true,
+  }));
+  if (!verified) {
+    throw new PasskeyError("Passkey not verified");
+  }
+  await Passkeys.rawUpdateOne(
+    { _id: passkey._id },
+    { $set: { counter: authenticationInfo.newCounter, lastUsedAt: new Date() } },
+  );
+  const user = await Users.findOne({ _id: passkey.userId });
+  if (!user) {
+    throw new Error(`Passkey ${passkey._id} belongs to missing user ${passkey.userId}`);
+  }
+  return user;
+}
+
+export async function listPasskeys(user: DbUser) {
+  const passkeys = await Passkeys.find({ userId: user._id }, { sort: { createdAt: 1 } }).fetch();
+  return passkeys.map(({ _id, createdAt, lastUsedAt }) => ({ _id, createdAt, lastUsedAt }));
+}
+
+export async function removePasskey(user: DbUser, passkeyId: string) {
+  await Passkeys.rawRemove({ _id: passkeyId, userId: user._id });
+}

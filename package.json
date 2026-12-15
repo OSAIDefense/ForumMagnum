@@ -80,6 +80,8 @@
     "@modelcontextprotocol/sdk": "^1.32.0",
     "@popperjs/core": "^2.11.5",
     "@sentry/nextjs": "^11.17.0",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.0",
     "@slack/web-api": "^7.10.0",
     "@swc/core": "^1.10.18",
     "@tanstack/react-form": "^1.9.0",
