@@ -4,8 +4,8 @@ import { userIsBanned } from "@/server/loginTokens";
 import { createAndSetToken } from "@/server/vulcan-lib/apollo-server/authentication";
 import { getForumTypeForRequest } from "@/server/utils/requestUtil";
 
-export const POST = passkeyRoute(async (req, rpID) => {
-  const user = await verifySignIn(rpID, await req.json());
+export const POST = passkeyRoute(async (req, rp) => {
+  const user = await verifySignIn(rp, await req.json());
   if (userIsBanned(user)) {
     return NextResponse.json({ error: "banned" }, { status: 403 });
   }

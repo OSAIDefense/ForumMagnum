@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { addPasskey, signedInPasskeyRoute } from "@/server/osai/passkeys";
 
-export const POST = signedInPasskeyRoute(async (req, rpID, user) => {
-  await addPasskey(user, rpID, await req.json());
+export const POST = signedInPasskeyRoute(async (req, rp, user) => {
+  await addPasskey(user, rp, await req.json());
   return NextResponse.json({ ok: true });
 });

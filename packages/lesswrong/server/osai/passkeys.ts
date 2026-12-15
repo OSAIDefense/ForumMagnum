@@ -14,6 +14,7 @@ import { PasskeyChallenges } from "@/server/collections/passkeyChallenges/collec
 import { Users } from "@/server/collections/users/collection";
 import PasskeyChallengesRepo from "@/server/repos/PasskeyChallengesRepo";
 import { getUserFromReq } from "@/server/vulcan-lib/apollo-server/getUserFromReq";
+import { getForumTypeForRequest } from "@/server/utils/requestUtil";
 
 // Passkey sign-in (WebAuthn). The only module that loads @simplewebauthn/server,
 // and only the routes in app/auth/passkey import it.
@@ -26,8 +27,18 @@ const CHALLENGE_LIFETIME_MS = 5 * 60 * 1000;
 /** A request the member or their browser got wrong: answered with a 400. */
 class PasskeyError extends Error {}
 
-type PasskeyHandler = (req: NextRequest, rpID: string) => Promise<Response>;
-type SignedInPasskeyHandler = (req: NextRequest, rpID: string, user: DbUser) => Promise<Response>;
+/** Who passkeys are made for and checked against. */
+interface RelyingParty {
+  /** The domain a passkey is bound to. */
+  id: string;
+  /** The origin a response must come from. */
+  origin: string;
+  /** The site name the browser shows when making a passkey. */
+  name: string;
+}
+
+type PasskeyHandler = (req: NextRequest, rp: RelyingParty) => Promise<Response>;
+type SignedInPasskeyHandler = (req: NextRequest, rp: RelyingParty, user: DbUser) => Promise<Response>;
 
 /**
  * Wraps a passkey route: 404 while passkeys are off, JSON bodies only (so
@@ -40,11 +51,18 @@ export function passkeyRoute(handler: PasskeyHandler) {
     if (!rpID) {
       return new NextResponse(null, { status: 404 });
     }
+    // SITE_URL, not the request's forwarded host, which a client can set.
+    const forumType = getForumTypeForRequest(req);
+    const rp: RelyingParty = {
+      id: rpID,
+      origin: new URL(siteUrlSetting.get(forumType)).origin,
+      name: forumTitleSetting.get(forumType),
+    };
     if (req.method !== "GET" && !req.headers.get("content-type")?.startsWith("application/json")) {
       return NextResponse.json({ error: "Expected JSON" }, { status: 415 });
     }
     try {
-      return await handler(req, rpID);
+      return await handler(req, rp);
     } catch (error) {
       if (error instanceof PasskeyError) {
         return NextResponse.json({ error: error.message }, { status: 400 });
@@ -56,17 +74,13 @@ export function passkeyRoute(handler: PasskeyHandler) {
 
 /** passkeyRoute, for a signed-in member only. */
 export function signedInPasskeyRoute(handler: SignedInPasskeyHandler) {
-  return passkeyRoute(async (req, rpID) => {
+  return passkeyRoute(async (req, rp) => {
     const user = await getUserFromReq(req);
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return handler(req, rpID, user);
+    return handler(req, rp, user);
   });
-}
-
-function expectedOrigin(): string {
-  return new URL(siteUrlSetting.get()).origin;
 }
 
 async function issueChallenge(challenge: string, userId: string | null) {
@@ -95,11 +109,11 @@ async function verifyOrReject<T>(verify: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function registrationOptions(user: DbUser, rpID: string) {
+export async function registrationOptions(user: DbUser, rp: RelyingParty) {
   const existing = await Passkeys.find({ userId: user._id }).fetch();
   const options = await generateRegistrationOptions({
-    rpName: forumTitleSetting.get(),
-    rpID,
+    rpName: rp.name,
+    rpID: rp.id,
     userName: user.username ?? user.email ?? user._id,
     userDisplayName: user.displayName,
     // A stable handle, so a device replaces its passkey for this member
@@ -113,12 +127,12 @@ export async function registrationOptions(user: DbUser, rpID: string) {
   return options;
 }
 
-export async function addPasskey(user: DbUser, rpID: string, response: RegistrationResponseJSON) {
+export async function addPasskey(user: DbUser, rp: RelyingParty, response: RegistrationResponseJSON) {
   const { verified, registrationInfo } = await verifyOrReject(() => verifyRegistrationResponse({
     response,
     expectedChallenge: consumeChallenge(user._id),
-    expectedOrigin: expectedOrigin(),
-    expectedRPID: rpID,
+    expectedOrigin: rp.origin,
+    expectedRPID: rp.id,
     requireUserVerification: true,
   }));
   if (!verified) {
@@ -135,14 +149,14 @@ export async function addPasskey(user: DbUser, rpID: string, response: Registrat
   });
 }
 
-export async function signInOptions(rpID: string) {
-  const options = await generateAuthenticationOptions({ rpID, userVerification: "required" });
+export async function signInOptions(rp: RelyingParty) {
+  const options = await generateAuthenticationOptions({ rpID: rp.id, userVerification: "required" });
   await issueChallenge(options.challenge, null);
   return options;
 }
 
 /** The member the passkey belongs to. The caller checks for a ban. */
-export async function verifySignIn(rpID: string, response: AuthenticationResponseJSON): Promise<DbUser> {
+export async function verifySignIn(rp: RelyingParty, response: AuthenticationResponseJSON): Promise<DbUser> {
   if (typeof response?.id !== "string") {
     throw new PasskeyError("Missing passkey id");
   }
@@ -153,8 +167,8 @@ export async function verifySignIn(rpID: string, response: AuthenticationRespons
   const { verified, authenticationInfo } = await verifyOrReject(() => verifyAuthenticationResponse({
     response,
     expectedChallenge: consumeChallenge(null),
-    expectedOrigin: expectedOrigin(),
-    expectedRPID: rpID,
+    expectedOrigin: rp.origin,
+    expectedRPID: rp.id,
     credential: {
       id: passkey.credentialId,
       publicKey: isoBase64URL.toBuffer(passkey.publicKey),
