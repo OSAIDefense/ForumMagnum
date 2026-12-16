@@ -15,6 +15,7 @@ import { accessFilterSingle, accessFilterMultiple } from '@/lib/utils/schemaUtil
 import { backgroundTask } from '../utils/backgroundTask';
 import { invalidateLoginTokensFor } from '../vulcan-lib/apollo-server/authentication';
 import { mergeAccounts } from '../scripts/mergeAccounts';
+import { Passkeys } from '../collections/passkeys/collection';
 
 type NewUserUpdates = {
   username: string
@@ -286,6 +287,7 @@ export const graphqlMutations = {
     }, context);
     // The slug callback preserves old slugs for redirects; clear them so the old username isn't discoverable
     await Users.rawUpdateOne({ _id: userId }, { $set: { oldSlugs: [] } });
+    await Passkeys.rawRemove({ userId });
     backgroundTask(invalidateLoginTokensFor(userId));
     return true;
   },

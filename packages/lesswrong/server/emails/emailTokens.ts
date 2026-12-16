@@ -15,6 +15,7 @@ import UsersRepo from '../repos/UsersRepo';
 import { createPasswordHash, validatePassword } from '../vulcan-lib/apollo-server/passwordHelpers';
 import { invalidateLoginTokensFor } from '../vulcan-lib/apollo-server/authentication';
 import { sendRequestedOsaiUpdates } from '../osaiUpdates';
+import { Passkeys } from '../collections/passkeys/collection';
 
 type emailTokenResultComponents = {
   EmailTokenResult: typeof EmailTokenResult,
@@ -224,6 +225,7 @@ export const emailTokenTypesByName = {
 
       await new UsersRepo().resetPassword(user._id, await createPasswordHash(password));
       await invalidateLoginTokensFor(user._id);
+      await Passkeys.rawRemove({ userId: user._id });
       return {message: "Your new password has been set. Try logging in again." };
     },
     resultComponentName: "EmailTokenResult",
