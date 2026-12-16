@@ -38,6 +38,11 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
   are bound to that domain (`osaidefense.org`), so www and chat can accept
   the same passkeys later. The `Passkeys` and `PasskeyChallenges` tables have
   no GraphQL type.
+- Rate limit on `/auth/`: a Vercel WAF rule, "Rate limit /auth", allows 10
+  requests per IP per minute and answers 429 after that. Passkey options
+  write a database row on every request, so keep the rule while passkeys are
+  on. It lives in Vercel, not in this repo:
+  `npx vercel firewall rules inspect "Rate limit /auth"`.
 - CI: `.github/workflows/osaiChecks.yaml` runs lint and typecheck. Upstream's
   three workflows are disabled in the repository's Actions settings, because
   they need LessWrong's secrets and one deploys LessWrong.
