@@ -4,11 +4,11 @@ export async function passkeyRequest<T>(path: string, method: "GET" | "POST" | "
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
     throw new Error(data.error ?? "Something went wrong. Try again.");
   }
-  return data;
+  return response.json();
 }
 
 /** What to show for a failed passkey action. Null when the member cancelled the browser's prompt. */
