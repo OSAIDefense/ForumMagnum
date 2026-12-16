@@ -12,4 +12,9 @@ describe("passkeyRequest", () => {
     jest.spyOn(global, "fetch").mockResolvedValue(new Response("", { status: 500 }));
     await expect(passkeyRequest("/login/verify")).rejects.toThrow("Something went wrong. Try again.");
   });
+
+  it("fails when a successful answer isn't JSON", async () => {
+    jest.spyOn(global, "fetch").mockResolvedValue(new Response("<html></html>", { status: 200 }));
+    await expect(passkeyRequest("", "GET")).rejects.toThrow(/not valid JSON/);
+  });
 });
