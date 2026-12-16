@@ -4,9 +4,9 @@ export async function passkeyRequest<T>(path: string, method: "GET" | "POST" | "
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.error);
+    throw new Error(data.error ?? "Something went wrong. Try again.");
   }
   return data;
 }
