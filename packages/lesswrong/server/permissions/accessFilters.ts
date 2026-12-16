@@ -516,6 +516,8 @@ const accessFilters = {
   LlmRunTranscriptEntries: allowAccess,
   Localgroups: allowAccess,
   LoginTokens: denyAll,
+  Passkeys: denyAll,
+  PasskeyChallenges: denyAll,
   LWEvents: lweventCheckAccess,
   ManifoldProbabilitiesCaches: allowAccess,
   MailgunValidations: adminOnly,

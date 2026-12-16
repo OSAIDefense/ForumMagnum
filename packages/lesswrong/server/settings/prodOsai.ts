@@ -117,6 +117,8 @@ export const prodOsai = {
   ],
   // Only offered once the key that connects it to osaidefense.org is set.
   osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
+  // On once PASSKEY_RP_ID binds passkeys to a domain.
+  passkeyLogin: !!process.env.PASSKEY_RP_ID,
   // Absolute links to this forum open in place with post, tag and user
   // previews. LessWrong's domains are ordinary external links here.
   linkDomains: {

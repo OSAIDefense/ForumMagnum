@@ -16,6 +16,7 @@ import { ErrorLike } from '@apollo/client';
 import { defineStyles, useStyles } from '../hooks/useStyles.tsx';
 import { sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
 import LoginFormHeading from '../osai/LoginFormHeading';
+import PasskeyLoginButton from '../osai/PasskeyLoginButton';
 import ForumIcon from '../common/ForumIcon';
 
 const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
@@ -352,6 +353,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
           )}
         </div>
       </>}
+      {currentAction === "login" && <PasskeyLoginButton onSuccess={loginSuccess} />}
       {displayedError && <div className={classes.error}>{displayedError}</div>}
     </form>
   </ContentStyles>;

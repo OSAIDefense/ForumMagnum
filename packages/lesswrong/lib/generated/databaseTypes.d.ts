@@ -977,6 +977,27 @@ interface DbOAuthClient extends DbObject {
   responseTypes: Array<string>
 }
 
+type PasskeyChallengesCollection = PgCollection<"PasskeyChallenges">;
+
+interface DbPasskeyChallenge extends DbObject {
+  __collectionName?: "PasskeyChallenges"
+  challenge: string
+  createdAt: Date
+  userId: string | null
+}
+
+type PasskeysCollection = PgCollection<"Passkeys">;
+
+interface DbPasskey extends DbObject {
+  __collectionName?: "Passkeys"
+  counter: number
+  createdAt: Date
+  credentialId: string
+  lastUsedAt: Date | null
+  publicKey: string
+  userId: string
+}
+
 type PetrovDayActionsCollection = PgCollection<"PetrovDayActions">;
 
 interface DbPetrovDayAction extends DbObject {
@@ -2618,6 +2639,8 @@ interface CollectionsByName {
   OAuthAccessTokens: OAuthAccessTokensCollection
   OAuthAuthorizationCodes: OAuthAuthorizationCodesCollection
   OAuthClients: OAuthClientsCollection
+  PasskeyChallenges: PasskeyChallengesCollection
+  Passkeys: PasskeysCollection
   PetrovDayActions: PetrovDayActionsCollection
   PetrovDayLaunchs: PetrovDayLaunchsCollection
   PodcastEpisodes: PodcastEpisodesCollection
@@ -2732,6 +2755,8 @@ interface ObjectsByCollectionName {
   OAuthAccessTokens: DbOAuthAccessToken
   OAuthAuthorizationCodes: DbOAuthAuthorizationCode
   OAuthClients: DbOAuthClient
+  PasskeyChallenges: DbPasskeyChallenge
+  Passkeys: DbPasskey
   PetrovDayActions: DbPetrovDayAction
   PetrovDayLaunchs: DbPetrovDayLaunch
   PodcastEpisodes: DbPodcastEpisode
@@ -2846,6 +2871,8 @@ interface ObjectsByTypeName {
   OAuthAccessToken: DbOAuthAccessToken
   OAuthAuthorizationCode: DbOAuthAuthorizationCode
   OAuthClient: DbOAuthClient
+  PasskeyChallenge: DbPasskeyChallenge
+  Passkey: DbPasskey
   PetrovDayAction: DbPetrovDayAction
   PetrovDayLaunch: DbPetrovDayLaunch
   PodcastEpisode: DbPodcastEpisode

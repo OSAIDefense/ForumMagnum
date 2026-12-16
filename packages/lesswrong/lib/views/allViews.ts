@@ -109,6 +109,8 @@ export const allViews = {
   LlmRunTranscriptEntries: new CollectionViewSet('LlmRunTranscriptEntries', {}),
   Localgroups: LocalgroupsViews,
   LoginTokens: new CollectionViewSet('LoginTokens', {}),
+  Passkeys: new CollectionViewSet('Passkeys', {}),
+  PasskeyChallenges: new CollectionViewSet('PasskeyChallenges', {}),
   LWEvents: LWEventsViews,
   ManifoldProbabilitiesCaches: new CollectionViewSet('ManifoldProbabilitiesCaches', {}),
   MailgunValidations: new CollectionViewSet('MailgunValidations', {}),

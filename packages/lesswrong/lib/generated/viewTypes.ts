@@ -60,6 +60,8 @@ type NotificationsViewName = "adminAlertNotifications"|"unreadUserNotifications"
 type OAuthAccessTokensViewName = never
 type OAuthAuthorizationCodesViewName = never
 type OAuthClientsViewName = never
+type PasskeyChallengesViewName = never
+type PasskeysViewName = never
 type PetrovDayActionsViewName = "adminConsole"|"getAction"|"launchDashboard"|"warningConsole";
 type PetrovDayLaunchsViewName = never
 type PodcastEpisodesViewName = "episodeByExternalId";
@@ -173,6 +175,8 @@ interface ViewTermsByCollectionName {
   OAuthAccessTokens: ViewTermsBase
   OAuthAuthorizationCodes: ViewTermsBase
   OAuthClients: ViewTermsBase
+  PasskeyChallenges: ViewTermsBase
+  Passkeys: ViewTermsBase
   PetrovDayActions: PetrovDayActionsViewTerms
   PetrovDayLaunchs: ViewTermsBase
   PodcastEpisodes: PodcastEpisodesViewTerms

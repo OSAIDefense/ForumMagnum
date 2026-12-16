@@ -184,9 +184,8 @@ export async function updateUser({ selector, data }: { data: UpdateUserDataInput
 
   if (isElasticEnabled()) {
     backgroundTask(elasticSyncDocument('Users', updatedDocument._id));
+    await reindexDeletedUserContent(updatedDocument, oldDocument, context);
   }
-
-  await reindexDeletedUserContent(updatedDocument, oldDocument, context);
 
   backgroundTask(closeReviewTriggerModeratorActionsOnReview(updatedDocument, oldDocument, context));
 

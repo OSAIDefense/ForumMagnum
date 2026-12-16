@@ -49,6 +49,8 @@ import { LlmRuns } from './llmRuns/collection';
 import { LlmRunTranscriptEntries } from './llmRunTranscriptEntries/collection';
 import { Localgroups } from './localgroups/collection';
 import { LoginTokens } from './loginTokens/collection';
+import { Passkeys } from './passkeys/collection';
+import { PasskeyChallenges } from './passkeyChallenges/collection';
 import { LWEvents } from './lwevents/collection';
 import { ManifoldProbabilitiesCaches } from './manifoldProbabilitiesCaches/collection';
 import { MailgunValidations } from './mailgunValidations/collection';
@@ -147,7 +149,7 @@ const allCollections = {
   ResearchConversations, ResearchDocuments, ResearchEnvironments, ResearchProjects, ResearchSandboxSessions, ReviewVotes, ReviewWinnerArts, ReviewWinners, RevisionOriginalContents, Revisions,
   SandboxBaselineSnapshots, Sequences, Sessions, SideCommentCaches, SplashArtCoordinates, Spotlights, Subscriptions, TagFlags, TagRels, Tags,
   Tweets, TypingIndicators, TypoSuggestions, UltraFeedEvents, UserActivities, UserMostValuablePosts, UserRateLimits, UserTagRels, Users, Votes,
-  YjsDocuments
+  YjsDocuments, PasskeyChallenges, Passkeys
 } satisfies Record<CollectionNameString, CollectionBase<CollectionNameString>>;
 
 const collectionsByLowercaseName = Object.fromEntries(

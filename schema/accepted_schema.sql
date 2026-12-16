@@ -1509,6 +1509,37 @@ CREATE TABLE "OAuthClients" (
   "responseTypes" TEXT[] NOT NULL
 );
 
+-- Table "PasskeyChallenges"
+CREATE TABLE "PasskeyChallenges" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "challenge" TEXT NOT NULL,
+  "userId" TEXT,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+-- Index "idx_PasskeyChallenges_challenge"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_PasskeyChallenges_challenge" ON "PasskeyChallenges" USING btree ("challenge");
+
+-- Index "idx_PasskeyChallenges_createdAt"
+CREATE INDEX IF NOT EXISTS "idx_PasskeyChallenges_createdAt" ON "PasskeyChallenges" USING btree ("createdAt");
+
+-- Table "Passkeys"
+CREATE TABLE "Passkeys" (
+  _id VARCHAR(27) PRIMARY KEY,
+  "userId" TEXT NOT NULL,
+  "credentialId" TEXT NOT NULL,
+  "publicKey" TEXT NOT NULL,
+  "counter" DOUBLE PRECISION NOT NULL,
+  "createdAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  "lastUsedAt" TIMESTAMPTZ
+);
+
+-- Index "idx_Passkeys_credentialId"
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_Passkeys_credentialId" ON "Passkeys" USING btree ("credentialId");
+
+-- Index "idx_Passkeys_userId"
+CREATE INDEX IF NOT EXISTS "idx_Passkeys_userId" ON "Passkeys" USING btree ("userId");
+
 -- Table "PetrovDayActions"
 CREATE TABLE "PetrovDayActions" (
   _id VARCHAR(27) PRIMARY KEY,

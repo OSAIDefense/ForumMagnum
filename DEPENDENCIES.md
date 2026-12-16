@@ -68,7 +68,7 @@ handlers, `middleware.ts`, `instrumentation.js`, `migrate.ts` and
 | GraphQL | `@apollo/server` 4.13, `@as-integrations/next` 3.2, `graphql` 16, `graphql-tag`, `@graphql-tools/schema` (transitive, pinned in `overrides`), `dataloader`, `apollo-errors` | `app/graphql/route.ts`, `app/api/streamGraphql/route.ts`, `server/vulcan-lib/apollo-server/initGraphQL.ts` |
 | Database | `pg-promise` 12, pgvector, `@centreforeffectivealtruism/umzug` (a fork of Umzug) for migrations | `server/sqlConnection.ts`, `server/migrations/meta/umzug.ts`. `server/sql/Query.ts` compiles Mongo-style selectors (`$set`, `$gt`) to SQL. No MongoDB runs |
 | One-off import | `mysql2` | `server/scripts/arbitalImport/` only |
-| Auth | `bcrypt` 6, `jsonwebtoken` 9, `crypto-js` (sha1 only), `google-auth-library` (Google Drive linking), hand-written Google and GitHub OAuth, a first-party OAuth 2 provider for MCP and agents | `server/vulcan-lib/apollo-server/passwordHelpers.ts`, `authentication.tsx`, `lib/auth/`, `server/oauth/`. The fork adds a Turnstile check in `server/osai/checkSignupIsHuman.ts` |
+| Auth | `bcrypt` 6, `jsonwebtoken` 9, `crypto-js` (sha1 only), `google-auth-library` (Google Drive linking), hand-written Google and GitHub OAuth, a first-party OAuth 2 provider for MCP and agents. The fork adds passkeys with `@simplewebauthn/server` and `@simplewebauthn/browser` 14.2 | `server/vulcan-lib/apollo-server/passwordHelpers.ts`, `authentication.tsx`, `lib/auth/`, `server/oauth/`. The fork adds a Turnstile check in `server/osai/checkSignupIsHuman.ts` and passkeys in `server/osai/passkeys.ts` |
 | Email | Resend through `fetch` when `RESEND_API_KEY` is set, `mailgun.js` otherwise; `juice` inlines CSS; vendored `react-html-email` | `server/emails/sendEmail.ts`, `server/mailgun/mailgunSend.ts`, `server/vendor/react-html-email` |
 | Search | `@elastic/elasticsearch` 8.7. `algoliasearch` 3 is imported as types only | `server/search/elastic/ElasticClient.ts`; `private_elasticsearch_disableElastic` turns it off |
 | LLM and AI | `ai` 6 (main path, about 20 files, uses the Vercel AI Gateway), `@anthropic-ai/sdk` 0.78, `openai` 6 (types and old scripts), `voyageai` 0.0.8 (embeddings), `js-tiktoken`, `@fal-ai/client` (cover-art scripts), `@modelcontextprotocol/sdk`, `@vercel/sandbox` 2.0.0-beta.21 | `server/languageModels/`, `app/api/mcp/`, `server/research/sandbox/sandboxManager.ts` |
@@ -312,12 +312,14 @@ declared range, so `npm update` alone would move them.
 
 ## 10. What the fork changes
 
-The fork's `package.json` differs from upstream in one line: the engines
-range `>=24.13.0 <25`. The fork changes behaviour through
+The fork's `package.json` differs from upstream in three lines: the engines
+range `>=24.13.0 <25`, and `@simplewebauthn/server` and
+`@simplewebauthn/browser` for passkeys. The fork changes behaviour through
 `packages/lesswrong/server/settings/prodOsai.ts`:
 
-- Turned off: Recombee, Intercom, annual review, events, narration and the
-  OAuth login providers. Elasticsearch is off through an environment
+- Turned off: Recombee, Intercom, annual review, events and narration. A
+  Google or GitHub login button shows once its OAuth keys are set, and
+  passkeys once `PASSKEY_RP_ID` is set. Elasticsearch is off through an environment
   variable. The LessWrong service accounts for Sentry, LogRocket, Stripe,
   Mapbox and CKEditor Cloud are removed.
 - Added: Resend email, a Turnstile signup check, the components in
@@ -408,6 +410,8 @@ configs or npm scripts shows as none.
 | `@playwright/test` | dev | `^1.43.1` | 1.43.1 | 1.66.0 | test 10 | deprecated |
 | `@popperjs/core` | dep | `^2.11.5` | 2.11.5 | 2.11.8 | ui 3 |  |
 | `@sentry/nextjs` | dep | `^11.17.0` | 11.17.0 | 11.27.0 | tool 2, lib 1, srv 1 |  |
+| `@simplewebauthn/browser` | dep | `14.2.0` | 14.2.0 | 14.2.0 | ui 2 |  |
+| `@simplewebauthn/server` | dep | `14.2.0` | 14.2.0 | 14.2.0 | srv 1 |  |
 | `@slack/web-api` | dep | `^7.10.0` | 7.10.0 | 8.8.0 | srv 2 | major behind |
 | `@stylistic/eslint-plugin-ts` | dev | `^4.2.0` | 4.2.0 | 4.4.1 | none |  |
 | `@swc/core` | dep | `^1.10.18` | 1.11.8 | 1.16.30 | none |  |
