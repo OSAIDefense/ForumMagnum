@@ -11,10 +11,12 @@ export async function passkeyRequest<T>(path: string, method: "GET" | "POST" | "
   return response.json();
 }
 
-/** What to show for a failed passkey action. Null when the member cancelled the browser's prompt. */
-export function errorMessage(error: unknown): string | null {
+/** What to show for a failed passkey action. */
+export function errorMessage(error: unknown): string {
+  // Browsers report a cancelled, timed-out or refused prompt as the same error,
+  // with a technical message, so all three get one plain sentence.
   if (error instanceof Error && error.name === "NotAllowedError") {
-    return null;
+    return "The passkey prompt closed before it finished. Try again.";
   }
   return error instanceof Error ? error.message : String(error);
 }
