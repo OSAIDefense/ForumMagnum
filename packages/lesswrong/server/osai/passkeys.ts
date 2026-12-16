@@ -154,6 +154,7 @@ export async function addPasskey(user: DbUser, rp: RelyingParty, response: Regis
     }
     throw error;
   }
+  await Users.rawUpdateOne({ _id: user._id }, { $set: { hidePasskeyPoke: true } });
 }
 
 export async function signInOptions(rp: RelyingParty) {

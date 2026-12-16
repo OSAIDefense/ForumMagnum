@@ -2004,6 +2004,7 @@ interface DbUser extends DbObject {
   hideIntercom: boolean
   hideMeetupsPoke: boolean
   hideNavigationSidebar: boolean | null
+  hidePasskeyPoke: boolean
   hidePostsRecommendations: boolean
   hideProfileTopPosts: boolean
   hideSubscribePoke: boolean

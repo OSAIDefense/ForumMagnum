@@ -37,7 +37,10 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
   routes in `app/auth/passkey/`, on when `PASSKEY_RP_ID` is set. Passkeys
   are bound to that domain (`osaidefense.org`), so www and chat can accept
   the same passkeys later. The `Passkeys` and `PasskeyChallenges` tables have
-  no GraphQL type.
+  no GraphQL type. A card on the home page
+  (`packages/lesswrong/components/osai/PasskeyPoke.tsx`) asks signed-in
+  members to add a passkey until they add one or dismiss it, which sets
+  `hidePasskeyPoke` on the user.
 - Rate limit on `/auth/`: a Vercel WAF rule, "Rate limit /auth", allows 10
   requests per IP per minute and answers 429 after that. Passkey options
   write a database row on every request, so keep the rule while passkeys are

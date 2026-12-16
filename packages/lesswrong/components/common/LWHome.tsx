@@ -24,6 +24,7 @@ import DeferRender from './DeferRender';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import ErrorBoundary from './ErrorBoundary';
 import HomeIntro from '../osai/HomeIntro';
+import PasskeyPoke from '../osai/PasskeyPoke';
 import HomeSidebar from '../osai/HomeSidebar';
 import { useOsaiHomeRail } from '../osai/useOsaiHomeRail';
 import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
@@ -102,6 +103,7 @@ const LWHome = ({ spotlight }: {
         <UpdateLastVisitCookie />
         {!osaiHomeRail && <HomeSidebar />}
         <HomeIntro />
+        <PasskeyPoke />
         {reviewIsActive() && <>
           {getReviewPhase() !== "RESULTS" && <SingleColumnSection>
             <SuspenseWrapper name="FrontpageReviewWidget">

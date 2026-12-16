@@ -7551,6 +7551,7 @@ interface User {
   unsubscribeFromAll: boolean | null;
   hideSubscribePoke: boolean | null;
   hideMeetupsPoke: boolean | null;
+  hidePasskeyPoke: boolean | null;
   hideHomeRHS: boolean | null;
   frontpagePostCount: number;
   sequenceCount: number;
@@ -9405,6 +9406,7 @@ interface CreateUserDataInput {
   unsubscribeFromAll?: boolean | null;
   hideSubscribePoke?: boolean | null;
   hideMeetupsPoke?: boolean | null;
+  hidePasskeyPoke?: boolean | null;
   hideHomeRHS?: boolean | null;
   googleLocation?: any;
   location?: string | null;
@@ -9582,6 +9584,7 @@ interface UpdateUserDataInput {
   unsubscribeFromAll?: boolean | null;
   hideSubscribePoke?: boolean | null;
   hideMeetupsPoke?: boolean | null;
+  hidePasskeyPoke?: boolean | null;
   hideHomeRHS?: boolean | null;
   googleLocation?: any;
   location?: string | null;

@@ -8178,6 +8178,7 @@ type User {
   unsubscribeFromAll: Boolean
   hideSubscribePoke: Boolean
   hideMeetupsPoke: Boolean
+  hidePasskeyPoke: Boolean
   hideHomeRHS: Boolean
   frontpagePostCount: Float!
   sequenceCount: Float!
@@ -10318,6 +10319,7 @@ input CreateUserDataInput {
   unsubscribeFromAll: Boolean
   hideSubscribePoke: Boolean
   hideMeetupsPoke: Boolean
+  hidePasskeyPoke: Boolean
   hideHomeRHS: Boolean
   googleLocation: JSON
   location: String
@@ -10495,6 +10497,7 @@ input UpdateUserDataInput {
   unsubscribeFromAll: Boolean
   hideSubscribePoke: Boolean
   hideMeetupsPoke: Boolean
+  hidePasskeyPoke: Boolean
   hideHomeRHS: Boolean
   googleLocation: JSON
   location: String

@@ -2402,6 +2402,25 @@ const schema = {
       },
     },
   },
+  // The home page card that asks a member to add a passkey (components/osai/PasskeyPoke.tsx).
+  // Set when they dismiss it or add a passkey anywhere.
+  hidePasskeyPoke: {
+    database: {
+      type: "BOOL",
+      defaultValue: false,
+      canAutofillDefault: true,
+      nullable: false,
+    },
+    graphql: {
+      outputType: "Boolean",
+      canRead: [userOwns, "sunshineRegiment", "admins"],
+      canUpdate: [userOwns, "sunshineRegiment", "admins"],
+      canCreate: ["members"],
+      validation: {
+        optional: true,
+      },
+    },
+  },
   // Used by the EA Forum to allow users to hide the right-hand side of the home page
   hideHomeRHS: {
     database: {
