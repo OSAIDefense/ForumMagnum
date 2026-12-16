@@ -7,7 +7,7 @@ import {
   type AuthenticationResponseJSON,
   type RegistrationResponseJSON,
 } from "@simplewebauthn/server";
-import { isoBase64URL, isoUint8Array } from "@simplewebauthn/server/helpers";
+import { decodeClientDataJSON, isoBase64URL, isoUint8Array } from "@simplewebauthn/server/helpers";
 import { forumTitleSetting, siteUrlSetting } from "@/lib/instanceSettings";
 import { Passkeys } from "@/server/collections/passkeys/collection";
 import { PasskeyChallenges } from "@/server/collections/passkeyChallenges/collection";
@@ -83,39 +83,31 @@ async function issueChallenge(challenge: string, userId: string | null) {
   await PasskeyChallenges.rawInsert({ challenge, userId, createdAt: new Date() });
 }
 
-type ChallengeCheck = (challenge: string) => Promise<boolean>;
+const REFUSED = "That passkey didn't work. Try again.";
 
-/**
- * Runs a library verify, passing it a check that consumes the challenge
- * issued to `userId`. The library reports a failed check as a plain Error,
- * which is logged and becomes a PasskeyError. A database error inside the
- * challenge check would be reported the same way, so it is kept aside and
- * rethrown as itself.
- */
-async function verifyWithChallenge<T>(
-  userId: string | null,
-  verify: (expectedChallenge: ChallengeCheck) => Promise<T>,
-): Promise<T> {
-  let databaseError: unknown = null;
-  const expectedChallenge: ChallengeCheck = async (challenge) => {
-    try {
-      const issuedAfter = new Date(Date.now() - CHALLENGE_LIFETIME_MS);
-      return await new PasskeyChallengesRepo().consume(challenge, userId, issuedAfter);
-    } catch (error) {
-      databaseError = error;
-      return false;
-    }
-  };
+/** Runs a library call, answering with a 400 if it throws: the library throws a plain Error for any response it refuses. */
+async function refuseOnError<T>(check: () => T | Promise<T>): Promise<T> {
   try {
-    return await verify(expectedChallenge);
+    return await check();
   } catch (error) {
-    if (databaseError) {
-      throw databaseError;
-    }
     // eslint-disable-next-line no-console
     console.warn("Passkey response refused:", error);
-    throw new PasskeyError("That passkey didn't work. Try again.");
+    throw new PasskeyError(REFUSED);
   }
+}
+
+/**
+ * Uses up the challenge a response signed and returns it for the library to
+ * check. It must be unexpired and issued to `userId` (null for sign-in). Each
+ * challenge works once, so a signed response can't be replayed.
+ */
+async function consumeChallenge(response: RegistrationResponseJSON | AuthenticationResponseJSON, userId: string | null): Promise<string> {
+  const { challenge } = await refuseOnError(() => decodeClientDataJSON(response.response.clientDataJSON));
+  const issuedAfter = new Date(Date.now() - CHALLENGE_LIFETIME_MS);
+  if (!await new PasskeyChallengesRepo().consume(challenge, userId, issuedAfter)) {
+    throw new PasskeyError(REFUSED);
+  }
+  return challenge;
 }
 
 export async function registrationOptions(user: DbUser, rp: RelyingParty) {
@@ -135,7 +127,8 @@ export async function registrationOptions(user: DbUser, rp: RelyingParty) {
 }
 
 export async function addPasskey(user: DbUser, rp: RelyingParty, response: RegistrationResponseJSON) {
-  const { verified, registrationInfo } = await verifyWithChallenge(user._id, expectedChallenge => verifyRegistrationResponse({
+  const expectedChallenge = await consumeChallenge(response, user._id);
+  const { verified, registrationInfo } = await refuseOnError(() => verifyRegistrationResponse({
     response,
     expectedChallenge,
     expectedOrigin: rp.origin,
@@ -178,7 +171,8 @@ export async function verifySignIn(rp: RelyingParty, response: AuthenticationRes
   if (!passkey) {
     throw new PasskeyError("That passkey isn't on any account here.");
   }
-  const { verified, authenticationInfo } = await verifyWithChallenge(null, expectedChallenge => verifyAuthenticationResponse({
+  const expectedChallenge = await consumeChallenge(response, null);
+  const { verified, authenticationInfo } = await refuseOnError(() => verifyAuthenticationResponse({
     response,
     expectedChallenge,
     expectedOrigin: rp.origin,
