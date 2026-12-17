@@ -21,6 +21,12 @@ interface AdminLink {
 
 export const osaiAdminSections: Array<{ title: string, links: AdminLink[] }> = [
   {
+    title: "Members",
+    links: [
+      { title: "All members", to: "/admin/members" },
+    ],
+  },
+  {
     title: "Moderation",
     links: [
       { title: "Review queue", to: "/admin/supermod" },

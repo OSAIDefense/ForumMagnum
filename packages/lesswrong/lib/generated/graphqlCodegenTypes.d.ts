@@ -17797,6 +17797,21 @@ type rejectTypoSuggestionFromHoverMutationVariables = Exact<{
 
 type rejectTypoSuggestionFromHoverMutation = rejectTypoSuggestionFromHoverMutation_Mutation;
 
+type OsaiAdminMembersQueryQuery_users_MultiUserOutput_results_User = (
+  { __typename?: 'User' }
+  & UsersAdminList
+);
+
+type OsaiAdminMembersQueryQuery_users_MultiUserOutput = { __typename?: 'MultiUserOutput', results: Array<OsaiAdminMembersQueryQuery_users_MultiUserOutput_results_User> };
+
+type OsaiAdminMembersQueryQuery_Query = { __typename?: 'Query', users: OsaiAdminMembersQueryQuery_users_MultiUserOutput | null };
+
+
+type OsaiAdminMembersQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type OsaiAdminMembersQueryQuery = OsaiAdminMembersQueryQuery_Query;
+
 type multiUserAdminPaymentsPageQueryQuery_users_MultiUserOutput_results_User = (
   { __typename?: 'User' }
   & UsersProfile
@@ -27012,6 +27027,8 @@ type UsersMergeSearchResult = (
   { __typename?: 'User', email: string | null, emails: Array<any> | null, associatedOAuthServices: Array<string> | null }
   & UsersMinimumInfo
 );
+
+type UsersAdminList = { __typename?: 'User', _id: string, slug: string, username: string | null, displayName: string, email: string | null, createdAt: string, karma: number, postCount: number, commentCount: number, banned: string | null, deleted: boolean, needsReview: boolean | null };
 
 type TagRelVotes_Vote_tagRel_TagRel = (
   { __typename?: 'TagRel' }

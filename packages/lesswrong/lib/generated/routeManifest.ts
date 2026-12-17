@@ -73,6 +73,9 @@ export const routeTrie = {
         "llmConversations": {
           "hasPage": true
         },
+        "members": {
+          "hasPage": true
+        },
         "migrations": {
           "hasPage": true
         },
@@ -106,6 +109,7 @@ export const routeTrie = {
         "designreview": "designReview",
         "emailsender": "emailSender",
         "llmconversations": "llmConversations",
+        "members": "members",
         "migrations": "migrations",
         "moderationtemplates": "moderationTemplates",
         "pangram": "pangram",

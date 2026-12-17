@@ -202,6 +202,7 @@ interface FragmentTypes {
   UserRateLimitMutationFragment: UserRateLimitMutationFragment
   UserVotes: UserVotes
   UserVotesWithDocument: UserVotesWithDocument
+  UsersAdminList: UsersAdminList
   UsersBannedFromPostsModerationLog: UsersBannedFromPostsModerationLog
   UsersCrosspostInfo: UsersCrosspostInfo
   UsersCurrent: UsersCurrent
@@ -292,7 +293,7 @@ interface FragmentTypesByCollection {
   TypoSuggestions: "TypoSuggestionsDefaultFragment"
   UserMostValuablePosts: "UserMostValuablePostInfo"
   UserRateLimits: "UserRateLimitDisplay"|"UserRateLimitMutationFragment"
-  Users: "SuggestAlignmentUser"|"SunshineUsersList"|"UserAltAccountsFragment"|"UserClientIdsInfo"|"UserKarmaChanges"|"UsersCrosspostInfo"|"UsersCurrent"|"UsersCurrentCommentRateLimit"|"UsersCurrentPostRateLimit"|"UsersEdit"|"UsersMapEntry"|"UsersMergeSearchResult"|"UsersMinimumInfo"|"UsersProfile"|"UsersProfileEdit"|"UsersWithReviewInfo"
+  Users: "SuggestAlignmentUser"|"SunshineUsersList"|"UserAltAccountsFragment"|"UserClientIdsInfo"|"UserKarmaChanges"|"UsersAdminList"|"UsersCrosspostInfo"|"UsersCurrent"|"UsersCurrentCommentRateLimit"|"UsersCurrentPostRateLimit"|"UsersEdit"|"UsersMapEntry"|"UsersMergeSearchResult"|"UsersMinimumInfo"|"UsersProfile"|"UsersProfileEdit"|"UsersWithReviewInfo"
   Votes: "TagRelVotes"|"TagVotingActivity"|"UserVotes"|"UserVotesWithDocument"
 }
 
@@ -491,6 +492,7 @@ interface CollectionNamesByFragmentName {
   UserRateLimitMutationFragment: "UserRateLimits"
   UserVotes: "Votes"
   UserVotesWithDocument: "Votes"
+  UsersAdminList: "Users"
   UsersBannedFromPostsModerationLog: "Posts"
   UsersCrosspostInfo: "Users"
   UsersCurrent: "Users"
