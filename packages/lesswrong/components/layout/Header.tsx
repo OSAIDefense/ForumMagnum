@@ -1,5 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
-import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { Link } from '../../lib/reactRouterWrapper';
 import Headroom from '../../lib/react-headroom'
@@ -36,6 +36,7 @@ import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_FUNDRAISER_BANNER_COOKIE } from '@/lib/cookies/cookies';
 import { useStyles, defineStyles } from '../hooks/useStyles';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
+import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProvider';
 import { useToggleNavigationSidebar } from './useToggleNavigationSidebar';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -373,6 +374,7 @@ const Header = ({
   const isLoggedIn = !!currentUserId;
   const isOsai = siteThemeSetting.get(forumType) === 'osai';
   const osaiHomeRail = useOsaiHomeRail();
+  const osaiNotificationsOpen = isOsai && isLoggedIn && notificationOpen;
   // The OSAI home rail shows from OSAI_RAIL_MIN_WIDTH, below LessWrong's sidebar breakpoint.
   const menuButtonHiddenClass = osaiHomeRail ? classes.hideRailUp : classes.hideLgUp;
   const sidebarToggleHiddenClass = osaiHomeRail ? classes.hideRailDown : classes.hideMdDown;
@@ -386,6 +388,13 @@ const Header = ({
   let headerStyle = { ...(backgroundColor ? { backgroundColor } : {}) };
 
   const toggleStandaloneNavigation = useToggleNavigationSidebar();
+  const { setNavigationSidebarCovered } = useContext(HideNavigationSidebarContext)!;
+
+  useLayoutEffect(() => {
+    if (!osaiNotificationsOpen) return;
+    setNavigationSidebarCovered(true);
+    return () => setNavigationSidebarCovered(false);
+  }, [osaiNotificationsOpen, setNavigationSidebarCovered]);
 
 
   useEffect(() => {
@@ -398,6 +407,7 @@ const Header = ({
   }, [pathname, hash]);
 
   const setNavigationOpen = (open: boolean) => {
+    if (open && isOsai && isLoggedIn) setNotificationOpen(false);
     setNavigationOpenState(open);
     captureEvent("navigationBarToggle", {open: open})
   }
@@ -405,13 +415,14 @@ const Header = ({
   const handleSetNotificationDrawerOpen = useCallback(async (isOpen: boolean): Promise<void> => {
     if (!isLoggedIn) return;
     if (isOpen) {
+      if (isOsai) setNavigationOpenState(false);
       setNotificationOpen(true);
       setNotificationHasOpened(true);
       await notificationsOpened();
     } else {
       setNotificationOpen(false);
     }
-  }, [isLoggedIn, notificationsOpened]);
+  }, [isLoggedIn, isOsai, notificationsOpened]);
 
   const handleNotificationToggle = () => {
     const currentUser = getCurrentUser()!
@@ -489,7 +500,13 @@ const Header = ({
         )}
         color="inherit"
         aria-label="Menu"
-        onClick={toggleStandaloneNavigation}
+        onClick={() => {
+          if (osaiNotificationsOpen) {
+            setNotificationOpen(false);
+          } else {
+            toggleStandaloneNavigation();
+          }
+        }}
       >
         <ForumIcon icon="Menu" className={classes.icon} />
       </IconButton>}
@@ -521,7 +538,7 @@ const Header = ({
   </div>
 
   // the left side nav menu
-  const headerNavigationDrawer = <NavigationDrawer
+  const headerNavigationDrawer = !osaiNotificationsOpen && <NavigationDrawer
     open={navigationOpen}
     handleOpen={() => setNavigationOpen(true)}
     handleClose={() => setNavigationOpen(false)}
@@ -533,6 +550,7 @@ const Header = ({
     <NotificationsMenu
       open={notificationOpen}
       hasOpened={notificationHasOpened}
+      osaiStyle={isOsai}
       setIsOpen={handleSetNotificationDrawerOpen}
     />
   );

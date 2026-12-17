@@ -20,6 +20,10 @@ import { onsiteHoverViewComponents } from '@/lib/notificationTypeComponents';
 import { getCommentNotificationFilterSuggestionIcon, getNotificationIconByNotificationName } from './notificationIcons';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import FormatDate from '../common/FormatDate';
+import MailOutlineIcon from '@/lib/vendor/@material-ui/icons/src/MailOutline';
+import ForumIcon from '../common/ForumIcon';
+import osaiStyles from './osaiNotificationsDrawer.module.css';
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('NotificationsItem', (theme: ThemeType) => ({
@@ -100,9 +104,10 @@ const TooltipWrapper: FC<{
   );
 }
 
-const NotificationsItem = ({notification, lastNotificationsCheck}: {
+const NotificationsItem = ({notification, lastNotificationsCheck, closeMenu}: {
   notification: NotificationsList,
   lastNotificationsCheck: any,
+  closeMenu?: () => void,
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
@@ -209,12 +214,17 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
     }
   }
   
+  const osaiStyle = !!closeMenu;
+  const verification = osaiStyle && notification.type === 'emailVerificationRequired';
+
   return (
     <PreviewTooltip>
       <a
         href={notificationLink}
         className={classNames(
           classes.root,
+          osaiStyle && osaiStyles.notification,
+          verification && osaiStyles.verification,
           {
             [classes.read]:     (!notification.createdAt || notification.createdAt < lastNotificationsCheck) || clicked,
             [classes.unread]: !((!notification.createdAt || notification.createdAt < lastNotificationsCheck) || clicked)
@@ -236,6 +246,7 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
           
           // Do manual navigation since we also want to do a bunch of other stuff
           ev.preventDefault()
+          closeMenu?.();
           navigate(notificationLink)
 
           setClicked(true);
@@ -250,10 +261,16 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
           }
         }}
       >
-        {notification.type ? getNotificationIconByNotificationName(notification.type) : null}
-        <div className={classes.notificationLabel}>
-          {renderMessage()}
+        {verification ? <MailOutlineIcon /> : notification.type && getNotificationIconByNotificationName(notification.type)}
+        <div className={classNames(classes.notificationLabel, osaiStyle && osaiStyles.message)}>
+          {verification ? <>
+            <strong>Verify your email address</strong><br />to activate email subscriptions.
+          </> : renderMessage()}
+          {osaiStyle && !verification && notification.createdAt && <FormatDate
+            date={notification.createdAt} includeAgo tooltip={false} className={osaiStyles.timestamp}
+          />}
         </div>
+        {verification && <ForumIcon icon="ChevronRight" />}
       </a>
     </PreviewTooltip>
   );

@@ -17,6 +17,7 @@ import NotificationsList from "./NotificationsList";
 import { useReadQuery } from '@/lib/crud/useQuery';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { registerComponent } from '@/lib/vulcan-lib/components';
+import OsaiNotificationsDrawer from './OsaiNotificationsDrawer';
 import { Link } from '@/lib/reactRouterWrapper';
 
 const styles = defineStyles("NotificationsMenu", (theme: ThemeType) => ({
@@ -96,10 +97,11 @@ const styles = defineStyles("NotificationsMenu", (theme: ThemeType) => ({
   },
 }));
 
-const NotificationsMenuInner = ({open, setIsOpen, hasOpened}: {
+const NotificationsMenuInner = ({open, setIsOpen, hasOpened, osaiStyle}: {
   open: boolean,
   setIsOpen: (isOpen: boolean) => void,
   hasOpened: boolean,
+  osaiStyle: boolean,
 }) => {
   const classes = useStyles(styles);
   const currentUserId = useCurrentUserId();
@@ -109,24 +111,28 @@ const NotificationsMenuInner = ({open, setIsOpen, hasOpened}: {
   if (!currentUserId) {
     return null;
   }
-  const notificationCategoryTabs: Array<{ name: string, icon: () => React.ReactNode, terms: NotificationsViewTerms }> = [
+  const notificationCategoryTabs: Array<{ name: string, label: string, icon: () => React.ReactNode, terms: NotificationsViewTerms }> = [
     {
       name: "All Notifications",
+      label: "All",
       icon: () => (<ForumIcon icon="Bell" className={classes.icon}/>),
       terms: {view: "userNotifications"},
     },
     {
       name: "New Posts",
+      label: "Posts",
       icon: () => (<PostsIcon className={classes.icon}/>),
       terms: {view: 'userNotifications', type: "newPost"},
     },
     {
       name: "New Comments",
+      label: "Comments",
       icon: () => (<CommentsIcon className={classes.icon}/>),
       terms: {view: 'userNotifications', type: "newComment"},
     },
     {
       name: "New Messages",
+      label: "Messages",
       icon: () => (
         <Badge
           className={classes.badgeContainer}
@@ -145,6 +151,17 @@ const NotificationsMenuInner = ({open, setIsOpen, hasOpened}: {
   ];
   const category = notificationCategoryTabs[tab];
   const notificationTerms = category.terms;
+
+  if (osaiStyle) {
+    return open && <OsaiNotificationsDrawer
+      categories={notificationCategoryTabs}
+      selectedCategory={tab}
+      onSelectCategory={setTab}
+      onClose={onClose}
+    >
+      {hasOpened && <NotificationsList terms={{...notificationTerms, userId: currentUserId}} closeMenu={onClose} osaiStyle />}
+    </OsaiNotificationsDrawer>;
+  }
 
   return (
     <div className={classes.root}>
@@ -213,14 +230,15 @@ const UnreadPrivateMessagesCountBadge = () => {
   return unreadPrivateMessages>0 ? `${unreadPrivateMessages}` : ""
 }
 
-const NotificationsMenu = ({open, setIsOpen, hasOpened}: {
+const NotificationsMenu = ({open, setIsOpen, hasOpened, osaiStyle = false}: {
   open: boolean,
   setIsOpen: (isOpen: boolean) => void,
   hasOpened: boolean,
+  osaiStyle?: boolean,
 }) => {
   return <SuspenseWrapper name="NotificationsMenu">
     <ErrorBoundary>
-      <NotificationsMenuInner open={open} setIsOpen={setIsOpen} hasOpened={hasOpened}/>
+      <NotificationsMenuInner open={open} setIsOpen={setIsOpen} hasOpened={hasOpened} osaiStyle={osaiStyle}/>
     </ErrorBoundary>
   </SuspenseWrapper>
 }
