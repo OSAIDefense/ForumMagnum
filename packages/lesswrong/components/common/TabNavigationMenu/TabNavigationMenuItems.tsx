@@ -4,7 +4,6 @@ import { REVIEW_YEAR } from '../../../lib/reviewUtils';
 import { useForumType } from '@/components/hooks/useForumType';
 import { lessWrongCommunityContentSetting } from '@/lib/instanceSettings';
 import CoreMenuItems from './CoreMenuItems';
-import { useOsaiHomeRail } from '../../osai/useOsaiHomeRail';
 
 import { compassIcon } from '../../icons/compassIcon';
 import { questionsGlobeIcon } from '../../icons/questionsGlobeIcon';
@@ -179,10 +178,9 @@ const AlignmentForumMenuItems = () => <>
   />
 </>;
 
-const TabNavigationMenuItems = () => {
+const TabNavigationMenuItems = ({ osaiStyle }: { osaiStyle?: boolean }) => {
   const { isAF, forumType } = useForumType();
-  const osaiRail = useOsaiHomeRail();
-  if (!lessWrongCommunityContentSetting.get(forumType)) return <CoreMenuItems osaiRail={osaiRail} />;
+  if (!lessWrongCommunityContentSetting.get(forumType)) return <CoreMenuItems osaiStyle={osaiStyle} />;
   return isAF ? <AlignmentForumMenuItems /> : <LessWrongMenuItems />;
 };
 

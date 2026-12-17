@@ -5,10 +5,15 @@ import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 
 export const OSAI_RAIL_MIN_WIDTH = 1280;
 
-export function useOsaiHomeRail() {
+export function useOsaiNavigation() {
   const { forumType } = useForumType();
-  const pathname = usePrerenderablePathname();
   const currentUserId = useCurrentUserId();
 
-  return pathname === '/' && !!currentUserId && siteThemeSetting.get(forumType) === 'osai';
+  return !!currentUserId && siteThemeSetting.get(forumType) === 'osai';
+}
+
+export function useOsaiHomeRail() {
+  const pathname = usePrerenderablePathname();
+  const osaiNavigation = useOsaiNavigation();
+  return pathname === '/' && osaiNavigation;
 }

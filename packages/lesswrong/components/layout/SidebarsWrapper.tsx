@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import type { ToCData } from '../../lib/tableOfContents';
+import type { ToCData, ToCSection } from '../../lib/tableOfContents';
 
 // Context used to share a reference used to share the table of contents
 // between the ToC itself, and the Header. The Header uses the ToC to change
@@ -10,7 +10,16 @@ import type { ToCData } from '../../lib/tableOfContents';
 // The reference is to a function setToC, which puts the ToC in the state of
 // Layout.
 type ToCWithTitle = {title: string, sectionData: ToCData};
+export type PostNavigation = {
+  pathname: string,
+  title: string,
+  sections: ToCSection[],
+  commentCount: number | null,
+};
+
 type SidebarsContextType = {
+  postNavigation: PostNavigation | null,
+  setPostNavigation: (navigation: PostNavigation | null) => void,
   toc: ToCWithTitle|null,
   tocVisible: boolean,
   setToC: (toc: ToCWithTitle|null) => void,
@@ -23,6 +32,7 @@ export const SidebarsContext = React.createContext<SidebarsContextType|null>(nul
 const SidebarsWrapper = ({children}: {
   children: React.ReactNode
 }) => {
+  const [postNavigation, setPostNavigation] = useState<PostNavigation | null>(null);
   const [tocVisible, setTocVisibleState] = useState(true);
   const [toc,setToCState] = useState<ToCWithTitle|null>(null);
   const [sideCommentsActive,setSideCommentsActive] = useState(false);
@@ -36,13 +46,15 @@ const SidebarsWrapper = ({children}: {
   }, []);
 
   const sidebarsContext = useMemo((): SidebarsContextType => ({
+    postNavigation,
+    setPostNavigation,
     toc,
     tocVisible,
     setToC,
     setToCVisible,
     sideCommentsActive,
     setSideCommentsActive,
-  }), [toc, tocVisible, setToC, setToCVisible, sideCommentsActive, setSideCommentsActive]);
+  }), [postNavigation, toc, tocVisible, setToC, setToCVisible, sideCommentsActive, setSideCommentsActive]);
 
   return <SidebarsContext.Provider value={sidebarsContext}>
     {children}

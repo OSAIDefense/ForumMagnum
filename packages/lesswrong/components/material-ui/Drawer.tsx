@@ -184,7 +184,8 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
   
   // variant === temporary
   return <>
-    {mounted && <Backdrop visible={slidIn}/>}
+    {/* Safari needs a click handler on the backdrop to bubble to ClickAwayListener. */}
+    {mounted && <Backdrop visible={slidIn} onClick={() => {}}/>}
     {mounted && createPortal(
       <div
         className={classNames(classes.container, className, {
