@@ -1,3 +1,5 @@
+import { startRegistration, type PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/browser';
+
 export async function passkeyRequest<T>(path: string, method: "GET" | "POST" | "DELETE" = "POST", body?: unknown): Promise<T> {
   const response = await fetch(`/auth/passkey${path}`, {
     method,
@@ -9,6 +11,13 @@ export async function passkeyRequest<T>(path: string, method: "GET" | "POST" | "
     throw new Error(data.error ?? "Something went wrong. Try again.");
   }
   return response.json();
+}
+
+/** Adds a passkey to the signed-in member's account: the server's options, the browser's prompt, then the server's check. */
+export async function registerPasskey(): Promise<void> {
+  const optionsJSON = await passkeyRequest<PublicKeyCredentialCreationOptionsJSON>("/register/options");
+  const response = await startRegistration({ optionsJSON });
+  await passkeyRequest("/register/verify", "POST", response);
 }
 
 /** What to show for a failed passkey action. */

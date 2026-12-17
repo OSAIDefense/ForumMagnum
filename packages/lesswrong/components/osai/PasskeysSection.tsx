@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { startRegistration, type PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/browser';
 import { useForumType } from '@/components/hooks/useForumType';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { passkeyLoginSetting } from '@/lib/instanceSettings';
-import { errorMessage, passkeyRequest } from './passkeyRequest';
+import { errorMessage, passkeyRequest, registerPasskey } from './passkeyRequest';
 
 interface PasskeySummary {
   _id: string;
@@ -84,11 +83,7 @@ const PasskeysSection = () => {
     }
   };
 
-  const addPasskey = () => run(async () => {
-    const optionsJSON = await passkeyRequest<PublicKeyCredentialCreationOptionsJSON>("/register/options");
-    const response = await startRegistration({ optionsJSON });
-    await passkeyRequest("/register/verify", "POST", response);
-  });
+  const addPasskey = () => run(registerPasskey);
 
   const removePasskey = (passkeyId: string) => run(async () => {
     await passkeyRequest("", "DELETE", { passkeyId });

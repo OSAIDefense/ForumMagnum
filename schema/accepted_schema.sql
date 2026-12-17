@@ -3557,6 +3557,7 @@ CREATE TABLE "Users" (
   "unsubscribeFromAll" BOOL,
   "hideSubscribePoke" BOOL NOT NULL DEFAULT FALSE,
   "hideMeetupsPoke" BOOL NOT NULL DEFAULT FALSE,
+  "hidePasskeyPoke" BOOL NOT NULL DEFAULT FALSE,
   "hideHomeRHS" BOOL NOT NULL DEFAULT FALSE,
   "frontpagePostCount" DOUBLE PRECISION NOT NULL DEFAULT 0,
   "sequenceCount" DOUBLE PRECISION NOT NULL DEFAULT 0,

@@ -185,6 +185,7 @@ export const UsersCurrent = gql(`
     whenConfirmationEmailSent
     hideSubscribePoke
     hideMeetupsPoke
+    hidePasskeyPoke
     hideHomeRHS
     noCollapseCommentsFrontpage
     noCollapseCommentsPosts
