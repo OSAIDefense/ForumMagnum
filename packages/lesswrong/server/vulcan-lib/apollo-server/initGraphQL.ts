@@ -59,6 +59,7 @@ import { partiallyReadSequencesMutations, partiallyReadSequencesTypeDefs } from 
 import { jargonTermsGraphQLMutations, jargonTermsGraphQLTypeDefs } from '@/server/resolvers/jargonResolvers/jargonTermMutations';
 import { rsvpToEventsMutations, rsvpToEventsTypeDefs } from '@/server/rsvpToEvent';
 import { siteAdminMetadataGraphQLQueries, siteAdminMetadataGraphQLTypeDefs } from '@/server/siteAdminMetadata';
+import { osaiAdminCountsGraphQLQueries, osaiAdminCountsGraphQLTypeDefs } from '@/server/osai/adminCounts';
 import { tagsGqlMutations, tagsGqlTypeDefs } from '@/server/tagging/tagsGraphQL';
 import { analyticsEventGraphQLMutations, analyticsEventTypeDefs } from '@/server/analytics/serverAnalyticsWriter';
 import { usersGraphQLQueries, usersGraphQLTypeDefs } from '@/server/collections/users/collection';
@@ -318,6 +319,7 @@ export const getTypeDefs = () => gql`
   ${jargonTermsGraphQLTypeDefs}
   ${rsvpToEventsTypeDefs}
   ${siteAdminMetadataGraphQLTypeDefs}
+  ${osaiAdminCountsGraphQLTypeDefs}
   ${tagsGqlTypeDefs}
   ${analyticsEventTypeDefs}
   ${usersGraphQLTypeDefs}
@@ -518,6 +520,7 @@ const getResolvers = () => ({
     ...tagResolversGraphQLQueries,
     ...cronGraphQLQueries,
     ...siteAdminMetadataGraphQLQueries,
+    ...osaiAdminCountsGraphQLQueries,
     ...usersGraphQLQueries,
     ...elasticGqlQueries,
     ...fmCrosspostGraphQLQueries,

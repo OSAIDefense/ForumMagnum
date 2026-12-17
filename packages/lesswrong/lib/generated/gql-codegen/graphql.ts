@@ -7624,6 +7624,18 @@ export type OAuthClient = {
   createdAt: Scalars['Date']['output'];
 };
 
+export type OsaiAdminCounts = {
+  __typename?: 'OsaiAdminCounts';
+  comments: Scalars['Int']['output'];
+  members: Scalars['Int']['output'];
+  newComments: Scalars['Int']['output'];
+  newMembers: Scalars['Int']['output'];
+  newPosts: Scalars['Int']['output'];
+  openReports: Scalars['Int']['output'];
+  passkeys: Scalars['Int']['output'];
+  posts: Scalars['Int']['output'];
+};
+
 export type PangramModel =
   | 'pangram3'
   | 'pangram4';
@@ -9957,6 +9969,7 @@ export type Query = {
   narrationSelectableVoices: Array<NarrationVoice>;
   notification: Maybe<SingleNotificationOutput>;
   notifications: Maybe<MultiNotificationOutput>;
+  osaiAdminCounts: OsaiAdminCounts;
   petrov2024checkIfNuked: Maybe<Scalars['Boolean']['output']>;
   petrovDayAction: Maybe<SinglePetrovDayActionOutput>;
   petrovDayActions: Maybe<MultiPetrovDayActionOutput>;
@@ -17969,6 +17982,11 @@ export type rejectTypoSuggestionFromHoverMutation = { __typename?: 'Mutation', r
     & TypoSuggestionsDefaultFragment
   ) };
 
+export type OsaiAdminCountsQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type OsaiAdminCountsQueryQuery = { __typename?: 'Query', osaiAdminCounts: { __typename?: 'OsaiAdminCounts', members: number, newMembers: number, posts: number, newPosts: number, comments: number, newComments: number, openReports: number, passkeys: number } };
+
 export type OsaiAdminMembersQueryQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -24552,6 +24570,7 @@ export const TagRelNotificationItemDocument = _o1(_1,[_o11(_1056,_500,_o3(_3,"Ta
 export const TypoSuggestionHoverQueryDocument = _o1(_1,[_o11(_1056,_500,_o3(_3,"TypoSuggestionHoverQuery"),[_o12(_1058,_1660,_1061)],_o5(_7,[_o7(_8,_o3(_3,"typoSuggestion"),[_o8(_638,_1072,_o14(_1070,[_o8(_1071,_9,_1660)]))],_o5(_7,[_o6(_8,_1077,_1661)]))])),_62,_911]) as unknown as DocumentNode<TypoSuggestionHoverQueryQuery, TypoSuggestionHoverQueryQueryVariables>;
 export const acceptTypoSuggestionFromHoverDocument = _o1(_1,[_o11(_1056,_1057,_o3(_3,"acceptTypoSuggestionFromHover"),[_1662,_o12(_1058,_1664,_o13(_1060,_o4(_5,_o3(_3,"TypoAcceptMode"))))],_o5(_7,[_o7(_8,_o3(_3,"acceptTypoSuggestion"),[_1665,_o8(_638,_1663,_1664)],_1661)])),_62,_911]) as unknown as DocumentNode<acceptTypoSuggestionFromHoverMutation, acceptTypoSuggestionFromHoverMutationVariables>;
 export const rejectTypoSuggestionFromHoverDocument = _o1(_1,[_o11(_1056,_1057,_o3(_3,"rejectTypoSuggestionFromHover"),[_1662],_o5(_7,[_o7(_8,_o3(_3,"rejectTypoSuggestion"),[_1665],_1661)])),_62,_911]) as unknown as DocumentNode<rejectTypoSuggestionFromHoverMutation, rejectTypoSuggestionFromHoverMutationVariables>;
+export const OsaiAdminCountsQueryDocument = _o1(_1,[_o18(_1056,_500,_o3(_3,"OsaiAdminCountsQuery"),_o5(_7,[_o6(_8,_o3(_3,"osaiAdminCounts"),_o5(_7,[_o4(_8,_o3(_3,"members")),_o4(_8,_o3(_3,"newMembers")),_o4(_8,_254),_o4(_8,_o3(_3,"newPosts")),_1504,_o4(_8,_o3(_3,"newComments")),_o4(_8,_o3(_3,"openReports")),_o4(_8,_o3(_3,"passkeys"))]))]))]) as unknown as DocumentNode<OsaiAdminCountsQueryQuery, OsaiAdminCountsQueryQueryVariables>;
 export const OsaiAdminMembersQueryDocument = _o1(_1,[_o18(_1056,_500,_o3(_3,"OsaiAdminMembersQuery"),_o5(_7,[_o7(_8,_293,[_o8(_638,_1072,_o14(_1070,[_o8(_1071,_o3(_3,"LWUsersAdmin"),_1098)])),_o8(_638,_858,_o3(_1106,"10000"))],_o5(_7,[_o6(_8,_1094,_o5(_7,[_o4(_25,_1020)]))]))])),_1021]) as unknown as DocumentNode<OsaiAdminMembersQueryQuery, OsaiAdminMembersQueryQueryVariables>;
 export const multiUserAdminPaymentsPageQueryDocument = _o1(_1,[_o11(_1056,_500,_o3(_3,"multiUserAdminPaymentsPageQuery"),_1196,_1199),_62,_230,_972]) as unknown as DocumentNode<multiUserAdminPaymentsPageQueryQuery, multiUserAdminPaymentsPageQueryQueryVariables>;
 export const updateUserEditPaymentInfoPageDocument = _o1(_1,[_o11(_1056,_1057,_o3(_3,"updateUserEditPaymentInfoPage"),_1269,_1666),_62,_230,_972,_1003,_275,_1012]) as unknown as DocumentNode<updateUserEditPaymentInfoPageMutation, updateUserEditPaymentInfoPageMutationVariables>;

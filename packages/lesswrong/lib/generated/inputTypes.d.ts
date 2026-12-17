@@ -87,6 +87,7 @@ interface Query {
   currentSpotlight: Spotlight | null;
   RssPostChanges: RssPostChangeInfo;
   AdminMetadata: string | null;
+  osaiAdminCounts: OsaiAdminCounts;
   currentUser: User | null;
   SearchSynonyms: Array<string>;
   getCrosspost: any;
@@ -1410,6 +1411,17 @@ interface RSVPInput {
   response: string;
   userId?: string | null;
   createdAt: Date;
+}
+
+interface OsaiAdminCounts {
+  members: number;
+  newMembers: number;
+  posts: number;
+  newPosts: number;
+  comments: number;
+  newComments: number;
+  openReports: number;
+  passkeys: number;
 }
 
 interface ReviewResultsPostEntry {
@@ -9824,6 +9836,7 @@ interface GraphQLTypeMap {
   SetIsBookmarkedOutput: SetIsBookmarkedOutput;
   RssPostChangeInfo: RssPostChangeInfo;
   RSVPInput: RSVPInput;
+  OsaiAdminCounts: OsaiAdminCounts;
   ReviewResultsPostEntry: ReviewResultsPostEntry;
   ReviewResultsTableData: ReviewResultsTableData;
   FeedSpotlightMetaInfo: FeedSpotlightMetaInfo;

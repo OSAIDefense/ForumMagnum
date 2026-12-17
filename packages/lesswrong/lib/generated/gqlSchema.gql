@@ -1501,6 +1501,21 @@ extend type Query {
   AdminMetadata: String
 }
 
+type OsaiAdminCounts {
+  members: Int!
+  newMembers: Int!
+  posts: Int!
+  newPosts: Int!
+  comments: Int!
+  newComments: Int!
+  openReports: Int!
+  passkeys: Int!
+}
+
+extend type Query {
+  osaiAdminCounts: OsaiAdminCounts!
+}
+
 extend type Mutation {
   addOrUpvoteTag(tagId: String, postId: String): TagRel
   addTags(postId: String, tagIds: [String]): Boolean
