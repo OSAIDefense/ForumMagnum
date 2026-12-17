@@ -2,7 +2,7 @@ import type { ForumTypeString } from '@/lib/instanceSettings';
 import React from "react";
 import Users from "@/server/collections/users/collection";
 import { isAnyTest } from "@/lib/executionEnvironment";
-import { forumTitleSetting, recombeeEnabledSetting, siteThemeSetting } from '@/lib/instanceSettings';
+import { adminAccountSetting, forumTitleSetting, memberReviewSetting, recombeeEnabledSetting, siteThemeSetting } from '@/lib/instanceSettings';
 import { encodeIntlError, getSiteUrl } from "@/lib/vulcan-lib/utils";
 import { ConfirmEmailBody } from "../osai/ConfirmEmailBody";
 import { userIsAdminOrMod, userOwns } from "@/lib/vulcan-users/permissions";
@@ -236,6 +236,16 @@ export async function makeFirstUserAdminAndApproved(user: CreateUserDataInput, c
     }
   }
   return user;
+}
+
+/** With member review off, a new member starts out approved by the admin team account. */
+export function approveNewUserWhenReviewIsOff(user: CreateUserDataInput, context: ResolverContext): CreateUserDataInput {
+  if (memberReviewSetting.get(context) || user.reviewedByUserId) return user;
+  const adminAccount = adminAccountSetting.get(context);
+  if (!adminAccount) {
+    throw new Error("memberReview is off, so new members are approved by the admin team account, but the adminAccount setting is empty");
+  }
+  return { ...user, reviewedByUserId: adminAccount._id, reviewedAt: new Date() };
 }
 
 /* CREATE ASYNC */

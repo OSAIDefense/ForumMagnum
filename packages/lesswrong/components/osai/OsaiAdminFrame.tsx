@@ -29,7 +29,6 @@ export const osaiAdminSections: Array<{ title: string, links: AdminLink[] }> = [
   {
     title: "Moderation",
     links: [
-      { title: "Review queue", to: "/admin/supermod" },
       { title: "Moderation log", to: "/moderation" },
       { title: "Moderator inbox", to: "/moderatorInbox" },
       { title: "Moderator comments", to: "/moderatorComments" },

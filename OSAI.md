@@ -46,6 +46,12 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
   write a database row on every request, so keep the rule while passkeys are
   on. It lives in Vercel, not in this repo:
   `npx vercel firewall rules inspect "Rate limit /auth"`.
+- No new-member review: `memberReview: false` in `prodOsai.ts` approves each
+  member at signup as the admin team account
+  (`approveNewUserWhenReviewIsOff` in
+  `packages/lesswrong/server/callbacks/userCallbackFunctions.tsx`), so
+  posts and comments show at once. The manual migration `approveAllMembers`
+  approved the members who joined before.
 - CI: `.github/workflows/osaiChecks.yaml` runs lint and typecheck. Upstream's
   three workflows are disabled in the repository's Actions settings, because
   they need LessWrong's secrets and one deploys LessWrong.
