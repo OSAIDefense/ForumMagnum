@@ -1,7 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
-import { InteractionWrapper, useClickableCell } from '@/components/common/useClickableCell';
+import { InteractionWrapper } from '@/components/common/useClickableCell';
 import { useRecordPostView } from '@/components/hooks/useRecordPostView';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import FormatDate from '@/components/common/FormatDate';
@@ -17,6 +17,7 @@ import { Link } from '@/lib/reactRouterWrapper';
 
 const styles = defineStyles('PostCard', (theme: ThemeType) => ({
   root: {
+    position: 'relative',
     marginBottom: 12,
     padding: '20px 22px 14px',
     background: theme.palette.panelBackground.default,
@@ -36,6 +37,7 @@ const styles = defineStyles('PostCard', (theme: ThemeType) => ({
     display: 'flex',
     flexWrap: 'wrap',
     gap: '4px 12px',
+    '& a': { zIndex: 1 },
     marginBottom: 6,
     fontSize: 13,
     fontWeight: 700,
@@ -49,6 +51,12 @@ const styles = defineStyles('PostCard', (theme: ThemeType) => ({
     fontWeight: 600,
     color: theme.palette.text.normal,
     overflowWrap: 'anywhere',
+    // Make the entire card a native link even before React hydrates.
+    '& a::after': {
+      content: '""',
+      position: 'absolute',
+      inset: 0,
+    },
     '& a:hover': {
       color: theme.palette.link.color,
       opacity: 1,
@@ -79,6 +87,8 @@ const styles = defineStyles('PostCard', (theme: ThemeType) => ({
     fontSize: 14,
     color: theme.palette.text.dim,
   },
+  // Keep the actions, author and replies above the title link.
+  actions: { zIndex: 1 },
   avatar: {
     display: 'grid',
     placeItems: 'center',
@@ -93,6 +103,7 @@ const styles = defineStyles('PostCard', (theme: ThemeType) => ({
     textTransform: 'uppercase',
   },
   author: {
+    zIndex: 1,
     minWidth: 0,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -110,6 +121,7 @@ const styles = defineStyles('PostCard', (theme: ThemeType) => ({
     },
   },
   replies: {
+    zIndex: 1,
     display: 'inline-flex',
     alignItems: 'center',
     flexShrink: 0,
@@ -129,7 +141,6 @@ const PostCard = ({ post, pinned }: { post: PostsListWithVotes, pinned: boolean 
   const { forumType } = useForumType();
   const { isRead } = useRecordPostView(post);
   const postUrl = postGetPageUrl(post);
-  const { onClick } = useClickableCell({ href: postUrl, ignoreLinks: true });
 
   const excerpt = post.contents?.plaintextDescription;
   const authorName = post.hideAuthor ? null : post.user?.displayName;
@@ -138,7 +149,7 @@ const PostCard = ({ post, pinned }: { post: PostsListWithVotes, pinned: boolean 
   const points = postGetKarma(post, forumType);
   const osaiHomeRail = useOsaiHomeRail();
 
-  return <article className={classNames(classes.root, osaiHomeRail && railStyles.post)} onClick={onClick}>
+  return <article className={classNames(classes.root, osaiHomeRail && railStyles.post)}>
     {osaiHomeRail && <div className={railStyles.score}>
       <strong>{points}</strong><span>{points === 1 ? 'point' : 'points'}</span>
     </div>}
@@ -161,7 +172,7 @@ const PostCard = ({ post, pinned }: { post: PostsListWithVotes, pinned: boolean 
         {osaiHomeRail && <ForumIcon icon="Comment" className={railStyles.replyIcon} />}
         {replyCount ? pluralize(replyCount, 'reply', 'replies') : 'Reply'}
       </Link>
-      <InteractionWrapper><PostActionsButton post={post} autoPlace buttonLabel={osaiHomeRail ? `Post actions for ${post.title}` : undefined} /></InteractionWrapper>
+      <InteractionWrapper className={classes.actions}><PostActionsButton post={post} autoPlace buttonLabel={osaiHomeRail ? `Post actions for ${post.title}` : undefined} /></InteractionWrapper>
     </div>
   </article>;
 };
