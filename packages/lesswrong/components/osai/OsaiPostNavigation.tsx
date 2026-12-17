@@ -37,7 +37,7 @@ export default function OsaiPostNavigation({ navigation, open, onClose }: {
     const viewport = list.getBoundingClientRect();
     const row = active.getBoundingClientRect();
     if (row.top < viewport.top || row.bottom > viewport.bottom) {
-      list.scrollTop += row.top - viewport.top - (viewport.height - row.height) / 2;
+      list.scrollTop += row.top - viewport.top - ((viewport.height - row.height) / 2);
     }
   }, [open, landmarkName]);
 
@@ -51,7 +51,7 @@ export default function OsaiPostNavigation({ navigation, open, onClose }: {
     onClose();
 
     navigate(location => {
-      const search = new URLSearchParams(location.search);
+      const search = new URLSearchParams(location.location.search);
       search.delete('commentId');
       return { search: search.toString(), hash: anchor ? `#${anchor}` : '' };
     }, { skipRouter: true });
@@ -74,8 +74,7 @@ export default function OsaiPostNavigation({ navigation, open, onClose }: {
       <ol className={styles.outline} ref={outline}>
         <li className={styles.row} data-passed={position > 0 || inComments}>
           <a className={styles.section} href="#" aria-current={!position && !inComments ? 'location' : undefined} onClick={event => jump(event)}>
-            <span className={styles.top} aria-hidden="true"><ArrowUpIcon /></span>
-            Top
+            <span className={styles.top} aria-hidden="true"><ArrowUpIcon /></span>Top
           </a>
         </li>
         {sections.map(({ anchor, title }, index) => <li className={styles.row} key={anchor} data-passed={inComments || index + 1 < position}>
