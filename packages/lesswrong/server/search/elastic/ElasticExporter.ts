@@ -16,7 +16,7 @@ import TagsRepo from "../../repos/TagsRepo";
 import UsersRepo from "../../repos/UsersRepo";
 import { getCollection } from "../../collections/allCollections";
 
-const HTML_FIELDS = [
+export const HTML_FIELDS = [
   "body",
   "bio",
   "howOthersCanHelpMe",

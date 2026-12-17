@@ -266,7 +266,7 @@ class UsersRepo extends AbstractRepo<"Users"> {
     `, [userId, afKarmaChange]);
   }
 
-  private getSearchDocumentQuery(): string {
+  getSearchDocumentQuery(): string {
     return `
       SELECT
         u."_id",

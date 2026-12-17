@@ -10,8 +10,7 @@ beforeEach(() => {
 
 describe("ElasticService", () => {
   it("Can parse facet, numeric, and exists filters", () => {
-    const service = new ElasticService();
-    const result = service.parseFilters(
+    const result = ElasticService.parseFilters(
       [
         ["a:true"],
         ["b:false"],
