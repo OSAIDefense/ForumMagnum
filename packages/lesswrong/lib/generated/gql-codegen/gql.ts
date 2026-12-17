@@ -287,6 +287,7 @@ type Documents = {
     "\n  query TypoSuggestionHoverQuery($suggestionId: String) {\n    typoSuggestion(selector: { _id: $suggestionId }) {\n      result {\n        ...TypoSuggestionsDefaultFragment\n      }\n    }\n  }\n": typeof types.TypoSuggestionHoverQueryDocument,
     "\n  mutation acceptTypoSuggestionFromHover($suggestionId: String!, $mode: TypoAcceptMode!) {\n    acceptTypoSuggestion(suggestionId: $suggestionId, mode: $mode) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n": typeof types.acceptTypoSuggestionFromHoverDocument,
     "\n  mutation rejectTypoSuggestionFromHover($suggestionId: String!) {\n    rejectTypoSuggestion(suggestionId: $suggestionId) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n": typeof types.rejectTypoSuggestionFromHoverDocument,
+    "\n  query OsaiAdminMembersQuery {\n    users(selector: { LWUsersAdmin: {} }, limit: 10000) {\n      results {\n        ...UsersAdminList\n      }\n    }\n  }\n": typeof types.OsaiAdminMembersQueryDocument,
     "\n  query multiUserAdminPaymentsPageQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {\n    users(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...UsersProfile\n      }\n      totalCount\n    }\n  }\n": typeof types.multiUserAdminPaymentsPageQueryDocument,
     "\n  mutation updateUserEditPaymentInfoPage($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersEdit\n      }\n    }\n  }\n": typeof types.updateUserEditPaymentInfoPageDocument,
     "\n  query AddToCalendarButton($documentId: String) {\n    post(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...PostsPlaintextDescription\n      }\n    }\n  }\n": typeof types.AddToCalendarButtonDocument,
@@ -922,6 +923,7 @@ type Documents = {
     "\n  fragment UsersCrosspostInfo on User {\n    _id\n    username\n    slug\n    fmCrosspostUserId\n  }\n": typeof types.UsersCrosspostInfoDoc,
     "\n  fragment SuggestAlignmentUser on User {\n    ...UsersMinimumInfo\n    afKarma\n    afPostCount\n    afCommentCount\n    reviewForAlignmentForumUserId\n    groups\n    afApplicationText\n    afSubmittedApplication\n  }\n": typeof types.SuggestAlignmentUserDoc,
     "\n  fragment UsersMergeSearchResult on User {\n    ...UsersMinimumInfo\n    email\n    emails\n    associatedOAuthServices\n  }\n": typeof types.UsersMergeSearchResultDoc,
+    "\n  fragment UsersAdminList on User {\n    _id\n    slug\n    username\n    displayName\n    email\n    createdAt\n    karma\n    postCount\n    commentCount\n    banned\n    deleted\n    needsReview\n  }\n": typeof types.UsersAdminListDoc,
     "\n  fragment TagRelVotes on Vote {\n    _id\n    userId\n    voteType\n    power\n    documentId\n    votedAt\n    isUnvote\n    tagRel {\n      ...WithVoteTagRel\n    }\n  }\n": typeof types.TagRelVotesDoc,
     "\n  fragment TagVotingActivity on Vote {\n    ...TagRelVotes\n    tagRel {\n      ...TagRelFragment\n    }\n  }\n": typeof types.TagVotingActivityDoc,
     "\n  fragment UserVotes on Vote {\n    _id\n    userId\n    voteType\n    power\n    cancelled\n    documentId\n    votedAt\n    isUnvote\n    collectionName\n  }\n": typeof types.UserVotesDoc,
@@ -1237,6 +1239,7 @@ const documents: Documents = {
     "\n  query TypoSuggestionHoverQuery($suggestionId: String) {\n    typoSuggestion(selector: { _id: $suggestionId }) {\n      result {\n        ...TypoSuggestionsDefaultFragment\n      }\n    }\n  }\n": types.TypoSuggestionHoverQueryDocument,
     "\n  mutation acceptTypoSuggestionFromHover($suggestionId: String!, $mode: TypoAcceptMode!) {\n    acceptTypoSuggestion(suggestionId: $suggestionId, mode: $mode) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n": types.acceptTypoSuggestionFromHoverDocument,
     "\n  mutation rejectTypoSuggestionFromHover($suggestionId: String!) {\n    rejectTypoSuggestion(suggestionId: $suggestionId) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n": types.rejectTypoSuggestionFromHoverDocument,
+    "\n  query OsaiAdminMembersQuery {\n    users(selector: { LWUsersAdmin: {} }, limit: 10000) {\n      results {\n        ...UsersAdminList\n      }\n    }\n  }\n": types.OsaiAdminMembersQueryDocument,
     "\n  query multiUserAdminPaymentsPageQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {\n    users(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...UsersProfile\n      }\n      totalCount\n    }\n  }\n": types.multiUserAdminPaymentsPageQueryDocument,
     "\n  mutation updateUserEditPaymentInfoPage($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersEdit\n      }\n    }\n  }\n": types.updateUserEditPaymentInfoPageDocument,
     "\n  query AddToCalendarButton($documentId: String) {\n    post(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...PostsPlaintextDescription\n      }\n    }\n  }\n": types.AddToCalendarButtonDocument,
@@ -1872,6 +1875,7 @@ const documents: Documents = {
     "\n  fragment UsersCrosspostInfo on User {\n    _id\n    username\n    slug\n    fmCrosspostUserId\n  }\n": types.UsersCrosspostInfoDoc,
     "\n  fragment SuggestAlignmentUser on User {\n    ...UsersMinimumInfo\n    afKarma\n    afPostCount\n    afCommentCount\n    reviewForAlignmentForumUserId\n    groups\n    afApplicationText\n    afSubmittedApplication\n  }\n": types.SuggestAlignmentUserDoc,
     "\n  fragment UsersMergeSearchResult on User {\n    ...UsersMinimumInfo\n    email\n    emails\n    associatedOAuthServices\n  }\n": types.UsersMergeSearchResultDoc,
+    "\n  fragment UsersAdminList on User {\n    _id\n    slug\n    username\n    displayName\n    email\n    createdAt\n    karma\n    postCount\n    commentCount\n    banned\n    deleted\n    needsReview\n  }\n": types.UsersAdminListDoc,
     "\n  fragment TagRelVotes on Vote {\n    _id\n    userId\n    voteType\n    power\n    documentId\n    votedAt\n    isUnvote\n    tagRel {\n      ...WithVoteTagRel\n    }\n  }\n": types.TagRelVotesDoc,
     "\n  fragment TagVotingActivity on Vote {\n    ...TagRelVotes\n    tagRel {\n      ...TagRelFragment\n    }\n  }\n": types.TagVotingActivityDoc,
     "\n  fragment UserVotes on Vote {\n    _id\n    userId\n    voteType\n    power\n    cancelled\n    documentId\n    votedAt\n    isUnvote\n    collectionName\n  }\n": types.UserVotesDoc,
@@ -3020,6 +3024,10 @@ export function gql(source: "\n  mutation acceptTypoSuggestionFromHover($suggest
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  mutation rejectTypoSuggestionFromHover($suggestionId: String!) {\n    rejectTypoSuggestion(suggestionId: $suggestionId) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n"): (typeof documents)["\n  mutation rejectTypoSuggestionFromHover($suggestionId: String!) {\n    rejectTypoSuggestion(suggestionId: $suggestionId) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query OsaiAdminMembersQuery {\n    users(selector: { LWUsersAdmin: {} }, limit: 10000) {\n      results {\n        ...UsersAdminList\n      }\n    }\n  }\n"): (typeof documents)["\n  query OsaiAdminMembersQuery {\n    users(selector: { LWUsersAdmin: {} }, limit: 10000) {\n      results {\n        ...UsersAdminList\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -5560,6 +5568,10 @@ export function gql(source: "\n  fragment SuggestAlignmentUser on User {\n    ..
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  fragment UsersMergeSearchResult on User {\n    ...UsersMinimumInfo\n    email\n    emails\n    associatedOAuthServices\n  }\n"): (typeof documents)["\n  fragment UsersMergeSearchResult on User {\n    ...UsersMinimumInfo\n    email\n    emails\n    associatedOAuthServices\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  fragment UsersAdminList on User {\n    _id\n    slug\n    username\n    displayName\n    email\n    createdAt\n    karma\n    postCount\n    commentCount\n    banned\n    deleted\n    needsReview\n  }\n"): (typeof documents)["\n  fragment UsersAdminList on User {\n    _id\n    slug\n    username\n    displayName\n    email\n    createdAt\n    karma\n    postCount\n    commentCount\n    banned\n    deleted\n    needsReview\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -638,3 +638,21 @@ export const UsersMergeSearchResult = gql(`
     associatedOAuthServices
   }
 `)
+
+// The member list at /admin/members (components/osai/OsaiAdminMembers.tsx).
+export const UsersAdminList = gql(`
+  fragment UsersAdminList on User {
+    _id
+    slug
+    username
+    displayName
+    email
+    createdAt
+    karma
+    postCount
+    commentCount
+    banned
+    deleted
+    needsReview
+  }
+`)
