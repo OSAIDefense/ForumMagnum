@@ -237,7 +237,7 @@ const SEND_BULK_MUTATION = gql(`
   }
 `);
 
-const SAMPLE_UNSUBSCRIBE_URL = "https://www.lesswrong.com/emailToken/EXAMPLE_TOKEN";
+const SAMPLE_UNSUBSCRIBE_URL = "/emailToken/EXAMPLE_TOKEN";
 const GOOGLE_DOC_EXPORT_FORMAT = "html";
 
 function renderPreviewHtml(html: string): string {
