@@ -26,7 +26,7 @@ import { KarmaChangeNotifier } from "../users/karmaChanges/KarmaChangeNotifier";
 import HeaderSubtitle from "@/components/common/HeaderSubtitle";
 import { Typography } from "@/components/common/Typography";
 import ForumIcon from "@/components/common/ForumIcon";
-import { isHomeRoute } from '@/lib/routeChecks';
+import { isHomeRoute, isPostsSingleRoute } from '@/lib/routeChecks';
 import NotificationsMenu from "../notifications/NotificationsMenu";
 import { IsLlmChatSidebarOpenContext } from './Layout';
 import { LLM_CHAT_SIDEBAR_WIDTH } from '../languageModels/llmChatSidebarWidth';
@@ -372,6 +372,7 @@ const Header = ({
   const currentUserId = useCurrentUserId();
   const isLoggedIn = !!currentUserId;
   const isOsai = siteThemeSetting.get(forumType) === 'osai';
+  const osaiMasthead = isOsai && isLoggedIn;
   const osaiHomeRail = useOsaiHomeRail();
   // The OSAI home rail shows from OSAI_RAIL_MIN_WIDTH, below LessWrong's sidebar breakpoint.
   const menuButtonHiddenClass = osaiHomeRail ? classes.hideRailUp : classes.hideLgUp;
@@ -383,6 +384,7 @@ const Header = ({
   const { captureEvent } = useTracking()
   const { notificationsOpened } = useUnreadNotifications();
   const { pathname, hash } = useLocation();
+  const osaiForumSection = osaiMasthead && (osaiHomeRail || isPostsSingleRoute(pathname));
   let headerStyle = { ...(backgroundColor ? { backgroundColor } : {}) };
 
   const toggleStandaloneNavigation = useToggleNavigationSidebar();
@@ -441,7 +443,7 @@ const Header = ({
     // is structured a little oddly because the hideSmDown/hideMdUp filters
     // cause a misalignment if they're in the wrong part of the tree.)
     <React.Fragment>
-      {toc?.sectionData?.sections
+      {!osaiMasthead && toc?.sectionData?.sections
         ? <>
             <div className={classes.hideSmDown}>
               <IconButton
@@ -551,7 +553,7 @@ const Header = ({
         <Headroom
           disableInlineStyles
           downTolerance={1} upTolerance={1}
-          height={(osaiHomeRail ? 60 : getHeaderHeight()) + (showFundraiserBanner ? FUNDRAISER_BANNER_HEIGHT : 0)}
+          height={(osaiMasthead ? 60 : getHeaderHeight()) + (showFundraiserBanner ? FUNDRAISER_BANNER_HEIGHT : 0)}
           className={classNames(classes.headroom, {
             [classes.headroomPinnedOpen]: searchOpen,
             [classes.reserveSpaceForLlmChatSidebar]: llmChatSidebarOpen && !unFixed,
@@ -562,10 +564,11 @@ const Header = ({
         >
           {showFundraiserBanner && <FundraiserBanner />}
           <header
-            data-osai-home-rail={osaiHomeRail || undefined}
+            data-osai-masthead={osaiMasthead || undefined}
+            data-osai-forum-section={osaiForumSection || undefined}
             className={classNames(
               classes.appBar,
-              osaiHomeRail && railStyles.masthead,
+              osaiMasthead && railStyles.masthead,
               useContrastText && classes.appBarDarkBackground,
               !isGrayBackground && classes.blackBackgroundAppBar,
             )}
