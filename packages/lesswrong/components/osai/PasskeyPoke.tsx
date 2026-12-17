@@ -73,6 +73,13 @@ const PasskeyPoke = () => {
     setBrowserSupported(browserSupportsWebAuthn());
   }, []);
 
+  // Before the checks below: once the cached current user says hidden, the confirmation must still show.
+  if (status === "added") {
+    return <SingleColumnSection>
+      <div className={classes.root}>Passkey added.</div>
+    </SingleColumnSection>;
+  }
+
   if (!passkeyLoginSetting.get(forumType) || !memberWithoutPasskey || !browserSupported || status === "dismissed") {
     return null;
   }
@@ -83,6 +90,9 @@ const PasskeyPoke = () => {
     try {
       await registerPasskey();
       setStatus("added");
+      // The server already set the flag. This updates the cached current user, so the card
+      // doesn't come back after a client-side navigation.
+      void updateCurrentUser({ hidePasskeyPoke: true });
     } catch (e) {
       setError(errorMessage(e));
       setStatus("idle");
@@ -93,12 +103,6 @@ const PasskeyPoke = () => {
     setStatus("dismissed");
     void updateCurrentUser({ hidePasskeyPoke: true });
   };
-
-  if (status === "added") {
-    return <SingleColumnSection>
-      <div className={classes.root}>Passkey added.</div>
-    </SingleColumnSection>;
-  }
 
   return <SingleColumnSection>
     <div className={classes.root}>

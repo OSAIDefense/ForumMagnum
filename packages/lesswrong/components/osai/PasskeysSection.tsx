@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useForumType } from '@/components/hooks/useForumType';
+import { useUpdateCurrentUser } from '@/components/hooks/useUpdateCurrentUser';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { passkeyLoginSetting } from '@/lib/instanceSettings';
 import { errorMessage, passkeyRequest, registerPasskey } from './passkeyRequest';
@@ -55,6 +56,7 @@ const PasskeysSection = () => {
   const [passkeys, setPasskeys] = useState<PasskeySummary[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const updateCurrentUser = useUpdateCurrentUser();
 
   const reload = useCallback(async () => {
     setPasskeys(await passkeyRequest<PasskeySummary[]>("", "GET"));
@@ -83,7 +85,12 @@ const PasskeysSection = () => {
     }
   };
 
-  const addPasskey = () => run(registerPasskey);
+  const addPasskey = () => run(async () => {
+    await registerPasskey();
+    // The server already set the flag. This updates the cached current user, so the home page
+    // card doesn't come back after a client-side navigation.
+    await updateCurrentUser({ hidePasskeyPoke: true });
+  });
 
   const removePasskey = (passkeyId: string) => run(async () => {
     await passkeyRequest("", "DELETE", { passkeyId });
