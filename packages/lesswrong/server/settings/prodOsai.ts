@@ -119,6 +119,9 @@ export const prodOsai = {
   osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
   // On once PASSKEY_RP_ID binds passkeys to a domain.
   passkeyLogin: !!process.env.PASSKEY_RP_ID,
+  // No new-member review: members are approved at signup, so their posts and
+  // comments show at once.
+  memberReview: false,
   // Absolute links to this forum open in place with post, tag and user
   // previews. LessWrong's domains are ordinary external links here.
   linkDomains: {

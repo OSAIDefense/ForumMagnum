@@ -345,6 +345,10 @@ export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('os
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
 // Passkey sign-in and the Passkeys list in account settings (server/osai/passkeys.ts).
 export const passkeyLoginSetting = new PublicInstanceSetting<boolean>('passkeyLogin', false, "optional");
+// Upstream's new-member review: until a moderator approves a member, their posts
+// and comments stay hidden or out of lists. Off, every member is approved at
+// signup by the admin team account (server/callbacks/userCallbackFunctions.tsx).
+export const memberReviewSetting = new PublicInstanceSetting<boolean>('memberReview', true, "optional");
 export const lessWrongCommunityContentSetting = new PublicInstanceSetting<boolean>('lessWrongCommunityContent', true, "optional");
 // Put every published post on the frontpage, unless its author unticks
 // "Moderators may promote to Frontpage" (lib/collections/posts/frontpageEveryPost.ts).
