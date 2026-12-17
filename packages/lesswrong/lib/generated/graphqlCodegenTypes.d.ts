@@ -5518,6 +5518,18 @@ type OAuthClient = {
   createdAt: Scalars['Date']['output'];
 };
 
+type OsaiAdminCounts = {
+  __typename?: 'OsaiAdminCounts';
+  comments: Scalars['Int']['output'];
+  members: Scalars['Int']['output'];
+  newComments: Scalars['Int']['output'];
+  newMembers: Scalars['Int']['output'];
+  newPosts: Scalars['Int']['output'];
+  openReports: Scalars['Int']['output'];
+  passkeys: Scalars['Int']['output'];
+  posts: Scalars['Int']['output'];
+};
+
 type PangramModel =
   | 'pangram3'
   | 'pangram4';
@@ -7851,6 +7863,7 @@ type Query = {
   narrationSelectableVoices: Array<NarrationVoice>;
   notification?: Maybe<SingleNotificationOutput>;
   notifications?: Maybe<MultiNotificationOutput>;
+  osaiAdminCounts: OsaiAdminCounts;
   petrov2024checkIfNuked?: Maybe<Scalars['Boolean']['output']>;
   petrovDayAction?: Maybe<SinglePetrovDayActionOutput>;
   petrovDayActions?: Maybe<MultiPetrovDayActionOutput>;
@@ -17796,6 +17809,16 @@ type rejectTypoSuggestionFromHoverMutationVariables = Exact<{
 
 
 type rejectTypoSuggestionFromHoverMutation = rejectTypoSuggestionFromHoverMutation_Mutation;
+
+type OsaiAdminCountsQueryQuery_osaiAdminCounts_OsaiAdminCounts = { __typename?: 'OsaiAdminCounts', members: number, newMembers: number, posts: number, newPosts: number, comments: number, newComments: number, openReports: number, passkeys: number };
+
+type OsaiAdminCountsQueryQuery_Query = { __typename?: 'Query', osaiAdminCounts: OsaiAdminCountsQueryQuery_osaiAdminCounts_OsaiAdminCounts };
+
+
+type OsaiAdminCountsQueryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+type OsaiAdminCountsQueryQuery = OsaiAdminCountsQueryQuery_Query;
 
 type OsaiAdminMembersQueryQuery_users_MultiUserOutput_results_User = (
   { __typename?: 'User' }

@@ -287,6 +287,7 @@ type Documents = {
     "\n  query TypoSuggestionHoverQuery($suggestionId: String) {\n    typoSuggestion(selector: { _id: $suggestionId }) {\n      result {\n        ...TypoSuggestionsDefaultFragment\n      }\n    }\n  }\n": typeof types.TypoSuggestionHoverQueryDocument,
     "\n  mutation acceptTypoSuggestionFromHover($suggestionId: String!, $mode: TypoAcceptMode!) {\n    acceptTypoSuggestion(suggestionId: $suggestionId, mode: $mode) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n": typeof types.acceptTypoSuggestionFromHoverDocument,
     "\n  mutation rejectTypoSuggestionFromHover($suggestionId: String!) {\n    rejectTypoSuggestion(suggestionId: $suggestionId) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n": typeof types.rejectTypoSuggestionFromHoverDocument,
+    "\n  query OsaiAdminCountsQuery {\n    osaiAdminCounts {\n      members\n      newMembers\n      posts\n      newPosts\n      comments\n      newComments\n      openReports\n      passkeys\n    }\n  }\n": typeof types.OsaiAdminCountsQueryDocument,
     "\n  query OsaiAdminMembersQuery {\n    users(selector: { LWUsersAdmin: {} }, limit: 10000) {\n      results {\n        ...UsersAdminList\n      }\n    }\n  }\n": typeof types.OsaiAdminMembersQueryDocument,
     "\n  query multiUserAdminPaymentsPageQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {\n    users(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...UsersProfile\n      }\n      totalCount\n    }\n  }\n": typeof types.multiUserAdminPaymentsPageQueryDocument,
     "\n  mutation updateUserEditPaymentInfoPage($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersEdit\n      }\n    }\n  }\n": typeof types.updateUserEditPaymentInfoPageDocument,
@@ -1239,6 +1240,7 @@ const documents: Documents = {
     "\n  query TypoSuggestionHoverQuery($suggestionId: String) {\n    typoSuggestion(selector: { _id: $suggestionId }) {\n      result {\n        ...TypoSuggestionsDefaultFragment\n      }\n    }\n  }\n": types.TypoSuggestionHoverQueryDocument,
     "\n  mutation acceptTypoSuggestionFromHover($suggestionId: String!, $mode: TypoAcceptMode!) {\n    acceptTypoSuggestion(suggestionId: $suggestionId, mode: $mode) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n": types.acceptTypoSuggestionFromHoverDocument,
     "\n  mutation rejectTypoSuggestionFromHover($suggestionId: String!) {\n    rejectTypoSuggestion(suggestionId: $suggestionId) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n": types.rejectTypoSuggestionFromHoverDocument,
+    "\n  query OsaiAdminCountsQuery {\n    osaiAdminCounts {\n      members\n      newMembers\n      posts\n      newPosts\n      comments\n      newComments\n      openReports\n      passkeys\n    }\n  }\n": types.OsaiAdminCountsQueryDocument,
     "\n  query OsaiAdminMembersQuery {\n    users(selector: { LWUsersAdmin: {} }, limit: 10000) {\n      results {\n        ...UsersAdminList\n      }\n    }\n  }\n": types.OsaiAdminMembersQueryDocument,
     "\n  query multiUserAdminPaymentsPageQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {\n    users(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...UsersProfile\n      }\n      totalCount\n    }\n  }\n": types.multiUserAdminPaymentsPageQueryDocument,
     "\n  mutation updateUserEditPaymentInfoPage($selector: SelectorInput!, $data: UpdateUserDataInput!) {\n    updateUser(selector: $selector, data: $data) {\n      data {\n        ...UsersEdit\n      }\n    }\n  }\n": types.updateUserEditPaymentInfoPageDocument,
@@ -3024,6 +3026,10 @@ export function gql(source: "\n  mutation acceptTypoSuggestionFromHover($suggest
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  mutation rejectTypoSuggestionFromHover($suggestionId: String!) {\n    rejectTypoSuggestion(suggestionId: $suggestionId) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n"): (typeof documents)["\n  mutation rejectTypoSuggestionFromHover($suggestionId: String!) {\n    rejectTypoSuggestion(suggestionId: $suggestionId) {\n      ...TypoSuggestionsDefaultFragment\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query OsaiAdminCountsQuery {\n    osaiAdminCounts {\n      members\n      newMembers\n      posts\n      newPosts\n      comments\n      newComments\n      openReports\n      passkeys\n    }\n  }\n"): (typeof documents)["\n  query OsaiAdminCountsQuery {\n    osaiAdminCounts {\n      members\n      newMembers\n      posts\n      newPosts\n      comments\n      newComments\n      openReports\n      passkeys\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
