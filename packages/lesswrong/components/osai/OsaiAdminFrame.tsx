@@ -46,6 +46,7 @@ export const osaiAdminSections: Array<{ title: string, links: AdminLink[] }> = [
   {
     title: "Email",
     links: [
+      { title: "Email members", to: "/admin/emailSender" },
       { title: "Sent email", to: "/debug/emailHistory" },
       { title: "Notification preview", to: "/debug/notificationEmailPreview" },
     ],
