@@ -1,14 +1,17 @@
 import { queryRequestSchema, type SearchOptions, type SearchQuery } from "@/lib/search/NativeSearchClient";
+import { isElasticEnabled } from "@/lib/instanceSettings";
 import ElasticService from "@/server/search/elastic/ElasticService";
+import PostgresSearchService from "@/server/search/postgres/PostgresSearchService";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import uniq from "lodash/uniq";
 import type { NextRequest } from "next/server";
 
+// Postgres answers search when Elasticsearch is off, as on OSAI.
 const getSearchService = (() => {
-  let searchService: ElasticService | null = null;
+  let searchService: ElasticService | PostgresSearchService | null = null;
   return () => {
     if (!searchService) {
-      searchService = new ElasticService();
+      searchService = isElasticEnabled() ? new ElasticService() : new PostgresSearchService();
     }
     return searchService;
   }

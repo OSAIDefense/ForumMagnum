@@ -52,6 +52,12 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
   `packages/lesswrong/server/callbacks/userCallbackFunctions.tsx`), so
   posts and comments show at once. The manual migration `approveAllMembers`
   approved the members who joined before.
+- Search with Elasticsearch off:
+  `packages/lesswrong/server/search/postgres/PostgresSearchService.ts`
+  answers `/api/search` from Postgres, with the same requests and results
+  as `ElasticService`, so the search page and the tag and user pickers work.
+  It searches the repos' search-document queries, so a word match scans the
+  tables; past a few thousand posts, add full-text indexes.
 - CI: `.github/workflows/osaiChecks.yaml` runs lint and typecheck. Upstream's
   three workflows are disabled in the repository's Actions settings, because
   they need LessWrong's secrets and one deploys LessWrong.

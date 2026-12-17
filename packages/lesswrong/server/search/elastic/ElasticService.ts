@@ -39,7 +39,7 @@ class ElasticService {
   async runQuery({indexName, params}: SearchQuery, options: SearchOptions): Promise<SearchResult> {
     const start = Date.now();
 
-    const {index, sorting} = this.sanitizeIndexName(indexName);
+    const {index, sorting} = ElasticService.sanitizeIndexName(indexName);
     const search = params.query ?? "";
     const hitsPerPage = params.hitsPerPage ?? 10;
     const page = params.page ?? 0;
@@ -65,7 +65,7 @@ class ElasticService {
             limit: hitsPerPage,
             preTag: params.highlightPreTag,
             postTag: params.highlightPostTag,
-            filters: this.parseFilters(params.facetFilters, params.numericFilters, params.existsFilters),
+            filters: ElasticService.parseFilters(params.facetFilters, params.numericFilters, params.existsFilters),
             coordinates: this.parseLatLng(params.aroundLatLng),
           })
       );
@@ -127,7 +127,7 @@ class ElasticService {
     };
   }
 
-  parseFilters(
+  static parseFilters(
     facetFilters?: string[][],
     numericFilters?: string[],
     existsFilters?: string[],
@@ -196,7 +196,7 @@ class ElasticService {
     return result;
   }
 
-  private parseFacetValue(value: string): boolean | string | null {
+  private static parseFacetValue(value: string): boolean | string | null {
     switch (value) {
     case "true":
       return true;
@@ -209,7 +209,7 @@ class ElasticService {
     }
   }
 
-  private parseNumericValue(value: string): number {
+  private static parseNumericValue(value: string): number {
     const parsed = parseInt(value);
     if (!Number.isSafeInteger(parsed)) {
       throw new Error("Invalid numeric value: " + value);
@@ -242,7 +242,7 @@ class ElasticService {
     return encodeURIComponent(data.join("&"));
   }
 
-  private sanitizeIndexName(indexName: string): SanitizedIndexName {
+  static sanitizeIndexName(indexName: string): SanitizedIndexName {
     const prefix = algoliaIndexPrefix;
     if (prefix) {
       indexName = indexName.replace(new RegExp(prefix, "g"), "");
