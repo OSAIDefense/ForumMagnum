@@ -44,12 +44,12 @@ A second profile (2026-12-21, 26 cold homepage requests on a preview, medians of
 | Node compiling chunk source, `wrapSafe` | 705 ms |
 | Reading chunk files, `readFileUtf8` and `readFileSync` | about 360 ms |
 | Garbage collection | 258 ms |
-| GraphQL, both schema builds | about 165 ms |
+| Self time inside the `graphql` package's chunks (not the whole schema build, which also runs code in other chunks) | about 165 ms |
 | Next.js page runtime | 164 ms |
 
-Native `require` of external packages goes through Vercel's file-system layer (`/opt/rust/nodejs.js`) and is a large share of the loading. Source maps (`process.setSourceMapsEnabled(true)` in `instrumentation.js`) don't show up in the profile.
+Native `require` of external packages goes through Vercel's file-system layer (`/opt/rust/nodejs.js`); its share is not quantified, because the profile's inclusive totals count recursive module loading more than once. Source maps (`process.setSourceMapsEnabled(true)` in `instrumentation.js`) don't show up: no `internal/source_map` frames among the top files.
 
-Tried and not worth it: importing `ssrApolloClient` in `sharedMetadata.ts` and `runQuery` in `server/spotlights/currentSpotlightCache.ts` only where used. In the build, the homepage entry then loads 31 server chunks (1.4 MB, 19 server files) up front instead of 41 (4.7 MB, 248 server files). But three A/B bursts of 30 cold requests showed no clear change in server CPU or TTFB (5455 vs 5475 ms CPU; 5290 vs 5320 ms; 5377 vs 5177 ms with the spotlight cache fresh). The RSC layer still loads the server code some other way.
+Tried and not worth it: importing `ssrApolloClient` in `sharedMetadata.ts` and `runQuery` in `server/spotlights/currentSpotlightCache.ts` only where used. In the build, the homepage entry then loads 31 server chunks (1.4 MB, 19 server files) up front instead of 41 (4.7 MB, 248 server files). But three A/B bursts of 30 cold requests showed no clear change in server CPU or TTFB (5455 vs 5475 ms CPU; 5290 vs 5320 ms; 5377 vs 5177 ms with the spotlight cache fresh). Why is not established: the profile above ran on master, not on this change. To find out, log at module evaluation of `createContexts.ts` and `initGraphQL.ts` on a preview of the change.
 
 #103 removed Sentry's share. Production has no `NEXT_PUBLIC_SENTRY_DSN`, but importing `@sentry/node` installs a module compile hook (`@sentry/node/build/cjs/index.js` requires `@sentry/server-runtime-injection/register`). Without a DSN the build now leaves Sentry out. CPU median of a cold homepage request fell from 7.2 s to 5.8 s. Setting a DSN (#20) brings the cost back.
 
