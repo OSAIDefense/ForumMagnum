@@ -3,6 +3,7 @@ import type { ParamMap } from '../../../../.next/types/routes';
 import { matchPath } from '../vendor/react-router/matchPath';
 import { routePatternToReactRouterPath } from '../routeChecks/routePatternFormat';
 import { STATUS_CODE_LOOPBACK_HEADER } from '../routeChecks/statusCodeLoopback';
+import { defaultThemeOptions } from '../../themes/themeNames';
 
 // Imported by middleware.ts; keep free of heavy or node-only dependencies.
 
@@ -14,14 +15,31 @@ const CACHED_POST_ROUTE_PREFIX = '/cache/posts';
 // first response, and the `_vercel_*` cookies are set by deployment protection
 // on preview deployments. Any other cookie (theme, timezone, login) changes the
 // rendered page.
-export const HTML_CACHE_ALLOWED_COOKIES: ReadonlySet<string> = new Set([
+const HTML_CACHE_ALLOWED_COOKIES: ReadonlySet<string> = new Set([
   'clientId',
   'clientIdUnset',
   // OSAI: no longer set or read (pages render in UTC), but still held by browsers.
   'timezone',
   '_vercel_jwt',
   '_vercel_sso_nonce',
+  // OSAI: written for every visitor on the first visit, but they don't change
+  // the server render, so returning visitors keep the caches (#110).
+  // Read only in the browser:
+  'cookie_preferences',
+  // Only picks the frontpage tab together with selected_frontpage_tab, which
+  // stays excluded:
+  'last_visited_frontpage',
+  // Only configures the Recombee tabs, which are off:
+  'admin_recombee_settings',
 ]);
+
+// OSAI: the theme provider also writes the theme cookie for every visitor.
+// Holding the default theme, it renders the same page as no cookie (#110).
+const DEFAULT_THEME_COOKIE_VALUE = JSON.stringify(defaultThemeOptions);
+
+export function isCacheNeutralCookie({ name, value }: { name: string, value: string }): boolean {
+  return HTML_CACHE_ALLOWED_COOKIES.has(name) || (name === 'theme' && value === DEFAULT_THEME_COOKIE_VALUE);
+}
 
 export function isSlackLinkExpander(userAgent: string | null): boolean {
   return !!userAgent?.startsWith("Slackbot-LinkExpanding");
@@ -70,6 +88,6 @@ export function getCacheablePostPagePath(request: NextRequest): ParsedPostPagePa
   if (request.nextUrl.search) return null;
   if (request.headers.get(STATUS_CODE_LOOPBACK_HEADER)) return null;
   if (isSlackLinkExpander(request.headers.get('user-agent'))) return null;
-  if (request.cookies.getAll().some((cookie) => !HTML_CACHE_ALLOWED_COOKIES.has(cookie.name))) return null;
+  if (!request.cookies.getAll().every(isCacheNeutralCookie)) return null;
   return parsedPath;
 }

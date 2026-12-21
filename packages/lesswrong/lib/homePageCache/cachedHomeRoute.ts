@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { HTML_CACHE_ALLOWED_COOKIES, isSlackLinkExpander } from '../postPageCache/cachedPostRoute';
+import { isCacheNeutralCookie, isSlackLinkExpander } from '../postPageCache/cachedPostRoute';
 import { STATUS_CODE_LOOPBACK_HEADER } from '../routeChecks/statusCodeLoopback';
 import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/is-bot';
 
@@ -35,5 +35,5 @@ export function isCacheableHomePageRequest(request: NextRequest): boolean {
   const userAgent = request.headers.get('user-agent');
   if (isSlackLinkExpander(userAgent)) return false;
   if (userAgent && HTML_LIMITED_BOT_UA_RE.test(userAgent)) return false;
-  return request.cookies.getAll().every((cookie) => HTML_CACHE_ALLOWED_COOKIES.has(cookie.name));
+  return request.cookies.getAll().every(isCacheNeutralCookie);
 }
