@@ -130,6 +130,8 @@ export const prodOsai = {
   ],
   // Only offered once the key that connects it to osaidefense.org is set.
   osaiUpdatesCheckbox: !!process.env.OSAI_FORMS_KEY,
+  // The server discards analytics events without an analytics database.
+  clientAnalyticsEvents: !!process.env.private_analytics_connectionString,
   // On once PASSKEY_RP_ID binds passkeys to a domain.
   passkeyLogin: !!process.env.PASSKEY_RP_ID,
   // No new-member review: members are approved at signup, so their posts and

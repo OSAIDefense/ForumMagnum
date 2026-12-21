@@ -10,6 +10,7 @@ import { FeedItemSourceType, FeedItemType, FeedType, UltraFeedAnalyticsContext }
 import type { RelevantTestGroupAllocation } from '@/components/common/sharedContexts';
 import { getShowAnalyticsDebug } from './analyticsDebugging';
 import { backgroundTask } from '@/server/utils/backgroundTask';
+import { clientAnalyticsEventsSetting, forumTypeSetting } from './instanceSettings';
 
 // clientContextVars: A dictionary of variables that will be added to every
 // analytics event sent from the client. Client-side only, filled in side-
@@ -476,6 +477,7 @@ const clientWriteEvents = async (events: AnyBecauseTodo[]) => {
 
   // Suppress Sentry error log spam from bots or very old browsers where navigator.sendBeacon is undefined.
   if (!navigator.sendBeacon) return;
+  if (!clientAnalyticsEventsSetting.get(forumTypeSetting.get())) return;
 
   navigator.sendBeacon("/analyticsEvent", dataBuffer);
 };
