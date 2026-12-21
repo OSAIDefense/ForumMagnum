@@ -36,6 +36,21 @@ Measured on previews with timers and a CPU profile (method in [Profile a cold st
 
 The schema is built twice because the server code loads as two module copies, probably one per Next.js server layer (seen in 28 of 30 new instances). Caching the schema on `globalThis` would let one layer run the other layer's resolvers and module state, so it was not done. See #111.
 
+A second profile (2026-12-21, 26 cold homepage requests on a preview, medians of self time in the 20 s after `register()`) shows that loading code, not running it, takes most of the CPU:
+
+| Where the CPU goes | Time |
+|---|---|
+| Turbopack runtime, `instantiateModule` | 780 ms |
+| Node compiling chunk source, `wrapSafe` | 705 ms |
+| Reading chunk files, `readFileUtf8` and `readFileSync` | about 360 ms |
+| Garbage collection | 258 ms |
+| GraphQL, both schema builds | about 165 ms |
+| Next.js page runtime | 164 ms |
+
+Native `require` of external packages goes through Vercel's file-system layer (`/opt/rust/nodejs.js`) and is a large share of the loading. Source maps (`process.setSourceMapsEnabled(true)` in `instrumentation.js`) don't show up in the profile.
+
+Tried and not worth it: importing `ssrApolloClient` in `sharedMetadata.ts` and `runQuery` in `server/spotlights/currentSpotlightCache.ts` only where used. In the build, the homepage entry then loads 31 server chunks (1.4 MB, 19 server files) up front instead of 41 (4.7 MB, 248 server files). But three A/B bursts of 30 cold requests showed no clear change in server CPU or TTFB (5455 vs 5475 ms CPU; 5290 vs 5320 ms; 5377 vs 5177 ms with the spotlight cache fresh). The RSC layer still loads the server code some other way.
+
 #103 removed Sentry's share. Production has no `NEXT_PUBLIC_SENTRY_DSN`, but importing `@sentry/node` installs a module compile hook (`@sentry/node/build/cjs/index.js` requires `@sentry/server-runtime-injection/register`). Without a DSN the build now leaves Sentry out. CPU median of a cold homepage request fell from 7.2 s to 5.8 s. Setting a DSN (#20) brings the cost back.
 
 ## Page caches
@@ -81,7 +96,7 @@ To turn a cache off, remove its variable in production and redeploy the newest p
 In rough order of value. Each item has an issue with the details.
 
 1. Let returning visitors use the caches (#110). The `theme` cookie is the main blocker: the server renders the visitor's theme, so the page differs per visitor. A likely design is to render the default theme on the server and apply the stored theme in the browser before first paint, with a small inline script; check how `ThemeContextProvider` reads the theme first. `cookie_preferences` (the consent banner's state) probably only matters in the browser and could join the allow-list. Forum type can come from `FORUM_TYPE`, since OSAI runs one forum.
-2. Shorten the cold start (#111). It still hits signed-in users, returning visitors and every first render after a deploy. Trim what `server/pageMetadata/sharedMetadata.ts` imports (1.6 s), and find out why the GraphQL schema is built twice (1.1 s).
+2. Shorten the cold start (#111). It still hits signed-in users, returning visitors and every first render after a deploy. Most of the CPU is loading and compiling code (see [Where the 6 s goes](#where-the-6-s-goes)), so the levers are loading less code per layer, or not starting cold: keeping an instance warm.
 3. Replace moment and moment-timezone with built-in `Intl` across the site (#118). Gains bundle size only if moment leaves completely; 137 files, mostly upstream.
 4. Identify the `OSAI-public-forum-sync/1` client that made 1,765 uncached requests in 15 h (#124).
 5. Decide on Sentry (#20). Setting a DSN brings back about 1.4 s of cold-start CPU.
