@@ -65,9 +65,9 @@ To turn a cache off, remove its variable in production and redeploy the newest p
 
 ## Database
 
-- Neon compute is 2 to 8 CU since 2026-12-13 (was 0.25 to 8).
-- Neon sets `max_connections = 450 × min(max_CU, 8 × min_CU)`, between 100 and 4,000. 0.25 to 8 CU gave about 901; 2 to 8 CU gives about 3,604. The app opens up to 25 connections per instance (`PG_MAX_CONNECTIONS`, default in `server/sqlConnection.ts`), so the limit was never close. The change was made on an overstated risk.
-- The 2 CU minimum is billed all day: the every-minute cron keeps the compute awake. 0.5 to 8 CU would still give about 1,800 connections. In the load test the database was not the bottleneck.
+- Neon compute is 0.5 to 4 CU as of 2026-12-21. The minimum was 2 CU from 2026-12-13 and 0.25 CU before that.
+- Neon sets `max_connections = 450 × min(max_CU, 8 × min_CU)`, between 100 and 4,000. 0.5 to 4 CU gives about 1,800. The app opens up to 25 connections per instance (`PG_MAX_CONNECTIONS`, default in `server/sqlConnection.ts`), so the limit is far off. The 2 CU minimum was set on an overstated risk.
+- The minimum is billed all day: the every-minute cron keeps the compute awake. At Neon Launch's $0.106 per CU-hour, 0.5 CU is about $39 a month against about $155 at 2 CU. In the load test the database was not the bottleneck.
 - `PG_URL` is the direct (unpooled) URL because the app takes session advisory locks, which Neon's transaction-mode pooler does not support.
 - Lowering `PG_MAX_CONNECTIONS` was considered and rejected: there is headroom, and a smaller pool makes requests on a busy instance wait for a connection.
 
@@ -83,9 +83,8 @@ In rough order of value. Each item has an issue with the details.
 1. Let returning visitors use the caches (#110). The `theme` cookie is the main blocker: the server renders the visitor's theme, so the page differs per visitor. A likely design is to render the default theme on the server and apply the stored theme in the browser before first paint, with a small inline script; check how `ThemeContextProvider` reads the theme first. `cookie_preferences` (the consent banner's state) probably only matters in the browser and could join the allow-list. Forum type can come from `FORUM_TYPE`, since OSAI runs one forum.
 2. Shorten the cold start (#111). It still hits signed-in users, returning visitors and every first render after a deploy. Trim what `server/pageMetadata/sharedMetadata.ts` imports (1.6 s), and find out why the GraphQL schema is built twice (1.1 s).
 3. Replace moment and moment-timezone with built-in `Intl` across the site (#118). Gains bundle size only if moment leaves completely; 137 files, mostly upstream.
-4. Lower the Neon minimum from 2 to 0.5 CU after the traffic peak (#28). Saves money; the database was never the bottleneck.
-5. Identify the `OSAI-public-forum-sync/1` client that made 1,765 uncached requests in 15 h (#124).
-6. Decide on Sentry (#20). Setting a DSN brings back about 1.4 s of cold-start CPU.
+4. Identify the `OSAI-public-forum-sync/1` client that made 1,765 uncached requests in 15 h (#124).
+5. Decide on Sentry (#20). Setting a DSN brings back about 1.4 s of cold-start CPU.
 
 Open questions, not yet worth an issue:
 
