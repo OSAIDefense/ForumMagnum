@@ -9,7 +9,18 @@
 //
 // SITE_URL is a bare host name, the same convention the mutations that read
 // it use.
-const siteHost = process.env.SITE_URL ?? "forum.osaidefense.org";
+const siteHost = readSiteHost();
+
+// `vercel env pull` writes the placeholder "[SENSITIVE]" for SITE_URL. Left
+// unchecked, it makes the site URL invalid, and scripts that save text lose
+// every link without an error (#74).
+function readSiteHost(): string {
+  const host = process.env.SITE_URL ?? "forum.osaidefense.org";
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) {
+    throw new Error(`SITE_URL must be a bare host name such as forum.osaidefense.org, not "${host}". If it came from \`vercel env pull\`, pass SITE_URL=forum.osaidefense.org on the command line.`);
+  }
+  return host;
+}
 
 export const prodOsai = {
   forumType: "LessWrong",
