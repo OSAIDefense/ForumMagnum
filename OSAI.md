@@ -58,6 +58,11 @@ LessWrong. This page is for whoever changes the fork or merges upstream into it.
   as `ElasticService`, so the search page and the tag and user pickers work.
   It searches the repos' search-document queries, so a word match scans the
   tables; past a few thousand posts, add full-text indexes.
+- Terms and privacy: `/terms` and `/privacy` are posts by the OSAIDefense
+  account (`termsPostId`, `privacyPostId` in `prodOsai.ts`). The privacy
+  policy promises that sign-in records and browser IDs are deleted after 12
+  months; `server/osai/signInRecordRetention.ts`, run from the midnight cron,
+  keeps that promise. Change both together.
 - CI: `.github/workflows/osaiChecks.yaml` runs lint and typecheck. Upstream's
   three workflows are disabled in the repository's Actions settings, because
   they need LessWrong's secrets and one deploys LessWrong.

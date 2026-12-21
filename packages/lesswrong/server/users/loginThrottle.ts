@@ -3,7 +3,7 @@ import { getSqlClientOrThrow } from "@/server/sql/sqlClient";
 
 // Failed logins are kept as LWEvents, so every serverless instance sees the
 // same count. The (name, createdAt) index keeps the lookup cheap.
-const FAILED_LOGIN_EVENT = "failedLogin";
+export const FAILED_LOGIN_EVENT = "failedLogin";
 const WINDOW_MINUTES = 15;
 const MAX_FAILURES = 10;
 

@@ -8,6 +8,7 @@ import { expiredRateLimitsReturnToReviewQueue } from '@/server/users/cron';
 import { updateScoreInactiveDocuments } from '@/server/votingCron';
 import { performanceMetricLoggingEnabled } from '@/lib/instanceSettings';
 import { maybeCreateSeasonalOpenThread } from '@/server/posts/seasonalOpenThreadCron';
+import { deleteOldSignInRecords } from '@/server/osai/signInRecordRetention';
 
 export async function GET(request: NextRequest) {
   const forumType = getForumTypeForRequest(request);
@@ -30,6 +31,8 @@ export async function GET(request: NextRequest) {
     // eslint-disable-next-line no-console
     console.log("// Seasonal open thread:", openThreadResult);
   }
+
+  await deleteOldSignInRecords();
 
   // This one's probably the longest-running, so do it last
   if (performanceMetricLoggingEnabled.get(forumType)) {
