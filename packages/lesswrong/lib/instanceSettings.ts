@@ -340,6 +340,9 @@ export const curatedSignupDefaultSetting = new PublicInstanceSetting<boolean>('c
 export const adminPowersToggleSetting = new PublicInstanceSetting<boolean>('adminPowersToggle', true, "optional");
 // Offer OSAI Defense's mailing list on the sign-up form (server/osaiUpdates.ts).
 export const osaiUpdatesCheckboxSetting = new PublicInstanceSetting<boolean>('osaiUpdatesCheckbox', false, "optional");
+// Send the browser's analytics events to /analyticsEvent. Off when there's no
+// analytics database to store them (server/analytics/postgresConnection.ts).
+export const clientAnalyticsEventsSetting = new PublicInstanceSetting<boolean>('clientAnalyticsEvents', true, "optional");
 // Sign-in providers shown on the login form. Each needs its oAuth.* server
 // credentials; an empty list hides the "continue with" block.
 export const oAuthLoginProvidersSetting = new PublicInstanceSetting<Array<"google" | "github">>('oAuthLoginProviders', ["google", "github"], "optional");
