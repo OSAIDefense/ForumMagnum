@@ -6,7 +6,7 @@
     "moduleResolution": "node",
     "paths": {
       "*": ["./*"],
-      "@/lib/generated/*": ["./packages/lesswrong/stubs/generated/*"],
+      "@/lib/generated/*": ["./packages/lesswrong/lib/generated/*", "./packages/lesswrong/stubs/generated/*"],
       "@/client/*": ["./packages/lesswrong/stubs/client/*"],
       "@/*": ["./packages/lesswrong/*"],
       "@lexical/react": ["./packages/lesswrong/lib/vendor/lexical-react"],
