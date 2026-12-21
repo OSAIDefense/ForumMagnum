@@ -11,11 +11,14 @@ const styles = defineStyles('SignupTermsNotice', (theme: ThemeType) => ({
   },
 }));
 
-/** Under the signup button: the terms and privacy policy a new member agrees to. */
+/**
+ * Below everything on the login form that creates an account: the signup
+ * button and the Google/GitHub links, which sign up new members from any view.
+ */
 const SignupTermsNotice = () => {
   const classes = useStyles(styles);
   return <div className={classes.root}>
-    By signing up, you agree to the <Link to="/terms">terms</Link> and the <Link to="/privacy">privacy policy</Link>.
+    By creating an account, you agree to the <Link to="/terms">terms</Link> and the <Link to="/privacy">privacy policy</Link>.
   </div>;
 };
 
