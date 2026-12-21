@@ -341,7 +341,6 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
         <SignupOsaiUpdates checked={osaiUpdates} onChange={setOsaiUpdates} />
       }
       <input type="submit" className={classes.submit} value={currentActionToButtonText[currentAction]} disabled={busy} />
-      {currentAction === "signup" && <SignupTermsNotice />}
       <div className={classes.options}>
         {currentAction !== "login" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("login")}>Log In</button>}
         {currentAction !== "signup" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("signup")}>Sign Up</button>}
@@ -355,6 +354,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
           )}
         </div>
       </>}
+      {(currentAction === "signup" || oAuthProviders.length > 0) && <SignupTermsNotice />}
       {currentAction === "login" && <PasskeyLoginButton onSuccess={loginSuccess} />}
       {displayedError && <div className={classes.error}>{displayedError}</div>}
     </form>
