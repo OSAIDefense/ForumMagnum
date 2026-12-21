@@ -8,6 +8,7 @@ import { getUserABTestKey } from '../../lib/abTestImpl';
 import { useClientId } from '../hooks/useClientId.ts';
 import { useLocation } from '../../lib/routeUtil';
 import SignupHumanCheck from '../osai/SignupHumanCheck';
+import SignupTermsNotice from '../osai/SignupTermsNotice';
 import ContentStyles from "../common/ContentStyles";
 import ReCaptcha from "../common/ReCaptcha";
 import SignupSubscribeToCurated, { SignupOsaiUpdates } from "./SignupSubscribeToCurated";
@@ -340,6 +341,7 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
         <SignupOsaiUpdates checked={osaiUpdates} onChange={setOsaiUpdates} />
       }
       <input type="submit" className={classes.submit} value={currentActionToButtonText[currentAction]} disabled={busy} />
+      {currentAction === "signup" && <SignupTermsNotice />}
       <div className={classes.options}>
         {currentAction !== "login" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("login")}>Log In</button>}
         {currentAction !== "signup" && <button type="button" className={classes.toggle} onClick={() => setCurrentAction("signup")}>Sign Up</button>}

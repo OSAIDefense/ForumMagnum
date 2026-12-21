@@ -81,9 +81,11 @@ export const prodOsai = {
   adminAccount: {
     _id: "vXCm7vgSf3GDaDWWT",
     username: "OSAIDefense",
-    email: "superphly+osai@gmail.com",
+    email: "info@osaidefense.org",
   },
-  // "Coming soon" placeholders until the real pages are written (#12).
+  // The /contact, /terms and /privacy pages: posts by the OSAIDefense account.
+  // Edit them in place. The privacy policy's 12-month retention is
+  // server/osai/signInRecordRetention.ts.
   contactPostId: "cYEQxat2obAdbwE9m",
   termsPostId: "DaHS7tzGMKv5HMAZ6",
   privacyPostId: "bp26TwyFcZqgfs4JF",
