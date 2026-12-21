@@ -84,6 +84,23 @@ problems. Read it before you change a dependency or bring in code from
 another project, such as `OSAIDefense/www`. Update it in the same pull
 request as the dependency change.
 
+## Scripts against production
+
+`vercel env pull` writes `"[SENSITIVE]"` for every sensitive variable,
+including `PG_URL` and `SITE_URL`. Pass both on the command line; real
+environment variables override `.env`:
+
+```
+url=$(rg -N '^DATABASE_URL_UNPOOLED=' .env | sed -E 's/^DATABASE_URL_UNPOOLED="?([^"]*)"?$/\1/')
+SITE_URL=forum.osaidefense.org PG_URL="$url" SKIP_VERCEL_CODE_PULL=1 npm run repl -- prod lw <file>
+```
+
+Without `SITE_URL`, the site URL is `https://[SENSITIVE]/`: every link in
+saved text fails to parse, so no pingbacks are made, and the script still
+exits 0. Edits made from the repl don't purge Vercel's page cache either;
+afterwards, run `vercel cache invalidate --tag post:<postId>`, or
+`--tag lwcache:all` for many pages.
+
 ## Merge upstream
 
 Merge about once a month, or sooner for a security fix.
