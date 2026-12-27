@@ -23,7 +23,7 @@
   }
 }
 
-.masthead[data-osai-home-rail] {
+.masthead[data-osai-masthead] {
   background: #0a1730;
   box-shadow: none;
   color: #fff;
@@ -74,7 +74,7 @@
   display: none;
 }
 
-.masthead :global(.OsaiHeader-links a:first-child) {
+.masthead[data-osai-forum-section] :global(.OsaiHeader-links a:first-child) {
   color: #fff;
 }
 
