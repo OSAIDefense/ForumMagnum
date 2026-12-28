@@ -1,4 +1,4 @@
-import jwt, { VerifyErrors } from "jsonwebtoken";
+import type { VerifyErrors } from "jsonwebtoken";
 
 import { InvalidPayloadError, MissingSecretError } from "./errors";
 
@@ -10,8 +10,9 @@ const getSecret = () => {
   return secret;
 }
 
-export const verifyToken = <T extends {}>(token: string, validator: (payload: unknown) => payload is T): Promise<T> =>
-  new Promise((resolve, reject) => {
+export const verifyToken = async <T extends {}>(token: string, validator: (payload: unknown) => payload is T): Promise<T> => {
+  const { default: jwt } = await import("jsonwebtoken");
+  return new Promise((resolve, reject) => {
     jwt.verify(token, getSecret(), (err: VerifyErrors | null, decoded?: T) => {
       if (decoded) {
         try {
@@ -28,3 +29,4 @@ export const verifyToken = <T extends {}>(token: string, validator: (payload: un
       }
     });
   });
+};

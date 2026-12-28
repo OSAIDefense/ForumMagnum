@@ -4,7 +4,6 @@ import { getCollaborativeEditorAccess, CollaborativeEditingAccessLevel } from '.
 import { getCKEditorDocumentId } from '../../lib/ckEditorUtils'
 import { userGetDisplayName } from '../../lib/collections/users/helpers';
 import { getCkEditorEnvironmentId, getCkEditorSecretKey } from './ckEditorServerConfig';
-import jwt from 'jsonwebtoken'
 import { randomId } from '../../lib/random';
 import { NextRequest, NextResponse } from 'next/server';
 import { captureException } from '@/lib/sentryWrapper';
@@ -96,6 +95,7 @@ export async function ckEditorTokenHandler(req: NextRequest) {
       },
     };
     
+    const { default: jwt } = await import('jsonwebtoken');
     const result = jwt.sign( payload, secretKey, { algorithm: 'HS256' } );
     
     return new Response(result, {
@@ -113,6 +113,7 @@ export async function ckEditorTokenHandler(req: NextRequest) {
       } : null,
     };
     
+    const { default: jwt } = await import('jsonwebtoken');
     const result = jwt.sign( payload, secretKey, { algorithm: 'HS256' } );
     
     return new Response(result, {

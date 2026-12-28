@@ -1,6 +1,5 @@
-import axios from 'axios';
 import cheerio, { type Element, type Cheerio, type CheerioAPI, type Node } from 'cheerio';
-import JSZip from 'jszip';
+import type JSZip from 'jszip';
 import path from 'node:path';
 import { convertImagesInHTML, uploadBufferToCloudinary } from '../scripts/convertImagesToCloudinary';
 import { extractTableOfContents } from '@/lib/tableOfContents';
@@ -54,6 +53,7 @@ function googleDocInlineZipImage($img: Cheerio<Element>, zipFile: JSZip, htmlFil
 }
 
 export async function getGoogleDocZipHtml(zipBuffer: Buffer): Promise<string> {
+  const { default: JSZip } = await import('jszip');
   const zip = await JSZip.loadAsync(zipBuffer);
   const htmlEntry = Object.values(zip.files).find((zipEntry) =>
     !zipEntry.dir && path.posix.extname(zipEntry.name).toLowerCase() === '.html'
@@ -100,6 +100,7 @@ async function googleDocGetImageBuffer(src: string): Promise<Buffer> {
     return googleDocParseDataUri(src);
   }
 
+  const { default: axios } = await import('axios');
   const response = await axios.get(src, { responseType: 'arraybuffer' });
   return Buffer.from(response.data, 'binary');
 }

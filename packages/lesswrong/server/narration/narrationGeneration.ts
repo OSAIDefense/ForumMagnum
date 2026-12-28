@@ -1,4 +1,3 @@
-import { put } from "@vercel/blob";
 import { loadByIds } from "@/lib/loaders";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { isCommentNarratable } from "@/lib/narration/narratableComments";
@@ -65,6 +64,7 @@ interface RecordingAlignmentKey {
 }
 
 export async function storeNarrationFile(pathname: string, body: string|Buffer, contentType: string): Promise<string> {
+  const { put } = await import("@vercel/blob");
   const { url } = await put(pathname, body, { access: "public", contentType, addRandomSuffix: true });
   return url;
 }
