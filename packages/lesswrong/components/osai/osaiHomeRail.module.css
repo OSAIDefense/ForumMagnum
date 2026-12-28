@@ -79,20 +79,21 @@
 }
 
 .shell {
+  composes: palette from "./osaiSurfaces.module.css";
   --rail-navy: #0a1730;
   --rail-text: #c4cfe3;
-  --rail-link: light-dark(#1749cc, #8fb0ff);
-  --rail-ink: light-dark(#0a1730, #f1f5ff);
-  --rail-dim: light-dark(#5b6370, #bcc9df);
-  --rail-line: light-dark(#dedede, #334259);
-  --rail-paper: light-dark(#fff, #11223f);
-  --rail-hover: light-dark(#fdfcf8, #172b4d);
+  --rail-link: var(--osai-link);
+  --rail-ink: var(--osai-ink);
+  --rail-dim: var(--osai-dim);
+  --rail-line: var(--osai-line);
+  --rail-paper: var(--osai-paper);
+  --rail-hover: var(--osai-hover);
   --rail-sans: "Public Sans Variable", "Public Sans", system-ui, sans-serif;
   --rail-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
   display: grid;
   grid-template-columns: 256px minmax(0, 1fr);
   min-height: calc(100dvh - var(--header-height));
-  background: light-dark(#f9f6ee, #0d1a31);
+  background: var(--osai-canvas);
   font-family: var(--rail-sans);
 }
 

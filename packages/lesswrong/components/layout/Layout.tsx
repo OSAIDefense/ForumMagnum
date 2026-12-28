@@ -12,6 +12,7 @@ import { ItemsReadContextWrapper } from '@/components/hooks/useRecordPostView';
 import { pBodyStyle } from '../../themes/stylePiping';
 import { googleTagManagerId, siteThemeSetting } from '@/lib/instanceSettings';
 import { osaiNavy } from '../osai/osaiColors';
+import osaiSurfaces from '../osai/osaiSurfaces.module.css';
 import { globalStyles } from '../../themes/globalStyles/globalStyles';
 import { excalidrawFontFaces } from '@/lib/lexical/excalidrawFontFaces';
 import { osaiFontFaces } from '../../themes/osaiTheme';
@@ -38,7 +39,7 @@ import CookieBanner from "@/components/common/CookieBanner/CookieBanner";
 import NavigationEventSender from '@/components/hooks/useOnNavigate';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
-import { isFullscreenRoute, isHomeRoute, isResearchRoute, isRouteWithLeftNavigationColumn, isStandaloneRoute } from '@/lib/routeChecks';
+import { isFullscreenRoute, isHomeRoute, isPostsSingleRoute, isResearchRoute, isRouteWithLeftNavigationColumn, isStandaloneRoute, pathnameMatchesRoutePath } from '@/lib/routeChecks';
 import { EditorCommandsContextProvider } from '@/components/editor/EditorCommandsContext';
 import { SHOW_LLM_CHAT_COOKIE } from '@/lib/cookies/cookies';
 import { SubtitlePortalProvider } from './SubtitlePortalContext';
@@ -378,8 +379,14 @@ function PageBackgroundWrapper({children}: {
   );
   const isSandboxedHomePage = isLW && isHomeRoute(pathname, forumType) && (!!query.theme || isHomeDesignActive);
 
+  const osaiInterior = siteThemeSetting.get(forumType) === 'osai'
+    && (isPostsSingleRoute(pathname) || ([
+      '/s/[_id]/p/[postId]', '/editPost', '/drafts', '/inbox', '/inbox/[conversationId]',
+      '/account', '/users/[slug]', '/users/[slug]/edit',
+    ] as const).some(route => pathnameMatchesRoutePath(pathname, route)));
+
   return <div id="wrapper" className={classNames(
-    "wrapper", classes.wrapper, {
+    "wrapper", classes.wrapper, osaiInterior && osaiSurfaces.interior, {
       'alignment-forum': isAF,
       [classes.fullscreen]: isFullscreenRoute(pathname),
       'home-design-active': isSandboxedHomePage,
