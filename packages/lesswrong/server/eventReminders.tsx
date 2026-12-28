@@ -5,13 +5,13 @@ import { postStatuses } from '../lib/collections/posts/constants';
 import { Users } from '../server/collections/users/collection';
 import { getUsersToNotifyAboutEvent } from './notificationCallbacks';
 import { wrapAndSendEmail } from './emails/renderEmail';
-import moment from '../lib/moment-timezone';
+import { addTime } from '@/lib/utils/dates';
 import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
 import { updatePost } from './collections/posts/mutations';
 import { EventTomorrowReminder } from './emailComponents/EventTomorrowReminder';
 
 export async function checkAndSendUpcomingEventEmails(forumType: ForumTypeString) {
-  const in24hours = moment(new Date()).add(24, 'hours').toDate();
+  const in24hours = addTime(new Date(), 24, 'hours');
   
   // Find events that:
   //  * Start in the next 24 hours

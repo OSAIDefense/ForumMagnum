@@ -2,7 +2,7 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { useCurrentTime } from '../../../lib/utils/timeUtil';
 import { commentIsHiddenPendingReview } from '../../../lib/collections/comments/helpers';
-import moment from 'moment';
+import { diffInUnit } from '@/lib/utils/dates';
 import CalendarDate from "../../common/CalendarDate";
 import MetaInfo from "../../common/MetaInfo";
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -26,8 +26,8 @@ const CommentBottomCaveats = ({comment}: {
   const blockedReplies = comment.repliesBlockedUntil && new Date(comment.repliesBlockedUntil) > now;
   
   // If replies are blocked for a duration >100y, just say "blocked" and don't mention an expiration date
-  const blockDurationYrs: number|null = blockedReplies
-    ? moment(comment.repliesBlockedUntil).diff(now, 'years')
+  const blockDurationYrs: number|null = blockedReplies && comment.repliesBlockedUntil
+    ? diffInUnit(comment.repliesBlockedUntil, now, 'years')
     : null;
   const blockIsForever = blockDurationYrs && blockDurationYrs>=100;
   

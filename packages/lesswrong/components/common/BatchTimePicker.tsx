@@ -1,5 +1,6 @@
 import React from 'react';
-import moment from '../../lib/moment-timezone';
+import { getTimeZoneName } from '@/lib/utils/dates';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { useTimezone } from './withTimezone';
 import { convertTimeOfWeekTimezone } from '../../lib/utils/timeUtil';
@@ -27,6 +28,7 @@ const BatchTimePicker = ({ mode, value, onChange, disabled = false }: {
   disabled?: boolean,
 }) => {
   const { timezone } = useTimezone();
+  const now = useCurrentTime();
   const valueLocal = convertTimeOfWeekTimezone(value.timeOfDayGMT, value.dayOfWeekGMT, "GMT", timezone);
   const { timeOfDay, dayOfWeek } = valueLocal;
   const applyChange = (change: TimeChange) => {
@@ -50,7 +52,7 @@ const BatchTimePicker = ({ mode, value, onChange, disabled = false }: {
           )
         }
       </Select>
-      {moment().tz(timezone).format("z")}
+      {getTimeZoneName(now, timezone)}
     </span>}
     
     { mode==="weekly" && <span>

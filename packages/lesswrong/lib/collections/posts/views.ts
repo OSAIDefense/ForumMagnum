@@ -1,4 +1,4 @@
-import moment from 'moment';
+import { subtractTime, toDate } from '@/lib/utils/dates';
 import { timeSeriesIndexExpr, TimeSeries } from './karmaInflation';
 import { getKarmaInflationSeries } from '@/server/karmaInflation/cache';
 import { classifyTagFilters, filterModeToAdditiveKarmaModifier, filterModeToMultiplicativeKarmaModifier, type FilterSettings } from '../../filterSettings';
@@ -228,10 +228,10 @@ async function defaultView(terms: PostsViewTerms, _: ApolloClient | undefined, c
     let postedAt: any = {};
 
     if (terms.after) {
-      postedAt.$gte = moment(terms.after).toDate();
+      postedAt.$gte = toDate(terms.after);
     }
     if (terms.before) {
-      postedAt.$lt = moment(terms.before).toDate();
+      postedAt.$lt = toDate(terms.before);
     }
 
     if (!isEmpty(postedAt) && !terms.timeField) {
@@ -245,7 +245,7 @@ async function defaultView(terms: PostsViewTerms, _: ApolloClient | undefined, c
     }
   }
   if (terms.curatedAfter) {
-    params.selector.curatedDate = {$gte: moment(terms.curatedAfter).toDate()}
+    params.selector.curatedDate = {$gte: toDate(terms.curatedAfter)}
   }
 
   // If we want only the exact postIds, remove all other selector fields. Access
@@ -830,8 +830,8 @@ function reviewRecentDiscussionThreadsList2019(terms: PostsViewTerms) {
 
 function globalEvents(terms: PostsViewTerms) {
   const timeSelector = {$or: [
-    {startTime: {$gt: moment().subtract(getEventBuffer().startBuffer).toDate()}},
-    {endTime: {$gt: moment().subtract(getEventBuffer().endBuffer).toDate()}}
+    {startTime: {$gt: subtractTime(new Date(), getEventBuffer().startBuffer, 'ms')}},
+    {endTime: {$gt: subtractTime(new Date(), getEventBuffer().endBuffer, 'ms')}}
   ]}
   
   let onlineEventSelector: {} = terms.onlineEvent ? {onlineEvent: true} : {}
@@ -871,8 +871,8 @@ function globalEvents(terms: PostsViewTerms) {
 
 function nearbyEvents(terms: PostsViewTerms) {
   const timeSelector = {$or: [
-    {startTime: {$gt: moment().subtract(getEventBuffer().startBuffer).toDate()}},
-    {endTime: {$gt: moment().subtract(getEventBuffer().endBuffer).toDate()}}
+    {startTime: {$gt: subtractTime(new Date(), getEventBuffer().startBuffer, 'ms')}},
+    {endTime: {$gt: subtractTime(new Date(), getEventBuffer().endBuffer, 'ms')}}
   ]}
   
   let onlineEventSelector: {} = terms.onlineEvent ? {onlineEvent: true} : {}
@@ -928,11 +928,11 @@ function nearbyEvents(terms: PostsViewTerms) {
 function events(terms: PostsViewTerms) {
   const timeSelector = {
     $or: [
-      { startTime: { $gt: moment().subtract(getEventBuffer().startBuffer, 'hours').toDate() } },
-      { endTime: { $gt: moment().subtract(getEventBuffer().endBuffer, 'hours').toDate() } },
+      { startTime: { $gt: subtractTime(new Date(), getEventBuffer().startBuffer, 'hours') } },
+      { endTime: { $gt: subtractTime(new Date(), getEventBuffer().endBuffer, 'hours') } },
     ],
   };
-  const twoMonthsAgo = moment().subtract(60, 'days').toDate();
+  const twoMonthsAgo = subtractTime(new Date(), 60, 'days');
   // make sure that, by default, events are not global
   let globalEventSelector: {} = terms.globalEvent ? {globalEvent: true} : {};
   if (terms.globalEvent === false) {
@@ -984,7 +984,7 @@ function eventsInTimeRange(terms: PostsViewTerms) {
 }
 
 function upcomingEvents(terms: PostsViewTerms) {
-  const timeCutoff = moment().subtract(getEventBuffer().startBuffer).toDate();
+  const timeCutoff = subtractTime(new Date(), getEventBuffer().startBuffer, 'ms');
   
   return {
     selector: {
@@ -1001,7 +1001,7 @@ function upcomingEvents(terms: PostsViewTerms) {
 }
 
 function pastEvents(terms: PostsViewTerms) {
-  const timeCutoff = moment().subtract(getEventBuffer().startBuffer).toDate();
+  const timeCutoff = subtractTime(new Date(), getEventBuffer().startBuffer, 'ms');
   
   return {
     selector: {
@@ -1294,8 +1294,8 @@ function frontpageReviewWidget(terms: PostsViewTerms) {
         {[`tagRelevance.${longformReviewTagId}`]: {$gte: 1}},
         {
           $and: [
-            {postedAt: {$gte: moment.utc(`${terms.reviewYear}-01-01`).toDate()}},
-            {postedAt: {$lt: moment.utc(`${terms.reviewYear+1}-01-01`).toDate()}},
+            {postedAt: {$gte: new Date(`${terms.reviewYear}-01-01T00:00:00Z`)}},
+            {postedAt: {$lt: new Date(`${terms.reviewYear+1}-01-01T00:00:00Z`)}},
             {positiveReviewVoteCount: { $gte: getPositiveVoteThreshold(terms.reviewPhase) }}
           ]
         }

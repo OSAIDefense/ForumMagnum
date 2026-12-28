@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMutation } from '@apollo/client/react';
-import moment from '@/lib/moment-timezone';
+import { formatDate } from '@/lib/utils/dates';
+import { useTimezone } from '@/components/common/withTimezone';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useMessages } from '@/components/common/withMessages';
 import { retryWhileSandboxWarming } from './sandboxWarming';
@@ -133,6 +134,7 @@ interface SandboxStatsFooterProps {
 
 export const SandboxStatsFooter = ({ conversationId }: SandboxStatsFooterProps) => {
   const classes = useStyles(styles);
+  const { timezone } = useTimezone();
   const { flash } = useMessages();
   const { data, refetch } = useQuery(SandboxStatsQuery, {
     variables: { conversationId },
@@ -172,7 +174,7 @@ export const SandboxStatsFooter = ({ conversationId }: SandboxStatsFooterProps) 
 
   if (!stats.running) {
     const since = stats.hibernatingSince
-      ? ` since ${moment(stats.hibernatingSince).format('MMM D, h:mm A')}`
+      ? ` since ${formatDate(stats.hibernatingSince, 'MMM D, h:mm A', timezone)}`
       : '';
     return (
       <div className={classes.root}>

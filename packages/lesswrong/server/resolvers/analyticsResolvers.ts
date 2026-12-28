@@ -6,7 +6,7 @@ import { canUserEditPostMetadata } from "../../lib/collections/posts/helpers";
 import { AnalyticsSeriesValue, MultiPostAnalyticsResult, PostAnalytics2Result } from "../../components/hooks/useAnalytics";
 import Posts from "../../server/collections/posts/collection";
 import { userIsAdminOrMod } from "../../lib/vulcan-users/permissions";
-import moment from "moment";
+import { addTime, minDate, startOf } from "@/lib/utils/dates";
 import groupBy from "lodash/groupBy";
 import { generateDateSeries } from "../../lib/helpers";
 import gql from "graphql-tag";
@@ -333,8 +333,8 @@ export const analyticsGraphQLQueries = {
     }
   
     // Round start date down to nearest day in UTC
-    const adjustedStartDate = startDate ? moment(new Date(startDate)).utc().startOf("day") : undefined;
-    const adjustedEndDate = moment(new Date(endDate)).utc().add(1, "days").startOf("day");
+    const adjustedStartDate = startDate ? startOf(new Date(startDate), "day", "UTC") : undefined;
+    const adjustedEndDate = startOf(addTime(new Date(endDate), 1, "days", "UTC"), "day", "UTC");
 
     const postSelector = {
       ...(userId && {$or: [{ userId: userId }, { coauthorUserIds: userId }]}),
@@ -356,23 +356,23 @@ export const analyticsGraphQLQueries = {
     const [viewRes, readRes, karmaRes, commentRes] = await Promise.all([
       context.repos.postViews.viewsByDate({
         postIds: queryPostIds,
-        startDate: adjustedStartDate?.toDate(),
-        endDate: adjustedEndDate.toDate(),
+        startDate: adjustedStartDate,
+        endDate: adjustedEndDate,
       }),
       context.repos.postViewTimes.readsByDate({
         postIds: queryPostIds,
-        startDate: adjustedStartDate?.toDate(),
-        endDate: adjustedEndDate.toDate(),
+        startDate: adjustedStartDate,
+        endDate: adjustedEndDate,
       }),
       context.repos.votes.getDocumentKarmaChangePerDay({
         documentIds: queryPostIds,
-        startDate: adjustedStartDate?.toDate(),
-        endDate: adjustedEndDate.toDate(),
+        startDate: adjustedStartDate,
+        endDate: adjustedEndDate,
       }),
       context.repos.comments.getCommentsPerDay({
         postIds: queryPostIds,
-        startDate: adjustedStartDate?.toDate(),
-        endDate: adjustedEndDate.toDate(),
+        startDate: adjustedStartDate,
+        endDate: adjustedEndDate,
       }),
     ]);
 
@@ -381,14 +381,13 @@ export const analyticsGraphQLQueries = {
     const commentsByDate = groupBy(commentRes, "window_start_key");
     const karmaByDate = groupBy(karmaRes, "window_start_key");
 
-    const lowestStartDate =
-      adjustedStartDate ??
-      moment.min(
-        moment.min(Object.keys(viewsByDate).map((date) => moment(date))),
-        moment.min(Object.keys(readsByDate).map((date) => moment(date))),
-        moment.min(Object.keys(commentsByDate).map((date) => moment(date))),
-        moment.min(Object.keys(karmaByDate).map((date) => moment(date)))
-      );
+    const allDates = [
+      ...Object.keys(viewsByDate),
+      ...Object.keys(readsByDate),
+      ...Object.keys(commentsByDate),
+      ...Object.keys(karmaByDate),
+    ].map((date) => new Date(date));
+    const lowestStartDate = adjustedStartDate ?? (allDates.length > 0 ? minDate(allDates) : new Date());
 
     const result = generateDateSeries(lowestStartDate, adjustedEndDate).map((date) => ({
       date: new Date(date),

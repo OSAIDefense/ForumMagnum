@@ -6,7 +6,7 @@ import { HybridRecombeeConfiguration, RecombeeConfiguration } from '../../lib/co
 import { AnalyticsContext, useOnMountTracking, useTracking } from '../../lib/analyticsEvents';
 import uniq from 'lodash/uniq';
 import { filterNonnull } from '../../lib/utils/typeGuardUtils';
-import moment from 'moment';
+import { subtractTime } from '@/lib/utils/dates';
 import { useCurrentUser } from '../common/withUser';
 import { aboutPostIdSetting, siteThemeSetting } from '@/lib/instanceSettings';
 import { IsRecommendationContext } from '../dropdowns/posts/PostActions';
@@ -148,9 +148,9 @@ const getQueryResults = (data: HomePostsQueryResult | undefined): HomePostsResul
 const isWithinLoadMoreWindow = (recGeneratedAt: Date) => {
   // Use 29 minutes instead of 30 as the cutoff for considering recommendations stale, just to have a bit of buffer.
   const loadMoreTtlMs = 1000 * 60 * 29;
-  const cutoff = moment().subtract(loadMoreTtlMs, 'ms');
+  const cutoff = subtractTime(new Date(), loadMoreTtlMs, 'ms');
 
-  return moment(recGeneratedAt).isAfter(cutoff);
+  return new Date(recGeneratedAt).getTime() > cutoff.getTime();
 };
 
 const getLoadMoreSettings = (resolverName: HomePostsResolver, results: HomePostsResult[], loadMoreCount: number): LoadMoreSettings => {

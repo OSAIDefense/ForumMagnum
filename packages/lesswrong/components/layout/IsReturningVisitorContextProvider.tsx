@@ -1,6 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { createContext, useEffect, useState } from 'react';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import { visitorGetsDynamicFrontpage } from '../../lib/betas';
 import { LAST_VISITED_FRONTPAGE_COOKIE } from '../../lib/cookies/cookies';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
@@ -16,7 +16,7 @@ export const IsReturningVisitorContextProvider = ({children}: {
 
   useEffect(() => {
     if (visitorGetsDynamicFrontpage(null, forumType)) {
-      setCookie(LAST_VISITED_FRONTPAGE_COOKIE, new Date().toISOString(), { path: "/", expires: moment().add(1, 'year').toDate() });
+      setCookie(LAST_VISITED_FRONTPAGE_COOKIE, new Date().toISOString(), { path: "/", expires: addTime(new Date(), 1, 'year') });
     }
   }, [setCookie, forumType])
 

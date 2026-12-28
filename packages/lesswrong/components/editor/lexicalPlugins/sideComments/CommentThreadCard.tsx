@@ -7,7 +7,8 @@ import { CommentsComposer, SuggestionStatusOrActions, acceptSuggestionThread, re
 import ForumIcon from '@/components/common/ForumIcon';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
-import moment from 'moment';
+import { formatRelative } from '@/lib/utils/timeFormat';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 
 const styles = defineStyles('CommentThreadCard', (theme: ThemeType) => ({
   root: {
@@ -124,6 +125,7 @@ export const CommentThreadCard = ({
 }) => {
   const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
+  const now = useCurrentTime();
   const isSuggestion = thread.threadType === 'suggestion';
 
   const summaryComment = isSuggestion
@@ -149,7 +151,7 @@ export const CommentThreadCard = ({
               <div className={classes.commentHeaderLeft}>
                 <span className={classes.commentAuthor}>{summaryComment.author}</span>
                 <span className={classes.commentTime}>
-                  {moment(summaryComment.timeStamp).fromNow()}
+                  {formatRelative(new Date(summaryComment.timeStamp), now)}
                 </span>
               </div>
               <div className={classes.threadActions} onClick={(e) => e.stopPropagation()}>
@@ -174,7 +176,7 @@ export const CommentThreadCard = ({
                   <div className={classes.commentHeaderLeft}>
                     <span className={classes.commentAuthor}>{comment.author}</span>
                     <span className={classes.commentTime}>
-                      {moment(comment.timeStamp).fromNow()}
+                      {formatRelative(new Date(comment.timeStamp), now)}
                     </span>
                   </div>
                   <button
@@ -193,7 +195,7 @@ export const CommentThreadCard = ({
                 <div className={classes.commentHeader}>
                   <span className={classes.commentAuthor}>{comment.author}</span>
                   <span className={classes.commentTime}>
-                    {moment(comment.timeStamp).fromNow()}
+                    {formatRelative(new Date(comment.timeStamp), now)}
                   </span>
                 </div>
               )}

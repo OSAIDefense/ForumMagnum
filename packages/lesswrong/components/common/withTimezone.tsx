@@ -9,8 +9,8 @@ const TimezoneContext = createContext<{
   timezoneIsKnown: boolean
 } | null>(null);
 
-// If we know the user's timezone, then timezone is that timezone (a string,
-// for use with moment-timezone, such as "America/New_York") and timezoneIsKnown is true;
+// If we know the user's timezone, then timezone is that timezone (an IANA
+// timezone string, such as "America/New_York") and timezoneIsKnown is true;
 // otherwise timezone is "GMT" and timezoneIsKnown is false.
 export const useTimezone = (): {
   timezone: string

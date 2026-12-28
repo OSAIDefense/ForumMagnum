@@ -20,7 +20,7 @@ import { postGetAbsolutePageUrl } from "@/lib/collections/posts/helpers";
 import { wrapAndSendEmail } from "../emails/renderEmail";
 import { subscriptionTypes } from "@/lib/collections/subscriptions/helpers";
 import { getAdminTeamAccount } from "../utils/adminTeamAccount";
-import moment from "moment";
+import { formatRelativeDuration } from "@/lib/utils/dates";
 import isEqual from "lodash/isEqual";
 import maxBy from "lodash/maxBy";
 import difference from "lodash/difference";
@@ -92,10 +92,7 @@ const utils = {
       const {nextEligible, rateLimitType:_} = rateLimit;
       if (nextEligible === null) throw new Error('Rate limit: You cannot comment until your restriction is lifted.');
       if (nextEligible > new Date()) {
-        // "fromNow" makes for a more human readable "how long till I can comment/post?".
-        // moment.relativeTimeThreshold ensures that it doesn't appreviate unhelpfully to "now"
-        moment.relativeTimeThreshold('ss', 0);
-        throw new Error(`Rate limit: You cannot comment for ${moment(nextEligible).fromNow(true)} (until ${nextEligible})`);
+        throw new Error(`Rate limit: You cannot comment for ${formatRelativeDuration(nextEligible)} (until ${nextEligible})`);
       }
     }
   },

@@ -5,7 +5,6 @@ import difference from 'lodash/difference';
 import groupBy from 'lodash/groupBy';
 import min from 'lodash/min';
 import { createNotifications } from './notificationCallbacksHelpers'
-import moment from 'moment';
 import type { DialogueMessageInfo } from '../components/posts/PostsPreviewTooltip/PostsPreviewTooltip';
 
 
@@ -51,7 +50,7 @@ async function notifyDialogueParticipantNewMessage(props: NotifyDialogueParticip
     return await sendSingleDialogueMessageNotification(props)
   }
 
-  const isLastNotificationUnread = moment(mostRecentNotification.createdAt).isAfter(lastNotificationCheckedAt)
+  const isLastNotificationUnread = !!lastNotificationCheckedAt && new Date(mostRecentNotification.createdAt).getTime() > new Date(lastNotificationCheckedAt).getTime()
 
   //most recent notification is a batch notifcation
   if (mostRecentNotification.type === 'newDialogueBatchMessages') {

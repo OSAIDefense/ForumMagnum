@@ -6,7 +6,7 @@ import classNames from 'classnames'
 import EmailIcon from '@/lib/vendor/@material-ui/icons/src/Email';
 import { useDialog } from '../../common/withDialog'
 import { useCurrentUser } from '../../common/withUser';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import { useTracking } from '../../../lib/analyticsEvents';
 import { Link } from '../../../lib/reactRouterWrapper';
 import { useCookiesWithConsent } from '../../hooks/useCookiesWithConsent';
@@ -89,7 +89,7 @@ const HomepageMapFilter = () => {
       }
     } else {
       setCookie( HIDE_MAP_COOKIE, "true", {
-        expires: moment().add(30, 'days').toDate(), 
+        expires: addTime(new Date(), 30, 'days'), 
         path: "/"
       });
       undoAction = () => {

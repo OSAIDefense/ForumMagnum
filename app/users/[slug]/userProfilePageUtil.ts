@@ -1,4 +1,4 @@
-import moment from "moment";
+import { formatDate, isSamePeriod } from "@/lib/utils/dates";
 import { truncate } from "@/lib/editor/ellipsize";
 
 // ── Constants ──
@@ -110,11 +110,11 @@ export function getListPostImageUrl(post: PostWithPreview): string | null {
 }
 
 export function formatReadableDate(date: Date | string): string {
-  const m = moment(new Date(date));
-  if (m.year() === moment().year()) {
-    return m.format("MMM D");
+  const d = new Date(date);
+  if (isSamePeriod(d, new Date(), "year", "UTC")) {
+    return formatDate(d, "MMM D", "UTC");
   }
-  return m.format("MMM D, YYYY");
+  return formatDate(d, "MMM D, YYYY", "UTC");
 }
 
 export function getCollapsedBioHtml(htmlBio: string, wordLimit=BIO_COLLAPSED_WORD_LIMIT): string {

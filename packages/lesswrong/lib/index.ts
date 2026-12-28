@@ -10,9 +10,6 @@ import './voting/votingSystems';
 import './voting/reactionsAndLikes';
 import './voting/namesAttachedReactions';
 
-//MomentJS configuration
-import '../components/momentjs';
-
 // Misc.
 import './helpers'
 

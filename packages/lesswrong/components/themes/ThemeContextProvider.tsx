@@ -4,7 +4,7 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React, { useState, useMemo, useEffect, useLayoutEffect, useContext } from 'react';
 import { getForumTheme } from '../../themes/forumTheme';
 import { abstractThemeToConcrete, getThemeOptions } from '../../themes/themeNames';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import { isEAForum } from '../../lib/instanceSettings';
 import { THEME_COOKIE } from '../../lib/cookies/cookies';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
@@ -38,7 +38,7 @@ export const ThemeContextProvider = ({children}: {
       if (stringify(themeOptions) !== themeCookie) {
         setCookie(THEME_COOKIE, stringify(themeOptions), {
           path: "/",
-          expires: moment().add(2, 'years').toDate(),
+          expires: addTime(new Date(), 2, 'years'),
         });
       }
     }

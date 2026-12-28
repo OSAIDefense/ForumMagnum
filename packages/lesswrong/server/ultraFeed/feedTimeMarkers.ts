@@ -1,4 +1,4 @@
-import moment from 'moment';
+import { formatDate, startOf } from '@/lib/utils/dates';
 import { randomId } from '@/lib/random';
 import { UltraFeedResolverType } from '@/components/ultraFeed/ultraFeedTypes';
 
@@ -72,18 +72,24 @@ function createMarkerEntry(
   bucketSizeHours?: number,
 ): UltraFeedResolverType {
   const adjustedDate = getAdjustedDate(referenceDate, timezoneOffset);
-  let startOfBlockUserTime: moment.Moment;
+  let startOfBlockUserTime: Date;
   
   if (type === 'day') {
-    startOfBlockUserTime = moment.utc(adjustedDate).startOf('day');
+    startOfBlockUserTime = startOf(adjustedDate, 'day', 'UTC');
   } else {
-    const startOfHour = moment.utc(adjustedDate).startOf('hour');
-    const hourBucket = Math.floor(startOfHour.hour() / (bucketSizeHours || 1));
-    startOfBlockUserTime = startOfHour.clone().hour(hourBucket * (bucketSizeHours || 1));
+    const startOfHour = startOf(adjustedDate, 'hour', 'UTC');
+    const bucketHours = bucketSizeHours || 1;
+    const hourBucket = Math.floor(startOfHour.getUTCHours() / bucketHours);
+    startOfBlockUserTime = new Date(Date.UTC(
+      startOfHour.getUTCFullYear(),
+      startOfHour.getUTCMonth(),
+      startOfHour.getUTCDate(),
+      hourBucket * bucketHours,
+    ));
   }
   
   // Convert back to UTC timestamp for the marker
-  const startOfBlockUtc = new Date(startOfBlockUserTime.valueOf() + (timezoneOffset * 60 * 1000));
+  const startOfBlockUtc = new Date(startOfBlockUserTime.getTime() + (timezoneOffset * 60 * 1000));
 
   return {
     type: 'feedMarker',
@@ -102,12 +108,12 @@ function getAdjustedDate(date: Date, timezoneOffset: number): Date {
 
 function getDayKey(date: Date, timezoneOffset: number) {
   const adjustedDate = getAdjustedDate(date, timezoneOffset);
-  return moment.utc(adjustedDate).format('YYYY-MM-DD');
+  return formatDate(adjustedDate, 'YYYY-MM-DD', 'UTC');
 }
 
 function getBucketKey(date: Date, timezoneOffset: number, bucketSizeHours: number) {
   const adjustedDate = getAdjustedDate(date, timezoneOffset);
-  const rounded = moment.utc(adjustedDate).startOf('hour');
-  const hourBucket = Math.floor(rounded.hour() / bucketSizeHours);
-  return `${rounded.format('YYYY-MM-DD')}-${hourBucket}`;
+  const rounded = startOf(adjustedDate, 'hour', 'UTC');
+  const hourBucket = Math.floor(rounded.getUTCHours() / bucketSizeHours);
+  return `${formatDate(rounded, 'YYYY-MM-DD', 'UTC')}-${hourBucket}`;
 }

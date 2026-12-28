@@ -1,6 +1,5 @@
 import { accessFilterMultiple } from "@/lib/utils/schemaUtils";
 import { getPostMarketInfo } from "@/lib/collections/posts/annualReviewMarkets";
-import moment from "moment";
 import gql from "graphql-tag";
 
 export const reviewPredictionGraphQLTypeDefs = gql`
@@ -10,8 +9,8 @@ export const reviewPredictionGraphQLTypeDefs = gql`
 `;
 
 async function fetchCandidatePosts(year: number, context: ResolverContext): Promise<DbPost[]> {
-  const start = moment.utc(`${year}-01-01`).toDate();
-  const end = moment.utc(`${year + 1}-01-01`).toDate();
+  const start = new Date(`${year}-01-01T00:00:00Z`);
+  const end = new Date(`${year + 1}-01-01T00:00:00Z`);
   return context.Posts.find({
     postedAt: { $gte: start, $lt: end },
     status: 2,

@@ -13,7 +13,7 @@ import { ModeratorActions } from '../server/collections/moderatorActions/collect
 import { RECEIVED_VOTING_PATTERN_WARNING, POTENTIAL_TARGETED_DOWNVOTING, VOTING_DISABLED } from "@/lib/collections/moderatorActions/constants";
 import { loadByIds } from '../lib/loaders';
 import { filterNonnull } from '../lib/utils/typeGuardUtils';
-import moment from 'moment';
+import { subtractTime } from '@/lib/utils/dates';
 import sumBy from 'lodash/sumBy'
 import uniq from 'lodash/uniq';
 import keyBy from 'lodash/keyBy';
@@ -560,7 +560,7 @@ const checkVotingRateLimits = async ({ document, collection, voteType, user, con
   
   // Retrieve all non-cancelled votes cast by this user that were either cast
   // in the past 24 hours, or are on comments on the same post as this one
-  const oneDayAgo = moment().subtract(1, 'days').toDate();
+  const oneDayAgo = subtractTime(new Date(), 1, 'days');
   const postId = (document as any)?.postId ?? null;
   const [votesInLastDay, votesOnCommentsOnThisPost, postWithCommentCount] = await Promise.all([
     Votes.find({

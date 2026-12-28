@@ -2,7 +2,8 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useMemo, useState } from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { useCurrentTime } from '../../lib/utils/timeUtil';
-import moment from 'moment';
+import { formatCalendarDate, subtractTime } from '@/lib/utils/dates';
+import { useTimezone } from '../common/withTimezone';
 import { userIsAllowedToComment } from '../../lib/collections/users/helpers';
 import { Menu } from '@/components/widgets/Menu';
 import { useCurrentUser } from '../common/withUser';
@@ -305,6 +306,7 @@ function CommentsListSectionTitle({
     ? comments.filter(comment => new Date(comment.postedAt).getTime() > new Date(highlightDate).getTime()).length
     : 0;
   const now = useCurrentTime();
+  const { timezone } = useTimezone();
 
   const [anchorEl,setAnchorEl] = useState<HTMLElement|null>(null);
 
@@ -322,7 +324,7 @@ function CommentsListSectionTitle({
   }
 
 
-  const suggestedHighlightDates = [moment(now).subtract(1, 'day'), moment(now).subtract(1, 'week'), moment(now).subtract(1, 'month'), moment(now).subtract(1, 'year')]
+  const suggestedHighlightDates = [subtractTime(now, 1, 'day', timezone), subtractTime(now, 1, 'week', timezone), subtractTime(now, 1, 'month', timezone), subtractTime(now, 1, 'year', timezone)]
   let commentSortNode = (commentCount < totalComments) ?
     <span>
       Rendering {commentCount}/{totalComments} comments, sorted by <CommentsViews post={post} setRestoreScrollPos={setRestoreScrollPos} />
@@ -364,8 +366,8 @@ function CommentsListSectionTitle({
           clickCallback={handleDateChange}/>}
         <SimpleDivider />
         {suggestedHighlightDates.map(date => {
-          return <MenuItem key={date.toString()} onClick={() => handleDateChange(date.toDate())}>
-            {date.calendar().toString()}
+          return <MenuItem key={date.toISOString()} onClick={() => handleDateChange(date)}>
+            {formatCalendarDate(date, now, timezone)}
           </MenuItem>
         })}
       </Menu>

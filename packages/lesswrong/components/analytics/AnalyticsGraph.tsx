@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { TooltipProps } from "recharts";
 import { useThemeColor } from "../themes/useTheme";
-import moment from "moment";
+import { endOf, formatDate, startOf, subtractTime } from "@/lib/utils/dates";
 import { AnalyticsField, analyticsFieldsList, useAnalyticsSeries } from "../hooks/useAnalytics";
 import startCase from "lodash/startCase";
 import Checkbox, { CheckboxProps } from "@/lib/vendor/@material-ui/core/src/Checkbox/Checkbox";
@@ -195,28 +195,28 @@ const startEndDateFromOption = (now: Date, option: string) => {
   switch (option) {
     case dateOptions.last7Days.value:
       return {
-        startDate: moment(now).utc().subtract(7, "days").startOf("day").toDate(),
-        endDate: moment(now).utc().endOf("day").toDate(),
+        startDate: startOf(subtractTime(now, 7, "days", "UTC"), "day", "UTC"),
+        endDate: endOf(now, "day", "UTC"),
       };
     case dateOptions.last30Days.value:
       return {
-        startDate: moment(now).utc().subtract(30, "days").startOf("day").toDate(),
-        endDate: moment(now).utc().endOf("day").toDate(),
+        startDate: startOf(subtractTime(now, 30, "days", "UTC"), "day", "UTC"),
+        endDate: endOf(now, "day", "UTC"),
       };
     case dateOptions.last90Days.value:
       return {
-        startDate: moment(now).utc().subtract(90, "days").startOf("day").toDate(),
-        endDate: moment(now).utc().endOf("day").toDate(),
+        startDate: startOf(subtractTime(now, 90, "days", "UTC"), "day", "UTC"),
+        endDate: endOf(now, "day", "UTC"),
       };
     case dateOptions.allTime.value:
       return {
         startDate: null,
-        endDate: moment(now).utc().endOf("day").toDate(),
+        endDate: endOf(now, "day", "UTC"),
       };
     default:
       return {
-        startDate: moment(now).utc().subtract(90, "days").startOf("day").toDate(),
-        endDate: moment(now).utc().endOf("day").toDate(),
+        startDate: startOf(subtractTime(now, 90, "days", "UTC"), "day", "UTC"),
+        endDate: endOf(now, "day", "UTC"),
       };
   }
 }
@@ -333,7 +333,7 @@ export const AnalyticsGraph = ({
 
     return (
       <div className={classes.tooltip}>
-        <p className={classes.date}>{moment(date).format("MMM DD YYYY")}</p>
+        <p className={classes.date}>{formatDate(date, "MMM DD YYYY", "UTC")}</p>
         {displayFields.map((field) => (
           <p key={field} className={classes.tooltipLabel}>
             {`${startCase(field)}: ${payload[0].payload[field].toLocaleString()}`}
@@ -418,7 +418,7 @@ export const AnalyticsGraph = ({
           <XAxis
             dataKey="date"
             interval={Math.floor(dataSeriesToDisplay.length / 5)}
-            tickFormatter={(v: Date) => moment(v).format("MMM DD")}
+            tickFormatter={(v: Date) => formatDate(v, "MMM DD", "UTC")}
           />
           <YAxis width={yAxisWidth} tickFormatter={(v: number) => v.toLocaleString()} />
           <CartesianGrid strokeDasharray="3 3" />

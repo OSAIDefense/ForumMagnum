@@ -4,7 +4,7 @@ import { useTracking } from "../../lib/analyticsEvents";
 import { useCookiesWithConsent } from "./useCookiesWithConsent";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import moment from "moment";
+import { addTime } from "@/lib/utils/dates";
 
 export type ExpandedFrontpageSections = NonNullable<DbUser["expandedFrontpageSections"]>;
 export type ExpandedFrontpageSection = keyof ExpandedFrontpageSections;
@@ -86,7 +86,7 @@ export const useExpandedFrontpageSection = ({
   const saveToCookie = useCallback((value: boolean) => {
     if (cookieName) {
       setCookie(cookieName, String(value), {
-        expires: moment().add(10, "years").toDate(),
+        expires: addTime(new Date(), 10, "years"),
       });
     }
   }, [setCookie, cookieName]);

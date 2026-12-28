@@ -8,7 +8,7 @@ import CurationEmailsRepo from "../repos/CurationEmailsRepo";
 import UsersRepo from "../repos/UsersRepo";
 
 import chunk from "lodash/chunk";
-import moment from "moment";
+import { subtractTime } from "@/lib/utils/dates";
 import { PostsEmail } from "../emailComponents/PostsEmail";
 import { executePromiseQueue } from "@/lib/utils/asyncUtils";
 import { backgroundTask } from "../utils/backgroundTask";
@@ -93,8 +93,8 @@ export async function hydrateCurationEmailsQueue(postId: string) {
 }
 
 function isWithinSanityCheckPeriod(post: DbPost) {
-  const twentyMinutesAgo = moment().subtract(20, 'minutes');
-  return moment(post.curatedDate).isAfter(twentyMinutesAgo);
+  const twentyMinutesAgo = subtractTime(new Date(), 20, 'minutes');
+  return !!post.curatedDate && new Date(post.curatedDate).getTime() > twentyMinutesAgo.getTime();
 }
 
 export async function sendCurationEmails() {

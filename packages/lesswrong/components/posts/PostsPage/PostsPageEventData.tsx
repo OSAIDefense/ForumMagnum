@@ -10,7 +10,7 @@ import ClockIcon from '@/lib/vendor/@material-ui/icons/src/AccessTime';
 import LocationIcon from '@/lib/vendor/@material-ui/icons/src/LocationOn'
 import MailIcon from '@/lib/vendor/@material-ui/icons/src/MailOutline'
 import LocalActivityIcon from '@/lib/vendor/@material-ui/icons/src/LocalActivity';
-import moment from '../../../lib/moment-timezone';
+import { addTime, isAfterPeriod, isBeforePeriod, subtractTime } from '@/lib/utils/dates';
 import React from 'react'
 import { useTracking } from '../../../lib/analyticsEvents';
 import { useCurrentTime } from '../../../lib/utils/timeUtil';
@@ -105,7 +105,7 @@ const PostsPageEventData = ({post}: {
   post: PostsList,
 }) => {
   const classes = useStyles(styles);
-  const now = moment(useCurrentTime())
+  const now = useCurrentTime();
   const {captureEvent} = useTracking()
   
   const { location, contactInfo, onlineEvent, eventRegistrationLink, joinEventLink, eventType } = post
@@ -144,12 +144,12 @@ const PostsPageEventData = ({post}: {
   </div>
   
   // determine if it's currently before, during, or after the event
-  const inTenMinutes = now.add(10, 'minutes')
-  const beforeEvent = post.startTime && moment(post.startTime).isAfter(inTenMinutes)
+  const inTenMinutes = addTime(now, 10, 'minutes')
+  const beforeEvent = post.startTime && isAfterPeriod(post.startTime, inTenMinutes)
   
-  const twoHoursAgo = now.subtract(2, 'hours')
-  const afterEvent = (post.endTime && moment(post.endTime).isBefore(now)) ||
-    (!post.endTime && post.startTime && moment(post.startTime).isBefore(twoHoursAgo))
+  const twoHoursAgo = subtractTime(now, 2, 'hours')
+  const afterEvent = (post.endTime && isBeforePeriod(post.endTime, now)) ||
+    (!post.endTime && post.startTime && isBeforePeriod(post.startTime, twoHoursAgo))
 
   const duringEvent = post.startTime && !beforeEvent && !afterEvent
 

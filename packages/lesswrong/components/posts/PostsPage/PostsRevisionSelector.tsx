@@ -1,7 +1,10 @@
 import React, { useState, useCallback } from 'react'
 import HistoryIcon from '@/lib/vendor/@material-ui/icons/src/History';
 import { Menu } from '@/components/widgets/Menu';
-import moment from '../../../lib/moment-timezone';
+import { formatDate } from '@/lib/utils/dates';
+import { formatRelative } from '@/lib/utils/timeFormat';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
+import { useTimezone } from '@/components/common/withTimezone';
 import { TooltipSpan } from '@/components/common/FMTooltip';
 import PostsRevisionsList from "./PostsRevisionsList";
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -25,6 +28,8 @@ const PostsRevisionSelector = ({ post, format }: {
   format: string,
 }) => {
   const classes = useStyles(styles);
+  const { timezone } = useTimezone();
+  const now = useCurrentTime();
   const [anchorEl, setAnchorEl] = useState<HTMLElement|null>(null);
   
   const openMenu = useCallback((event: React.MouseEvent<HTMLElement>) => {
@@ -35,15 +40,15 @@ const PostsRevisionSelector = ({ post, format }: {
   }, [setAnchorEl]);
   const tooltip = anchorEl ? null : <span>
     This post has major past revisions. Click to view. <br/>
-    <em>Originally published: {moment(new Date(post.postedAt)).format("LLL z")}</em>
+    <em>Originally published: {formatDate(post.postedAt, "LLL z", timezone)}</em>
   </span>
   return <React.Fragment>
     <TooltipSpan title={tooltip}>
       <span onClick={openMenu} className={classes.button}>
         <HistoryIcon className={classes.icon}/>
         <span>{ format ? 
-          moment(new Date(post.postedAt)).format(format) :
-          moment(new Date(post.postedAt)).fromNow()
+          formatDate(post.postedAt, format, timezone) :
+          formatRelative(post.postedAt, now)
         }</span>
       </span>
     </TooltipSpan>

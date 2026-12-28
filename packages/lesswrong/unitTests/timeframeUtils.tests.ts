@@ -1,11 +1,8 @@
 import { getDateRange } from '../components/posts/timeframeUtils'
 import { withNoLogs } from '../integrationTests/utils';
 import chai from 'chai';
-import moment from 'moment';
+import { addTime, subtractTime } from '../lib/utils/dates';
 import { formatRelative } from '../lib/utils/timeFormat';
-
-// This file side-effectfully configured momentjs
-import '../components/momentjs';
 
 chai.should();
 
@@ -68,39 +65,33 @@ describe('getDateRange', () => {
 })
 
 describe('formatRelative', () => {
-  it('formats dates in the past the same way as momentjs did', () => {
+  it('formats dates in the past and future', () => {
     const now = new Date();
 
-    function assertSameFormat(when: Date) {
-      const formattedByMoment = moment(when).from(now);
-      const formattedByUs = formatRelative(when, now);
-      formattedByMoment.should.equal(formattedByUs);
-    }
-    
-    assertSameFormat(now);
+    formatRelative(now, now).should.equal('now');
 
     // Exact offsets
-    assertSameFormat(moment(now).subtract(2, 'minutes').toDate());
-    assertSameFormat(moment(now).subtract(2, 'hours').toDate());
-    assertSameFormat(moment(now).subtract(2, 'days').toDate());
-    assertSameFormat(moment(now).subtract(2, 'months').toDate());
-    assertSameFormat(moment(now).subtract(2, 'years').toDate());
-    assertSameFormat(moment(now).add(2, 'minutes').toDate());
-    assertSameFormat(moment(now).add(2, 'hours').toDate());
-    assertSameFormat(moment(now).add(2, 'days').toDate());
-    assertSameFormat(moment(now).add(2, 'months').toDate());
-    assertSameFormat(moment(now).add(2, 'years').toDate());
+    formatRelative(subtractTime(now, 2, 'minutes'), now).should.equal('2m');
+    formatRelative(subtractTime(now, 2, 'hours'), now).should.equal('2h');
+    formatRelative(subtractTime(now, 2, 'days'), now).should.equal('2d');
+    formatRelative(subtractTime(now, 2, 'months'), now).should.equal('2mo');
+    formatRelative(subtractTime(now, 2, 'years'), now).should.equal('2y');
+    formatRelative(addTime(now, 2, 'minutes'), now).should.equal('2m');
+    formatRelative(addTime(now, 2, 'hours'), now).should.equal('2h');
+    formatRelative(addTime(now, 2, 'days'), now).should.equal('2d');
+    formatRelative(addTime(now, 2, 'months'), now).should.equal('2mo');
+    formatRelative(addTime(now, 2, 'years'), now).should.equal('2y');
 
     // Inexact offsets - off by one in either direction of the next unit down
-    assertSameFormat(moment(now).subtract(2, 'minutes').subtract(1, 'seconds').toDate());
-    assertSameFormat(moment(now).subtract(2, 'hours'  ).subtract(1, 'minutes').toDate());
-    assertSameFormat(moment(now).subtract(2, 'days'   ).subtract(1, 'hours'  ).toDate());
-    assertSameFormat(moment(now).subtract(2, 'months' ).subtract(1, 'days'   ).toDate());
-    assertSameFormat(moment(now).subtract(2, 'years'  ).subtract(1, 'months' ).toDate());
-    assertSameFormat(moment(now).subtract(2, 'minutes').add(1, 'seconds').toDate());
-    assertSameFormat(moment(now).subtract(2, 'hours'  ).add(1, 'minutes').toDate());
-    assertSameFormat(moment(now).subtract(2, 'days'   ).add(1, 'hours'  ).toDate());
-    assertSameFormat(moment(now).subtract(2, 'months' ).add(1, 'days'   ).toDate());
-    assertSameFormat(moment(now).subtract(2, 'years'  ).add(1, 'months' ).toDate());
+    formatRelative(subtractTime(subtractTime(now, 2, 'minutes'), 1, 'seconds'), now).should.equal('2m');
+    formatRelative(subtractTime(subtractTime(now, 2, 'hours'), 1, 'minutes'), now).should.equal('2h');
+    formatRelative(subtractTime(subtractTime(now, 2, 'days'), 1, 'hours'), now).should.equal('2d');
+    formatRelative(subtractTime(subtractTime(now, 2, 'months'), 1, 'days'), now).should.equal('2mo');
+    formatRelative(subtractTime(subtractTime(now, 2, 'years'), 1, 'months'), now).should.equal('2y');
+    formatRelative(addTime(subtractTime(now, 2, 'minutes'), 1, 'seconds'), now).should.equal('2m');
+    formatRelative(addTime(subtractTime(now, 2, 'hours'), 1, 'minutes'), now).should.equal('2h');
+    formatRelative(addTime(subtractTime(now, 2, 'days'), 1, 'hours'), now).should.equal('2d');
+    formatRelative(addTime(subtractTime(now, 2, 'months'), 1, 'days'), now).should.equal('2mo');
+    formatRelative(addTime(subtractTime(now, 2, 'years'), 1, 'months'), now).should.equal('2y');
   });
 });

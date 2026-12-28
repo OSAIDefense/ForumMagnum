@@ -5,7 +5,7 @@ import { DialogContent } from '@/components/widgets/DialogContent';
 import { DialogTitle } from '@/components/widgets/DialogTitle';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { gql } from "@/lib/generated/gql-codegen";
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import LWDialog from "../../common/LWDialog";
 import { DatePicker } from "../../form-components/FormComponentDateTime";
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -21,7 +21,7 @@ const LockThreadDialog = ({commentId, onClose}: {
   onClose: () => void,
 }) => {
   const classes = useStyles(styles);
-  const farFuture: Date = moment().add(1000,'years').toDate();
+  const farFuture: Date = addTime(new Date(), 1000, 'years');
   const [until,setUntil] = useState<Date>(farFuture);
 
   const [lockThread] = useMutation(gql(`

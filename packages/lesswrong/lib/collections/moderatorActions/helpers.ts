@@ -1,4 +1,4 @@
-import moment from "moment";
+import { subtractTime } from "@/lib/utils/dates";
 import { RATE_LIMIT_ONE_PER_DAY, RATE_LIMIT_ONE_PER_FORTNIGHT, RATE_LIMIT_ONE_PER_MONTH, RATE_LIMIT_ONE_PER_THREE_DAYS, RATE_LIMIT_ONE_PER_WEEK, AllRateLimitTypes, RATE_LIMIT_THREE_COMMENTS_PER_POST_PER_WEEK, MODERATOR_ACTION_TYPES } from "./constants";
 
 /**
@@ -41,7 +41,7 @@ type KarmaContentJudgment = {
 export function isLowAverageKarmaContent(content: ModeratableContent[], contentType: 'post' | 'comment'): KarmaContentJudgment {
   if (!content.length) return { lowAverage: false };
 
-  const oneWeekAgo = moment().subtract(7, 'days').toDate();
+  const oneWeekAgo = subtractTime(new Date(), 7, 'days');
 
   // If the user hasn't posted in a while, we don't care if someone's been voting on their old content
   // Also, using postedAt rather than createdAt to avoid posts that have remained as drafts for a while not getting evaluated

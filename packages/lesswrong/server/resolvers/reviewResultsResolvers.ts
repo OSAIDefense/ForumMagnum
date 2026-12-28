@@ -2,7 +2,6 @@ import gql from "graphql-tag";
 import { Posts } from "@/server/collections/posts/collection";
 import Users from "@/server/collections/users/collection";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
-import moment from "moment";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
 
 interface ReviewResultsPostEntry {
@@ -32,8 +31,8 @@ export const reviewResultsGqlQueries = {
 
     const posts = await Posts.find({
       postedAt: {
-        $gte: moment(`${year}-01-01`).toDate(),
-        $lt: moment(`${year + 1}-01-01`).toDate(),
+        $gte: new Date(`${year}-01-01T00:00:00Z`),
+        $lt: new Date(`${year + 1}-01-01T00:00:00Z`),
       },
       finalReviewVoteScoreAllKarma: { $gte: 1 },
       reviewCount: { $gte: 1 },

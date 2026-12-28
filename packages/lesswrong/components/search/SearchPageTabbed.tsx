@@ -8,7 +8,7 @@ import Tab from '@/lib/vendor/@material-ui/core/src/Tab';
 import Tabs from '@/lib/vendor/@material-ui/core/src/Tabs';
 import InfoIcon from '@/lib/vendor/@material-ui/icons/src/Info';
 import IconButton from '@/lib/vendor/@material-ui/core/src/IconButton';
-import moment from 'moment';
+import { subtractTime } from '@/lib/utils/dates';
 import { useSearchAnalytics, useCaptureSearchResultSelected } from './useSearchAnalytics';
 import {
   getSearchClient,
@@ -285,10 +285,10 @@ const SearchPageTabbed = () => {
   const currentUser = useCurrentUser();
 
   // store these values for the search filter
-  const pastDay = useRef(moment().subtract(24, 'hours').valueOf())
-  const pastWeek = useRef(moment().subtract(7, 'days').valueOf())
-  const pastMonth = useRef(moment().subtract(1, 'months').valueOf())
-  const pastYear = useRef(moment().subtract(1, 'years').valueOf())
+  const pastDay = useRef(subtractTime(new Date(), 24, 'hours').getTime())
+  const pastWeek = useRef(subtractTime(new Date(), 7, 'days').getTime())
+  const pastMonth = useRef(subtractTime(new Date(), 1, 'months').getTime())
+  const pastYear = useRef(subtractTime(new Date(), 1, 'years').getTime())
   const dateRangeValues = [pastDay, pastWeek, pastMonth, pastYear];
 
   // initialize the tab & search state from the URL

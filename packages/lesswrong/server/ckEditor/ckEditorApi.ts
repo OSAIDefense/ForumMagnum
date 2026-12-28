@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import difference from 'lodash/difference';
-import moment from 'moment';
 import Posts from '../../server/collections/posts/collection';
 import Revisions from '../../server/collections/revisions/collection';
 import Users from '../../server/collections/users/collection';
@@ -200,7 +199,7 @@ export async function saveOrUpdateDocumentRevision(postId: string, html: string,
   // Time relative to which to compute the max autosave interval, in ms since
   // epoch.
   const lastEditedAt = previousRev
-    ? moment(previousRev.autosaveTimeoutStart || previousRev.editedAt).toDate().getTime()
+    ? new Date(previousRev.autosaveTimeoutStart || previousRev.editedAt).getTime()
     : 0;
   const timeSinceLastEdit = new Date().getTime() - lastEditedAt; //In ms
   

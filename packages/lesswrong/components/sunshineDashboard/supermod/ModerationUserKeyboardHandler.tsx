@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import type { CommandPaletteItem } from '@/components/common/CommandPalette';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import { useSupermodKeyboardCommands } from '@/components/hooks/useSupermodKeyboardCommands';
 import type { InboxAction, UndoHistoryItem } from './inboxReducer';
 import { useUserContentPermissions } from './useUserContentPermissions';
@@ -101,7 +101,7 @@ const ModerationUserKeyboardHandler = ({
       reviewedByUserId: currentUser._id,
       needsReview: false,
       reviewedAt: new Date(),
-      banned: moment().add(banMonths, 'months').toDate(),
+      banned: addTime(new Date(), banMonths, 'months'),
     }, 'Ban', 'Banned 3mo');
   }, [selectedUser, currentUser, updateUserWithNote]);
 

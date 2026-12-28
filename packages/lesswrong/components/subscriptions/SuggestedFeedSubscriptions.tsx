@@ -20,7 +20,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_SUBSCRIBED_FEED_SUGGESTED_USERS } from '@/lib/cookies/cookies';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import LWTooltip from '../common/LWTooltip';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -291,7 +291,7 @@ export const SuggestedFeedSubscriptions = ({ suggestedUsers, settingsButton, ena
     setCookie(
       HIDE_SUBSCRIBED_FEED_SUGGESTED_USERS,
       "true",
-      { expires: moment().add(60, 'days').toDate() }
+      { expires: addTime(new Date(), 60, 'days') }
     );
   };
 

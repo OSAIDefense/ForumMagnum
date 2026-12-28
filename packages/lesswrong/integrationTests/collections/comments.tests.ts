@@ -12,7 +12,7 @@ import {
   withNoLogs,
   createDummyUserRateLimit,
 } from '../utils';
-import moment from 'moment';
+import { addTime, subtractTime } from '../../lib/utils/dates';
 import { Comments } from "../../server/collections/comments/collection";
 import { runSqlQuery } from "../../server/sql/sqlClient";
 
@@ -53,7 +53,7 @@ describe('createComment – ', function() {
       const queryPromise = runQuery(
         createCommentQuery(post._id),
         {},
-        {currentUser: {...user, banned: moment().add(1, 'year').toDate()}}
+        {currentUser: {...user, banned: addTime(new Date(), 1, 'year')}}
       )
       await (queryPromise as any).should.be.rejected
     });
@@ -194,14 +194,14 @@ describe('moderator-applied user comment rate limit', () => {
     const post = await createDummyPost(postAuthorUser)
 
     const comment = await createDummyComment(rateLimitedUser, {postId: post._id})
-    await Comments.rawUpdateOne(comment._id, {$set: {postedAt: moment().subtract(1, 'hour').toDate()}}); // (can't set postedAt in createDummyComment)
+    await Comments.rawUpdateOne(comment._id, {$set: {postedAt: subtractTime(new Date(), 1, 'hour')}}); // (can't set postedAt in createDummyComment)
 
     await createDummyUserRateLimit(rateLimitedUser, {
       type: 'allComments',
       intervalUnit: 'days',
       intervalLength: 1,
       actionsPerInterval: 1,
-      endedAt: moment().add(1, 'day').toDate(),
+      endedAt: addTime(new Date(), 1, 'day'),
       schemaVersion: 1,
     } as unknown as CreateUserRateLimitDataInput)
 

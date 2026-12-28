@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
-import moment from '@/lib/moment-timezone';
+import { formatRelative } from '@/lib/utils/timeFormat';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey } from 'lexical';
 import { $isMarkNode, $unwrapMarkNode, MarkNode } from '@lexical/mark';
@@ -435,6 +436,7 @@ function ThreadCard({
   submitReply: (comment: Comment, isInlineComment: boolean, thread?: Thread) => void;
 }) {
   const classes = useStyles(styles);
+  const now = useCurrentTime();
   const refCallback = useCallback(
     (el: HTMLElement | null) => registerCardEl(thread.id, el),
     [registerCardEl, thread.id],
@@ -501,7 +503,7 @@ function ThreadCard({
         <div className={classes.commentRow}>
           <div className={classes.commentHeader}>
             <span className={classes.author}>{summaryComment.author}</span>
-            <span className={classes.time}>{moment(summaryComment.timeStamp).fromNow()}</span>
+            <span className={classes.time}>{formatRelative(new Date(summaryComment.timeStamp), now)}</span>
           </div>
           {summaryText ? <div className={classes.content}>{summaryText}</div> : null}
         </div>
@@ -511,7 +513,7 @@ function ThreadCard({
         <div key={comment.id} className={classes.commentRow}>
           <div className={classes.commentHeader}>
             <span className={classes.author}>{comment.author}</span>
-            <span className={classes.time}>{moment(comment.timeStamp).fromNow()}</span>
+            <span className={classes.time}>{formatRelative(new Date(comment.timeStamp), now)}</span>
           </div>
           <div className={classNames(classes.content, comment.deleted && classes.contentDeleted)}>
             {comment.content}

@@ -32,7 +32,7 @@ import { cheerioParse } from "../utils/htmlUtil";
 import { createAdminContext, createAnonymousContext } from "../vulcan-lib/createContexts";
 import { triggerReviewIfNeeded } from "./sunshineCallbackUtils";
 import { captureException } from "@/lib/sentryWrapper";
-import moment from "moment";
+import { formatRelativeDuration } from "@/lib/utils/dates";
 import difference from 'lodash/difference';
 import union from 'lodash/union';
 import isEqual from 'lodash/isEqual';
@@ -157,10 +157,7 @@ const utils = {
       const {nextEligible} = rateLimit;
       if (nextEligible === null) throw new Error('Rate limit: You cannot post until your restriction is lifted.');
       if (nextEligible > new Date()) {
-        // "fromNow" makes for a more human readable "how long till I can comment/post?".
-        // moment.relativeTimeThreshold ensures that it doesn't appreviate unhelpfully to "now"
-        moment.relativeTimeThreshold('ss', 0);
-        throw new Error(`Rate limit: You cannot post for ${moment(nextEligible).fromNow(true)}, until ${nextEligible}`);
+        throw new Error(`Rate limit: You cannot post for ${formatRelativeDuration(nextEligible)}, until ${nextEligible}`);
       }
     }
   },
@@ -260,20 +257,14 @@ const utils = {
       return true;
     }
   
-    /* 
-     * moment(null) is not the same as moment(undefined), which started happening after the postgres migration of posts for events that didn't have endTimes.
-     * We can't check moment(null).isSame(moment(null)), since that always returns false.
-     * moment(undefined).isSame(moment(undefined)) often returns true but that's actually not guaranteed, so it's not safe to rely on.
-     * We shouldn't send a notification in those cases, obviously.
-     */
     const { startTime: oldStartTime, endTime: oldEndTime } = oldPost;
     const { startTime: newStartTime, endTime: newEndTime } = newPost;
   
     const startTimeAddedOrRemoved = !!oldStartTime !== !!newStartTime;
     const endTimeAddedOrRemoved = !!oldEndTime !== !!newEndTime;
   
-    const startTimeChanged = oldStartTime && newStartTime && !moment(newStartTime).isSame(moment(oldStartTime));
-    const endTimeChanged = oldEndTime && newEndTime && !moment(newEndTime).isSame(moment(oldEndTime));
+    const startTimeChanged = oldStartTime && newStartTime && new Date(newStartTime).getTime() !== new Date(oldStartTime).getTime();
+    const endTimeChanged = oldEndTime && newEndTime && new Date(newEndTime).getTime() !== new Date(oldEndTime).getTime();
   
     if ((newPost.joinEventLink ?? null) !== (oldPost.joinEventLink ?? null)
       || startTimeAddedOrRemoved
@@ -400,7 +391,7 @@ export async function fixEventStartAndEndTimes(post: CreatePostDataInput): Promi
   
   // If both start time and end time are given but they're swapped, swap them to
   // the right order
-  if (post.startTime && post.endTime && moment(post.startTime).isAfter(post.endTime)) {
+  if (post.startTime && post.endTime && new Date(post.startTime).getTime() > new Date(post.endTime).getTime()) {
     return {
       ...post,
       startTime: post.endTime,
@@ -668,7 +659,7 @@ export async function resetDialogueMatches<T extends Pick<DbPost, '_id' | 'colla
 export async function eventUpdatedNotifications({newDocument: newPost, oldDocument: oldPost, context}: UpdateCallbackProperties<'Posts'>) {
   const { Users } = context;
   // don't bother notifying people about past or unscheduled events
-  const isUpcomingEvent = newPost.startTime && moment().isBefore(moment(newPost.startTime))
+  const isUpcomingEvent = newPost.startTime && Date.now() < new Date(newPost.startTime).getTime()
   // only send notifications if the event was already published *before* being edited
   const alreadyPublished = !oldPost.draft && !newPost.draft && !oldPost.authorIsUnreviewed && !newPost.authorIsUnreviewed
   if (utils.eventHasRelevantChangeForNotification(oldPost, newPost)

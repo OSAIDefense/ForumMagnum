@@ -1,5 +1,5 @@
 import gql from 'graphql-tag';
-import moment from 'moment-timezone';
+import { getTimeZoneOffsetMinutes } from '@/lib/utils/dates';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
 import { randomId } from '@/lib/random';
 import { buildDistinctLinearThreads, generateThreadHash } from '@/server/ultraFeed/ultraFeedThreadHelpers';
@@ -179,7 +179,7 @@ export const ultraFeedSubscriptionsQueries = {
     const hideRead = !!(args.settings?.subscriptionsFeedSettings?.hideRead);
     
     const userTimezone = currentUser.lastUsedTimezone;
-    const timezoneOffset = userTimezone ? -moment.tz(userTimezone).utcOffset() : 0;
+    const timezoneOffset = userTimezone ? -getTimeZoneOffsetMinutes(new Date(), userTimezone) : 0;
 
     const postsRepo = context.repos.posts;
     const commentsRepo = context.repos.comments;

@@ -7,7 +7,7 @@ import {
   createDummyComment,
 } from '../../integrationTests/utils';
 import { defaultSubscriptionTypeTable } from '../../lib/collections/subscriptions/mutations';
-import moment from 'moment';
+import { subtractTime } from '@/lib/utils/dates';
 import { createSubscription } from '../collections/subscriptions/mutations';
 import { computeContextFromUser } from '../vulcan-lib/apollo-server/context';
 
@@ -411,7 +411,7 @@ export const createBackdatedPosts = async () =>
   console.log("Creating back-dated test post set");
 
   for(let i=0; i<24*10; i++) {
-    const backdateTime = moment().subtract(i, 'hours').toDate();
+    const backdateTime = subtractTime(new Date(), i, 'hours');
     await createBulkyTestPost({
       postTitle: "Test post backdated by "+i+" hours",
       numRootComments: 0,

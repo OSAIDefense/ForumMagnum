@@ -3,7 +3,6 @@ import { Comments } from '../../server/collections/comments/collection'
 import { Posts } from '../../server/collections/posts/collection'
 import { postStatuses } from '../../lib/collections/posts/constants'
 import { sanitize } from "@/lib/utils/sanitize";
-import moment from 'moment';
 import { markdownToHtml } from '../editor/conversionUtils';
 import pgp from 'pg-promise';
 import mapValues from 'lodash/mapValues';
@@ -340,7 +339,7 @@ const legacyUserToNewUser = (user: AnyBecauseObsolete, legacyId: string) => {
     username: user.name,
     email: user.email,
     deleted: user.deleted,
-    createdAt: moment(user.date).toDate(),
+    createdAt: new Date(user.date),
     services: {},
     emails: user.email ? [{address: user.email, verified: true}] : null,
   }
@@ -368,8 +367,8 @@ const legacyPostToNewPost = (post: AnyBecauseObsolete, legacyId: string, user: A
     legacySpam: post.spam,
     baseScore: post.ups - post.downs,
     url: absoluteURLRegex.test(post.url) ? post.url : null,
-    createdAt: moment(post.date).toDate(),
-    postedAt: moment(post.date).toDate(),
+    createdAt: new Date(post.date),
+    postedAt: new Date(post.date),
     slug: slugify(post.title),
     excerpt: body.slice(0,600),
     draft: !isPublished,
@@ -393,8 +392,8 @@ const legacyCommentToNewComment = async (comment: AnyBecauseObsolete, legacyId: 
     retracted: comment.retracted,
     deleted: comment.deleted,
     isDeleted: comment.isDeleted,
-    createdAt: moment(comment.date).toDate(),
-    postedAt: moment(comment.date).toDate(),
+    createdAt: new Date(comment.date),
+    postedAt: new Date(comment.date),
     contents: {
       originalContents: {
         type: "markdown",

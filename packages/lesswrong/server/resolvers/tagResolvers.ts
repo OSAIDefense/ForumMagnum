@@ -3,7 +3,7 @@ import { Revisions } from '../../server/collections/revisions/collection';
 import { Tags } from '../../server/collections/tags/collection';
 import { TagRels } from '../../server/collections/tagRels/collection';
 import { accessFilterMultiple, accessFilterSingle } from '../../lib/utils/schemaUtils';
-import moment from 'moment';
+import { diffInUnit } from '@/lib/utils/dates';
 import sumBy from 'lodash/sumBy';
 import groupBy from 'lodash/groupBy';
 import keyBy from 'lodash/keyBy';
@@ -549,7 +549,7 @@ export const tagResolversGraphQLQueries = {
     // before/after query params), gracefully return [] instead of throwing
     // a noisy error into Sentry. Reported in #m_bugs-channel:
     // https://lworg.slack.com/archives/CJUN2UAFN/p1775779693508829
-    if (moment.duration(moment(before).diff(after)).as('hours') > 30) {
+    if (diffInUnit(before, after, 'hours', true) > 30) {
       // eslint-disable-next-line no-console
       console.warn(`TagUpdatesInTimeBlock called with a window wider than one day (${after.toISOString?.() ?? after} -> ${before.toISOString?.() ?? before}); returning empty result.`);
       return [];

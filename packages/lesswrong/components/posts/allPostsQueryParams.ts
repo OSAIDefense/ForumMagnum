@@ -1,4 +1,4 @@
-import moment from '@/lib/moment-timezone';
+import { formatDate, parseStrictDateString } from '@/lib/utils/dates';
 import isEqual from 'lodash/isEqual';
 import mapValues from 'lodash/mapValues';
 import omit from 'lodash/omit';
@@ -76,8 +76,8 @@ const canonicalDateFormat = "YYYY-MM-DD";
 const acceptedDateFormats = [canonicalDateFormat, "YYYY-M-D", "YYYY-MM-DDTHH:mm:ssZ", "YYYY-MM-DDTHH:mm:ss.SSSZ"];
 
 function dateParam(value: string): string|undefined {
-  const parsedDate = moment.utc(value, acceptedDateFormats, true);
-  return parsedDate.isValid() ? parsedDate.format(canonicalDateFormat) : undefined;
+  const parsedDate = parseStrictDateString(value, acceptedDateFormats);
+  return parsedDate ? formatDate(parsedDate, canonicalDateFormat, 'UTC') : undefined;
 }
 
 const paramNormalizers: Record<string, ParamNormalizer> = {
@@ -134,7 +134,7 @@ export function normalizeAllPostsQuery(query: Record<string, unknown>, savedSett
 
   // The timeframe lists can't render a date range that ends before it starts
   const { after, before } = normalizedQuery;
-  if (after && before && moment.utc(after).isAfter(moment.utc(before))) {
+  if (after && before && after > before) {
     return omit(normalizedQuery, ["after", "before"]);
   }
   return normalizedQuery;

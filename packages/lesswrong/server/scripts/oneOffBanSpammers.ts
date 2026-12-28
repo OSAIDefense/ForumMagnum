@@ -1,7 +1,7 @@
 import { wrapVulcanAsyncScript } from './utils'
 import { userDeleteContent } from '../users/moderationUtils'
 import Users from '../../server/collections/users/collection'
-import moment from 'moment'
+import { addTime } from '@/lib/utils/dates'
 import { createAdminContext } from '../vulcan-lib/createContexts'
 import { backgroundTask } from '../utils/backgroundTask'
 import { invalidateLoginTokensFor } from '../vulcan-lib/apollo-server/authentication'
@@ -17,7 +17,7 @@ const banUser = async (user: DbUser, adminUser: DbUser) => {
         $set: {
           bio: '',
           htmlBio: '',
-          banned: moment().add(12, 'months').toDate(),
+          banned: addTime(new Date(), 12, 'months'),
           deleteContent: true,
         },
       },
@@ -36,8 +36,8 @@ export const oneOffBanSpammers = wrapVulcanAsyncScript(
       // signUpReCaptchaRating: {$exists: false},
       reviewedByUserId: {$exists: false},
       createdAt: {
-        $gte: moment.utc("2019-05-21").toDate(),
-        $lt: moment.utc("2019-06-13").toDate(),
+        $gte: new Date("2019-05-21T00:00:00Z"),
+        $lt: new Date("2019-06-13T00:00:00Z"),
       },
       banned: {$exists: false},
       $or: [

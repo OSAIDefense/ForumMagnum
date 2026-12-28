@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useTracking } from "../../lib/analyticsEvents";
 import { useCookiesWithConsent } from "./useCookiesWithConsent";
-import moment from "moment";
+import { addTime } from "@/lib/utils/dates";
 
 export const useDismissable = (
   /**
@@ -22,7 +22,7 @@ export const useDismissable = (
     // user hasn't enabled cookies (though the preference won't be saved)
     setDismissed(true);
     setCookie(cookieName, "true", {
-      expires: moment().add(dismissDurationMonths, "months").toDate(),
+      expires: addTime(new Date(), dismissDurationMonths, "months"),
     });
     captureEvent(`dismissed_${cookieName}`);
   }, [cookieName, dismissDurationMonths, setCookie, captureEvent]);

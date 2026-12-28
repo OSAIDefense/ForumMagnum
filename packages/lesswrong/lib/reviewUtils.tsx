@@ -1,6 +1,6 @@
 import React from 'react';
 import round from "lodash/round"
-import moment from "moment"
+import { addTime, subtractTime } from './utils/dates';
 import { TupleSet, UnionOf } from './utils/typeGuardUtils';
 import { memoizeWithExpiration } from './utils/memoizeWithExpiration';
 import { isDevelopment } from './executionEnvironment'; 
@@ -105,24 +105,24 @@ const TIMEZONE_OFFSET = isDevelopment
   ? -24*2 // we start testing each phase a few days before it starts
   : 8 // Pacific Time
 
-export function getReviewPeriodStart(reviewYear: ReviewYear = REVIEW_YEAR) {
-  return moment.utc(`${reviewYear}-01-01`).add(TIMEZONE_OFFSET, 'hours')
+export function getReviewPeriodStart(reviewYear: ReviewYear = REVIEW_YEAR): Date {
+  return addTime(new Date(`${reviewYear}-01-01T00:00:00Z`), TIMEZONE_OFFSET, 'hours', 'UTC');
 }
-export function getReviewPeriodEnd(reviewYear: ReviewYear = REVIEW_YEAR) {
-  return moment.utc(`${reviewYear+1}-01-01`).add(TIMEZONE_OFFSET, 'hours')
+export function getReviewPeriodEnd(reviewYear: ReviewYear = REVIEW_YEAR): Date {
+  return addTime(new Date(`${reviewYear+1}-01-01T00:00:00Z`), TIMEZONE_OFFSET, 'hours', 'UTC');
 }
 
-export const getReviewStart = (reviewYear: ReviewYear) => moment.utc(`${reviewYear+1}-12-01`).add(TIMEZONE_OFFSET, 'hours')
-export const getNominationPhaseEnd = (reviewYear: ReviewYear) => moment.utc(`${reviewYear+1}-12-16`).add(TIMEZONE_OFFSET, 'hours')
-export const getReviewPhaseEnd = (reviewYear: ReviewYear) => moment.utc(`${reviewYear+2}-01-21`).add(TIMEZONE_OFFSET, 'hours')
-export const getVotingPhaseEnd = (reviewYear: ReviewYear) => moment.utc(`${reviewYear+2}-02-06`).add(TIMEZONE_OFFSET, 'hours')
-export const getResultsPhaseEnd = (reviewYear: ReviewYear) => moment.utc(`${reviewYear+2}-02-10`).add(TIMEZONE_OFFSET, 'hours')
+export const getReviewStart = (reviewYear: ReviewYear): Date => addTime(new Date(`${reviewYear+1}-12-01T00:00:00Z`), TIMEZONE_OFFSET, 'hours', 'UTC');
+export const getNominationPhaseEnd = (reviewYear: ReviewYear): Date => addTime(new Date(`${reviewYear+1}-12-16T00:00:00Z`), TIMEZONE_OFFSET, 'hours', 'UTC');
+export const getReviewPhaseEnd = (reviewYear: ReviewYear): Date => addTime(new Date(`${reviewYear+2}-01-21T00:00:00Z`), TIMEZONE_OFFSET, 'hours', 'UTC');
+export const getVotingPhaseEnd = (reviewYear: ReviewYear): Date => addTime(new Date(`${reviewYear+2}-02-06T00:00:00Z`), TIMEZONE_OFFSET, 'hours', 'UTC');
+export const getResultsPhaseEnd = (reviewYear: ReviewYear): Date => addTime(new Date(`${reviewYear+2}-02-10T00:00:00Z`), TIMEZONE_OFFSET, 'hours', 'UTC');
 
 // these displays are used to show the end of the phase in the review widget,
 // because people often interpret the end of the phase as the end of the day
-export const getNominationPhaseEndDisplay = (reviewYear: ReviewYear) => getNominationPhaseEnd(reviewYear).subtract(1, 'days')
-export const getReviewPhaseEndDisplay = (reviewYear: ReviewYear) => getReviewPhaseEnd(reviewYear).subtract(1, 'days')
-export const getVotingPhaseEndDisplay = (reviewYear: ReviewYear) => getVotingPhaseEnd(reviewYear).subtract(1, 'days')
+export const getNominationPhaseEndDisplay = (reviewYear: ReviewYear): Date => subtractTime(getNominationPhaseEnd(reviewYear), 1, 'days', 'UTC');
+export const getReviewPhaseEndDisplay = (reviewYear: ReviewYear): Date => subtractTime(getReviewPhaseEnd(reviewYear), 1, 'days', 'UTC');
+export const getVotingPhaseEndDisplay = (reviewYear: ReviewYear): Date => subtractTime(getVotingPhaseEnd(reviewYear), 1, 'days', 'UTC');
 
 const DEBUG_REVIEW_PHASE_OVERRIDE: ReviewPhase | null = null;
 
@@ -136,7 +136,7 @@ function recomputeReviewPhase(reviewYear?: ReviewYear): ReviewPhase {
   if (reviewYear && reviewYear !== REVIEW_YEAR) {
     return "COMPLETE"
   }
-  const currentDate = moment.utc()
+  const currentDate = new Date();
   const reviewStart = getReviewStart(REVIEW_YEAR)
   if (currentDate < reviewStart) return "UNSTARTED"
 
@@ -189,7 +189,7 @@ export type ReviewLibraryPhase = UnionOf<typeof reviewLibraryPhases>;
 
 export function eligibleToNominate (currentUser: UsersCurrent|DbUser|null) {
   if (!currentUser) return false
-  if (moment.utc(currentUser.createdAt).isAfter(moment.utc(`${REVIEW_YEAR}-01-01`))) return false
+  if (new Date(currentUser.createdAt) > new Date(`${REVIEW_YEAR}-01-01T00:00:00Z`)) return false
 
   return true
 }
@@ -226,8 +226,8 @@ export const reviewExcludedPostIds = ['MquvZCGWyYinsN49c', '5n2ZQcbc7r4R8mvqc'];
 
 export function postEligibleForReview (post: PostsBase) {
   if (reviewExcludedPostIds.includes(post._id)) return false
-  if (moment.utc(post.postedAt) > moment.utc(`${REVIEW_YEAR+1}-01-01`)) return false
-  if (moment.utc(post.postedAt) < moment.utc(`${REVIEW_YEAR}-01-01`)) return false
+  if (new Date(post.postedAt) > new Date(`${REVIEW_YEAR+1}-01-01T00:00:00Z`)) return false
+  if (new Date(post.postedAt) < new Date(`${REVIEW_YEAR}-01-01T00:00:00Z`)) return false
   if (post.shortform) return false
   return true
 }
@@ -244,7 +244,7 @@ export function canNominate (currentUser: UsersCurrent|null, post: PostsListBase
 
 export const currentUserCanVote = (currentUser: UsersCurrent|null) => {
   if (!currentUser) return false
-  if (moment.utc(currentUser.createdAt).isAfter(moment.utc(`${REVIEW_YEAR+1}-01-01`))) return false
+  if (new Date(currentUser.createdAt) > new Date(`${REVIEW_YEAR+1}-01-01T00:00:00Z`)) return false
 
   return true
 }

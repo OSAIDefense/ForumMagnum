@@ -1,5 +1,5 @@
 import type { ForumTypeString } from "@/lib/instanceSettings";
-import moment from "moment";
+import { subtractTime } from "@/lib/utils/dates";
 import { DOWNVOTED_COMMENT_ALERT } from "@/lib/collections/commentModeratorActions/constants";
 import { isLowAverageKarmaContent, isActionActive, getCurrentContentCount } from "../../lib/collections/moderatorActions/helpers";
 import { LOW_AVERAGE_KARMA_COMMENT_ALERT, LOW_AVERAGE_KARMA_POST_ALERT, NEGATIVE_KARMA_USER_ALERT, rateLimitSet, RECENTLY_DOWNVOTED_CONTENT_ALERT, REVIEW_REASON_TO_MODERATOR_ACTION } from "@/lib/collections/moderatorActions/constants";
@@ -91,7 +91,7 @@ export function isRecentlyDownvotedContent(voteableItems: (DbComment | DbPost)[]
   // Not enough engagement to make a judgment
   if (voteableItems.length < 5) return false;
 
-  const oneWeekAgo = moment().subtract(7, 'days').toDate();
+  const oneWeekAgo = subtractTime(new Date(), 7, 'days');
 
   // If the user hasn't posted in a while, we don't care if someone's been voting on their old content
   if (voteableItems.every(item => item.postedAt < oneWeekAgo)) return false;
@@ -107,7 +107,7 @@ function isActiveNegativeKarmaUser(user: DbUser, voteableItems: (DbComment | DbP
     // Not enough engagement to make a judgment
     if (voteableItems.length < 5) return false;
 
-    const oneMonthAgo = moment().subtract(1, 'month').toDate();
+    const oneMonthAgo = subtractTime(new Date(), 1, 'month');
   
     // If the user hasn't posted in a while, we don't care if someone's been voting on their old content
     if (voteableItems.every(item => item.postedAt < oneMonthAgo)) return false;

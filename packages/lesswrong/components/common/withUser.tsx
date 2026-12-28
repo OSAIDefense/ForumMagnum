@@ -1,11 +1,8 @@
-import { useForumType } from '@/components/hooks/useForumType';
 import React, { ForwardedRef, createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import { useContextSelector } from "use-context-selector";
 import { UserContext } from './sharedContexts';
 import { useQueryCurrentUser } from '@/lib/crud/withCurrentUser';
 import { onUserChanged } from '@/client/logging';
-import { localeSetting } from '@/lib/instanceSettings';
-import moment from 'moment';
 
 export const GetUserContext = createContext<()=>(UsersCurrent|null)>(() => null);
 export const CurrentUserLoadingContext = createContext<boolean>(false);
@@ -13,15 +10,11 @@ export const CurrentUserLoadingContext = createContext<boolean>(false);
 export const UserContextProvider = ({children}: {
   children: React.ReactNode
 }) => {
-  const { forumType } = useForumType();
   const {currentUser, refetchCurrentUser, currentUserLoading} = useQueryCurrentUser();
-  
-  const locale = localeSetting.get(forumType);
 
   useEffect(() => {
     onUserChanged(currentUser);
-    moment.locale(locale);
-  }, [currentUser, locale]);
+  }, [currentUser]);
 
   useEffect(() => {
     onUserChanged(currentUser);

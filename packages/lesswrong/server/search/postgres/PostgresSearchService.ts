@@ -1,5 +1,5 @@
 import type { QueryDslQueryContainer } from "@elastic/elasticsearch/lib/api/types";
-import moment from "moment";
+import { subtractTime } from "@/lib/utils/dates";
 import { htmlToTextDefault } from "@/lib/htmlToText";
 import type { SearchIndexCollectionName } from "@/lib/search/searchUtil";
 import type { SearchOptions, SearchQuery } from "@/lib/search/NativeSearchClient";
@@ -372,10 +372,10 @@ class PostgresSearchService {
       serverTimeMS: timeMS,
       facets: {
         publicDateMs: {
-          [moment().subtract(24, "hours").valueOf()]: 1,
-          [moment().subtract(7, "days").valueOf()]: 1,
-          [moment().subtract(1, "months").valueOf()]: 1,
-          [moment().subtract(1, "years").valueOf()]: 1,
+          [subtractTime(new Date(), 24, "hours").getTime()]: 1,
+          [subtractTime(new Date(), 7, "days").getTime()]: 1,
+          [subtractTime(new Date(), 1, "months").getTime()]: 1,
+          [subtractTime(new Date(), 1, "years").getTime()]: 1,
         },
       },
       facets_stats: {

@@ -1,6 +1,6 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { petrovBeforeTime } from './instanceSettings';
-import moment from "moment";
+import { isSameOrAfter } from "./utils/dates";
 
 export const getPetrovDayKarmaThreshold = (forumType: ForumTypeString): number => {
   const petrovStartTime = petrovBeforeTime.get(forumType)
@@ -12,7 +12,7 @@ export const getPetrovDayKarmaThreshold = (forumType: ForumTypeString): number =
 export const userCanLaunchPetrovMissile = (user: UsersCurrent|DbUser|null, forumType: ForumTypeString): boolean  => {
   const currentKarmaThreshold = getPetrovDayKarmaThreshold(forumType)
   const manuallyExcludedUsers: string[] = ['KneTmopEjYGsaPYNi', 'DuGWafuKMcBx8uXWY']
-  const userCreatedBeforeCutoff = moment('2022-09-21').isSameOrAfter(moment(user?.createdAt))
+  const userCreatedBeforeCutoff = !!user?.createdAt && isSameOrAfter('2022-09-21T00:00:00Z', user.createdAt)
   
   return !!user && userCreatedBeforeCutoff && !(manuallyExcludedUsers.includes(user._id) 
     || !!user.banned 

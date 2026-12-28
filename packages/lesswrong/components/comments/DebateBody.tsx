@@ -1,7 +1,8 @@
 import React from 'react';
 import groupBy from 'lodash/groupBy';
 import uniq from 'lodash/uniq'
-import moment from 'moment';
+import { formatDate, toDate } from '@/lib/utils/dates';
+import { useTimezone } from '../common/withTimezone';
 import DebateResponseBlock, { DebateResponseWithReplies } from './DebateResponseBlock';
 import DeferRender from '../common/DeferRender';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
@@ -17,21 +18,22 @@ export const DebateBody = ({ debateResponses, post }: {
   post: PostsWithNavigation | PostsWithNavigationAndRevision,
 }) => {
   const classes = useStyles(styles);
+  const { timezone } = useTimezone();
   const orderedParticipantList = filterNonnull(uniq(debateResponses.map(({ comment }) => comment.userId)));
 
   return (<DeferRender ssr={false}>
     <div className={classes.root}>
       {
         // First group all responses by day, for the client's timezone (which is why this is in a NoSSR block)
-        Object.entries(groupBy(debateResponses, ({ comment }) => moment(comment.postedAt).format('MMM DD, YYYY')))
-        // Then sort them by day, descending, since we're reading the debate in order
-        .sort(([firstDate], [secondDate]) => moment(firstDate).diff(secondDate))
+        Object.entries(groupBy(debateResponses, ({ comment }) => formatDate(comment.postedAt, 'MMM DD, YYYY', timezone)))
+        // Then sort them by day, ascending, since we're reading the debate in order
+        .sort(([firstDate], [secondDate]) => toDate(firstDate).getTime() - toDate(secondDate).getTime())
         // Now, we're going to create blocks of sequential-responses-by-author
         .flatMap(([daySeparator, perDayDebateResponses], dayIdx) => {
           const debateResponseBlocks: DebateResponseWithReplies[][] = [];
           let lastAuthorId: string | null;
 
-          perDayDebateResponses.sort((c1, c2) => moment(c1.comment.postedAt).diff(c2.comment.postedAt)).forEach((debateResponse) => {
+          perDayDebateResponses.sort((c1, c2) => toDate(c1.comment.postedAt).getTime() - toDate(c2.comment.postedAt).getTime()).forEach((debateResponse) => {
             const currentAuthorId = debateResponse.comment.userId;
             if (currentAuthorId === lastAuthorId) {
               const authorBlock = debateResponseBlocks.pop() ?? [];

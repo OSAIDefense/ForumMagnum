@@ -1,7 +1,8 @@
 import React from "react";
 import { postGetPageUrl } from "../../lib/collections/posts/helpers";
 import { Link } from "../../lib/reactRouterWrapper";
-import moment from "moment";
+import { formatRelative } from "@/lib/utils/timeFormat";
+import { useCurrentTime } from "@/lib/utils/TimeProvider";
 import type { PostAnalytics2Result } from "../hooks/useAnalytics";
 import {
   gridColumns,
@@ -67,7 +68,8 @@ export const AnalyticsPostItem = ({post, className}: {
   className?: string,
 }) => {
   const classes = useStyles(styles);
-  const timeFromNow = moment(new Date(post.postedAt)).fromNow();
+  const now = useCurrentTime();
+  const timeFromNow = formatRelative(post.postedAt, now);
   const ago = timeFromNow !== "now"
     ? <span className={classes.xsHide}>&nbsp;ago</span>
     : null;

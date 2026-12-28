@@ -1,7 +1,7 @@
 import { DEFAULT_CREATED_AT_FIELD, DEFAULT_ID_FIELD, DEFAULT_LATEST_REVISION_ID_FIELD, DEFAULT_LEGACY_DATA_FIELD, DEFAULT_SCHEMA_VERSION_FIELD } from "@/lib/collections/helpers/sharedFieldConstants";
 import { frontpageDateOnCreate, frontpageDateOnUpdate } from './frontpageEveryPost';
 import { getDomain } from "../../vulcan-lib/utils";
-import moment from "moment";
+import { formatDate } from "@/lib/utils/dates";
 import {
   googleLocationToMongoLocation, accessFilterMultiple,
   accessFilterSingle, arrayOfForeignKeysOnCreate,
@@ -728,7 +728,7 @@ const schema = {
       outputType: "String",
       canRead: ["guests"],
       resolver: (post, args, context) => {
-        return moment(post.postedAt).format("dddd, MMMM Do YYYY");
+        return formatDate(post.postedAt, "dddd, MMMM Do YYYY", "UTC");
       },
     },
   },

@@ -1,5 +1,5 @@
 import React from 'react';
-import moment from 'moment';
+import { diffInUnit } from '@/lib/utils/dates';
 import AlarmIcon from '@/lib/vendor/@material-ui/icons/src/Alarm';
 import ContentStyles from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
@@ -31,14 +31,13 @@ const RateLimitWarning = ({contentType, lastRateLimitExpiry, rateLimitMessage}: 
   rateLimitMessage?: string | null,
 }) => {
   const classes = useStyles(styles);
-  const getTimeUntilNextPost = () => {
-    const lastExpiry = moment(lastRateLimitExpiry)
-    const now = moment()
-    const diffInSeconds = lastExpiry.diff(now, 'seconds')
-    const diffInMin = lastExpiry.diff(now, 'minutes')
-    const diffInHours = lastExpiry.diff(now, 'hours')
-    const diffInDays = lastExpiry.diff(now, 'days')
-    const diffInWeeks =lastExpiry.diff(now, 'weeks')
+  const getTimeUntilNextPost = (expiry: Date) => {
+    const now = new Date()
+    const diffInSeconds = diffInUnit(expiry, now, 'seconds')
+    const diffInMin = diffInUnit(expiry, now, 'minutes')
+    const diffInHours = diffInUnit(expiry, now, 'hours')
+    const diffInDays = diffInUnit(expiry, now, 'days')
+    const diffInWeeks = diffInUnit(expiry, now, 'weeks')
     if (diffInSeconds < 60) {
       return `${diffInSeconds} second${diffInSeconds > 1 ? 's' : ''}`
     }
@@ -56,7 +55,7 @@ const RateLimitWarning = ({contentType, lastRateLimitExpiry, rateLimitMessage}: 
 
   const message = lastRateLimitExpiry === null
     ? `<p>You cannot ${contentType} until your restriction is lifted.</p> ${rateLimitMessage ?? ''}`
-    : `<p>You can submit again in ${getTimeUntilNextPost()}.</p> ${rateLimitMessage ?? ''}`
+    : `<p>You can submit again in ${getTimeUntilNextPost(lastRateLimitExpiry)}.</p> ${rateLimitMessage ?? ''}`
   return <ContentStyles contentType="comment" className={classes.lwBanner}>
     <AlarmIcon className={classes.icon} />
     <ContentItemBody dangerouslySetInnerHTML={{__html: message }}/>

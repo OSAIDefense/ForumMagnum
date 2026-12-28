@@ -6,7 +6,7 @@ import {
   getNominationPhaseEnd, 
   getReviewPhaseEnd
 } from '@/lib/reviewUtils';
-import moment from 'moment';
+import { isSamePeriod, startOf, subtractTime } from '@/lib/utils/dates';
 
 /**
  * Checks if today is one of the target dates for updating review vote totals:
@@ -17,23 +17,24 @@ import moment from 'moment';
  * Returns the vote phase to update, or null if today is not a target date.
  */
 function getVotePhaseToUpdate(): 'nominationVote' | 'finalVote' | null {
-  const now = moment.utc();
-  const today = now.startOf('day');
+  const today = startOf(new Date(), 'day', 'UTC');
   
   const nominationsEnd = getNominationPhaseEnd(REVIEW_YEAR);
   const reviewsEnd = getReviewPhaseEnd(REVIEW_YEAR);
   
-  const beforeReviewPhase = nominationsEnd.clone().subtract(24, 'hours').startOf('day');
-  const beforeVotingPhase = reviewsEnd.clone().subtract(24, 'hours').startOf('day');
-  const midpoint = moment.utc(
-    nominationsEnd.valueOf() + ((reviewsEnd.valueOf() - nominationsEnd.valueOf()) / 2)
-  ).startOf('day');
+  const beforeReviewPhase = startOf(subtractTime(nominationsEnd, 24, 'hours', 'UTC'), 'day', 'UTC');
+  const beforeVotingPhase = startOf(subtractTime(reviewsEnd, 24, 'hours', 'UTC'), 'day', 'UTC');
+  const midpoint = startOf(
+    new Date(nominationsEnd.getTime() + ((reviewsEnd.getTime() - nominationsEnd.getTime()) / 2)),
+    'day',
+    'UTC',
+  );
   
-  if (today.isSame(beforeReviewPhase, 'day') || today.isSame(midpoint, 'day')) {
+  if (isSamePeriod(today, beforeReviewPhase, 'day', 'UTC') || isSamePeriod(today, midpoint, 'day', 'UTC')) {
     return 'nominationVote';
   }
   
-  if (today.isSame(beforeVotingPhase, 'day')) {
+  if (isSamePeriod(today, beforeVotingPhase, 'day', 'UTC')) {
     return 'finalVote';
   }
   

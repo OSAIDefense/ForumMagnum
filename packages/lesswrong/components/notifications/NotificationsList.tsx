@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import classNames from 'classnames';
-import moment from 'moment-timezone';
+import { isSameOrAfter, startOf } from '@/lib/utils/dates';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import { useTimezone } from '../common/withTimezone';
 import osaiStyles from './osaiNotificationsDrawer.module.css';
 import { registerComponent } from '../../lib/vulcan-lib/components';
@@ -66,6 +67,7 @@ const NotificationsList = ({terms, closeMenu, osaiStyle = false}: {
   const results = data?.notifications?.results;
   const { loadMore } = loadMoreProps;
   const { timezone } = useTimezone();
+  const now = useCurrentTime();
 
   const [lastNotificationsCheck] = useState(
     ((currentUser?.lastNotificationsCheck) || ""),
@@ -85,8 +87,8 @@ const NotificationsList = ({terms, closeMenu, osaiStyle = false}: {
   if (results?.length) {
     const verification = osaiStyle ? results.find(notification => notification.type === 'emailVerificationRequired') : undefined;
     const notifications = verification ? results.filter(notification => notification !== verification) : results;
-    const today = moment().tz(timezone).startOf('day');
-    const isToday = (notification: NotificationsList) => !!notification.createdAt && moment(notification.createdAt).isSameOrAfter(today);
+    const today = startOf(now, 'day', timezone);
+    const isToday = (notification: NotificationsList) => !!notification.createdAt && isSameOrAfter(notification.createdAt, today);
     const renderItem = (notification: NotificationsList) => <NotificationsItem
       key={notification._id}
       notification={notification}

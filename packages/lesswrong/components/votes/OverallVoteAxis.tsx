@@ -1,7 +1,8 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
-import moment from '../../lib/moment-timezone';
+import { formatDate } from '@/lib/utils/dates';
+import { useTimezone } from '../common/withTimezone';
 import { useCurrentUser } from '../common/withUser';
 import { useVoteButtonsDisabled } from './useVoteButtonsDisabled';
 import type { VotingProps } from './votingProps';
@@ -234,6 +235,7 @@ const MoveToAFInfo = ({collectionName, document}: {
 }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
+  const { timezone } = useTimezone();
 
   let moveToAlignnmentUserId: string | null = "";
   if (collectionName === "Comments") {
@@ -245,7 +247,7 @@ const MoveToAFInfo = ({collectionName, document}: {
 
   return userIsAdmin(currentUser) && !!moveToAlignnmentUserId && (
     <div className={classes.tooltipHelp}>
-      <span>Moved to AF by <UsersName documentId={moveToAlignnmentUserId }/> on { afDate && moment(new Date(afDate)).format('YYYY-MM-DD') }</span>
+      <span>Moved to AF by <UsersName documentId={moveToAlignnmentUserId }/> on { afDate && formatDate(afDate, 'YYYY-MM-DD', timezone) }</span>
     </div>
   )
 

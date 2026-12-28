@@ -1,4 +1,22 @@
-import moment from '../lib/moment-timezone';
+import { addTime, getZonedParts, minDate, subtractTime, zonedWallTimeToDate } from '@/lib/utils/dates';
+
+const DAY_OF_WEEK_INDEX: Record<string, number> = {
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+};
+
+function parseDayOfWeekIndex(dayName: string): number {
+  const index = DAY_OF_WEEK_INDEX[dayName.toLowerCase()];
+  if (index === undefined) {
+    throw new Error(`Invalid day of week: ${dayName}`);
+  }
+  return index;
+}
 import { compile as compileHtmlToText } from 'html-to-text'
 import sumBy from 'lodash/sumBy';
 import type { KarmaChangesArgs } from './collections/users/karmaChangesGraphQL';
@@ -151,14 +169,17 @@ export function getKarmaChangeDateRange({settings, now, lastOpened=null, lastBat
 
   // Greatest date prior to lastOpened at which the time of day matches
   // settings.timeOfDay.
-  let todaysDailyReset = moment(now).tz("GMT");
-  todaysDailyReset.set('hour', Math.floor(settings.timeOfDayGMT));
-  todaysDailyReset.set('minute', 60*(settings.timeOfDayGMT%1));
-  todaysDailyReset.set('second', 0);
-  todaysDailyReset.set('millisecond', 0);
-  
-  const lastDailyReset = todaysDailyReset.isAfter(now)
-    ? moment(todaysDailyReset).subtract(1, 'days')
+  const nowParts = getZonedParts(now, "GMT");
+  const todaysDailyReset = zonedWallTimeToDate({
+    year: nowParts.year,
+    month: nowParts.month,
+    day: nowParts.day,
+    hour: Math.floor(settings.timeOfDayGMT),
+    minute: 60 * (settings.timeOfDayGMT % 1),
+  }, "GMT");
+
+  const lastDailyReset = todaysDailyReset.getTime() > now.getTime()
+    ? subtractTime(todaysDailyReset, 1, 'days', 'GMT')
     : todaysDailyReset;
 
   const previousBatchExists = !!lastBatchStart
@@ -168,10 +189,10 @@ export function getKarmaChangeDateRange({settings, now, lastOpened=null, lastBat
     case "disabled":
       return null;
     case "daily": {
-      const oneDayPrior = moment(lastDailyReset).subtract(1, 'days')
+      const oneDayPrior = subtractTime(lastDailyReset, 1, 'days', 'GMT')
       
       // Check whether the last time you opened the menu was in the same batch-period
-      const openedBeforeNextBatch = lastOpened && lastOpened >= lastDailyReset.toDate()
+      const openedBeforeNextBatch = lastOpened && lastOpened >= lastDailyReset
 
       // If you open the notification menu again before the next batch has started, just return
       // the previous batch
@@ -180,36 +201,36 @@ export function getKarmaChangeDateRange({settings, now, lastOpened=null, lastBat
         // will have ended at the last daily reset time
         const lastBatchEnd = lastDailyReset
         // Sanity check in case lastBatchStart is invalid (eg not cleared after a settings change)
-        if (lastBatchStart! < lastBatchEnd.toDate()) {
+        if (lastBatchStart! < lastBatchEnd) {
           return {
             start: lastBatchStart,
-            end: lastBatchEnd.toDate()
+            end: lastBatchEnd
           };
         }
       }
 
       // If you've never opened the menu before, then return the last daily batch, else
       // create batch for all periods that happened since you last opened it
-      const startDate = lastOpened ? moment.min(oneDayPrior, moment(lastOpened)) : oneDayPrior
+      const startDate = lastOpened ? minDate([oneDayPrior, lastOpened]) : oneDayPrior
       return {
-        start: startDate.toDate(),
-        end: lastDailyReset.toDate(),
+        start: startDate,
+        end: lastDailyReset,
       };
     }
     case "weekly": {
       // Target day of the week, as an integer 0-6
-      const targetDayOfWeekNum = moment().day(settings.dayOfWeekGMT).day();
-      const lastDailyResetDayOfWeekNum = lastDailyReset.day();
+      const targetDayOfWeekNum = parseDayOfWeekIndex(settings.dayOfWeekGMT);
+      const lastDailyResetDayOfWeekNum = lastDailyReset.getUTCDay();
       
       // Number of days back from today's daily reset to get to a daily reset
       // of the correct day of the week
       const daysOfWeekDifference = ((lastDailyResetDayOfWeekNum - targetDayOfWeekNum) + 7) % 7;
       
-      const lastWeeklyReset = moment(lastDailyReset).subtract(daysOfWeekDifference, 'days');
-      const oneWeekPrior = moment(lastWeeklyReset).subtract(7, 'days');
+      const lastWeeklyReset = subtractTime(lastDailyReset, daysOfWeekDifference, 'days', 'GMT');
+      const oneWeekPrior = subtractTime(lastWeeklyReset, 7, 'days', 'GMT');
 
       // Check whether the last time you opened the menu was in the same batch-period
-      const openedBeforeNextBatch = lastOpened && lastOpened >= lastWeeklyReset.toDate()
+      const openedBeforeNextBatch = lastOpened && lastOpened >= lastWeeklyReset
 
       // If you open the notification menu again before the next batch has started, just return
       // the previous batch
@@ -218,20 +239,20 @@ export function getKarmaChangeDateRange({settings, now, lastOpened=null, lastBat
         // will have ended at the last daily reset time
         const lastBatchEnd = lastWeeklyReset
         // Sanity check in case lastBatchStart is invalid (eg not cleared after a settings change)
-        if (lastBatchStart! < lastBatchEnd.toDate()) {
+        if (lastBatchStart! < lastBatchEnd) {
           return {
             start: lastBatchStart,
-            end: lastBatchEnd.toDate()
+            end: lastBatchEnd
           };
         }
       }
 
       // If you've never opened the menu before, then return the last daily batch, else
       // create batch for all periods that happened since you last opened it
-      const startDate = lastOpened ? moment.min(oneWeekPrior, moment(lastOpened)) : oneWeekPrior
+      const startDate = lastOpened ? minDate([oneWeekPrior, lastOpened]) : oneWeekPrior
       return {
-        start: startDate.toDate(),
-        end: lastWeeklyReset.toDate(),
+        start: startDate,
+        end: lastWeeklyReset,
       };
     }
     case "realtime":
@@ -239,7 +260,7 @@ export function getKarmaChangeDateRange({settings, now, lastOpened=null, lastBat
         // If set to realtime and never opened before (eg, you just changed the
         // setting), default to the last 24 hours.
         return {
-          start: moment().subtract(1, 'days').toDate(),
+          start: subtractTime(new Date(), 1, 'days'),
           end: now
         }
       } else {
@@ -263,13 +284,11 @@ export function getKarmaChangeNextBatchDate({settings, now}: {
     case "daily":
       const lastDailyBatch = getKarmaChangeDateRange({settings, now});
       const lastDailyReset = lastDailyBatch!.end;
-      const nextDailyReset = moment(lastDailyReset).add(1, 'days');
-      return nextDailyReset.toDate();
+      return addTime(lastDailyReset, 1, 'days', 'GMT');
       
     case "weekly":
       const lastWeeklyBatch = getKarmaChangeDateRange({settings, now});
       const lastWeeklyReset = lastWeeklyBatch!.end;
-      const nextWeeklyReset = moment(lastWeeklyReset).add(7, 'days');
-      return nextWeeklyReset.toDate();
+      return addTime(lastWeeklyReset, 7, 'days', 'GMT');
   }
 }

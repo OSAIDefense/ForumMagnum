@@ -1,4 +1,3 @@
-import moment from "moment";
 import { Posts } from "../../server/collections/posts/collection";
 import ReviewWinners from "../../server/collections/reviewWinners/collection";
 import { getSqlClientOrThrow } from "../../server/sql/sqlClient";
@@ -232,8 +231,8 @@ const reviewWinners2022 = [
 export const findReviewWinners = async function (year: number) {
   const posts = await Posts.find({
     postedAt: {
-      $gte: moment(`${year}-01-01`).toDate(),
-      $lt: moment(`${year + 1}-01-01`).toDate()
+      $gte: new Date(`${year}-01-01T00:00:00Z`),
+      $lt: new Date(`${year + 1}-01-01T00:00:00Z`)
     },
         finalReviewVoteScoreAllKarma: { $gte: 1 },
     reviewCount: { $gte: 1 },

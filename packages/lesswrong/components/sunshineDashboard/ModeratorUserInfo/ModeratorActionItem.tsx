@@ -1,4 +1,4 @@
-import moment from 'moment';
+import { addTime, diffInUnit } from '@/lib/utils/dates';
 import React, { useState } from 'react';
 import { isLowAverageKarmaContent } from '../../../lib/collections/moderatorActions/helpers';
 import { LOW_AVERAGE_KARMA_COMMENT_ALERT, LOW_AVERAGE_KARMA_POST_ALERT, MODERATOR_ACTION_TYPES } from "@/lib/collections/moderatorActions/constants";
@@ -75,17 +75,16 @@ export const ModeratorActionItem = ({user, moderatorAction, comments, posts}: {
   posts: Array<SunshinePostsList>|undefined
 }) => {
   const classes = useStyles(styles);
-  const endedAtDate = moment(moderatorAction.endedAt)
-  const today = moment(new Date())
-  const existingEndedAtDays = endedAtDate.diff(today, "days")
+  const existingEndedAtDays = moderatorAction.endedAt
+    ? diffInUnit(moderatorAction.endedAt, new Date(), "days")
+    : 0
 
   const [editing, setEditing] = useState<boolean>(false)
   const [endsAfterDays, setEndsAfterDays] = useState<number | undefined>(existingEndedAtDays)
 
   const getNewEndsInDays = () => {
     if (endsAfterDays) {
-      const today = moment(new Date())
-      return today.add(endsAfterDays, 'days').toDate()
+      return addTime(new Date(), endsAfterDays, 'days')
     } else {
       return null
     }

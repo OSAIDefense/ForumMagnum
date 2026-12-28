@@ -9,7 +9,7 @@
  * format) becomes a single entry with no timestamp/author.
  */
 
-import moment from '@/lib/moment-timezone';
+import { getZonedParts, isValidCalendarDay, parseMonthName, zonedWallTimeToDate } from '@/lib/utils/dates';
 
 export interface ModeratorNoteEntry {
   /** eg "Aug 15, 3:42 PM"; null for text that had no recognizable signature */
@@ -37,16 +37,80 @@ const SIGNATURE_LINE = new RegExp(String.raw`^(${DATE_PATTERN}),\s*([^:\n]{1,60}
 // to interpret a signature that carries no timezone of its own.
 const SIGNATURE_TIMEZONE = 'America/Los_Angeles';
 
-const TIME_FORMATS = ['h:mm A', 'h:mm:ss A', 'H:mm', 'H:mm:ss'];
-
-// Commas are stripped before parsing, so the formats only need to cover which
+// Commas are stripped before parsing, so the patterns only need to cover which
 // date and time formats we accept, not how they were punctuated.
-function withTimes(dateFormats: string[]) {
-  return dateFormats.flatMap(date => [date, ...TIME_FORMATS.map(time => `${date} ${time}`)]);
+const TIME_SUFFIX = String.raw`(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AP]M))?)?$`;
+const MMM_D_PATTERN = new RegExp(String.raw`^([A-Z][a-z]{2})\s+(\d{1,2})(?:\s+(\d{4}))?${TIME_SUFFIX}`);
+const D_MMM_PATTERN = new RegExp(String.raw`^(\d{1,2})\s+([A-Z][a-z]{2})(?:\s+(\d{4}))?${TIME_SUFFIX}`);
+const SLASH_DATE_PATTERN = new RegExp(String.raw`^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})${TIME_SUFFIX}`);
+
+function parseTimeParts(
+  hourStr: string | undefined,
+  minuteStr: string | undefined,
+  secondStr: string | undefined,
+  ampm: string | undefined,
+): { hour: number; minute: number; second: number } | null {
+  if (!hourStr || !minuteStr) {
+    return { hour: 0, minute: 0, second: 0 };
+  }
+  let hour = Number(hourStr);
+  const minute = Number(minuteStr);
+  const second = secondStr ? Number(secondStr) : 0;
+  if (minute < 0 || minute > 59 || second < 0 || second > 59) return null;
+  if (ampm) {
+    if (hour < 1 || hour > 12) return null;
+    if (ampm === 'AM') {
+      hour = hour === 12 ? 0 : hour;
+    } else {
+      hour = hour === 12 ? 12 : hour + 12;
+    }
+  } else if (hour < 0 || hour > 23) {
+    return null;
+  }
+  return { hour, minute, second };
 }
 
-const DATED_FORMATS = withTimes(['MMM D YYYY', 'D MMM YYYY', 'M/D/YYYY', 'M/D/YY']);
-const YEARLESS_FORMATS = withTimes(['MMM D', 'D MMM']);
+function parseNormalizedSignature(normalized: string): {
+  year: number | null;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+} | null {
+  const mmmD = MMM_D_PATTERN.exec(normalized);
+  if (mmmD) {
+    const month = parseMonthName(mmmD[1]);
+    const day = Number(mmmD[2]);
+    const year = mmmD[3] ? Number(mmmD[3]) : null;
+    const time = parseTimeParts(mmmD[4], mmmD[5], mmmD[6], mmmD[7]);
+    if (!month || !time) return null;
+    return { year, month, day, ...time };
+  }
+
+  const dMmm = D_MMM_PATTERN.exec(normalized);
+  if (dMmm) {
+    const day = Number(dMmm[1]);
+    const month = parseMonthName(dMmm[2]);
+    const year = dMmm[3] ? Number(dMmm[3]) : null;
+    const time = parseTimeParts(dMmm[4], dMmm[5], dMmm[6], dMmm[7]);
+    if (!month || !time) return null;
+    return { year, month, day, ...time };
+  }
+
+  const slash = SLASH_DATE_PATTERN.exec(normalized);
+  if (slash) {
+    const month = Number(slash[1]);
+    const day = Number(slash[2]);
+    const rawYear = Number(slash[3]);
+    const year = slash[3].length === 2 ? (rawYear <= 68 ? 2000 + rawYear : 1900 + rawYear) : rawYear;
+    const time = parseTimeParts(slash[4], slash[5], slash[6], slash[7]);
+    if (!time) return null;
+    return { year, month, day, ...time };
+  }
+
+  return null;
+}
 
 function finishDraft(draft: ModeratorNoteEntryDraft | null): Omit<ModeratorNoteEntry, 'date'> | null {
   if (!draft) return null;
@@ -68,18 +132,32 @@ function finishDraft(draft: ModeratorNoteEntryDraft | null): Omit<ModeratorNoteE
 function resolveTimestamp(timestamp: string | null, noLaterThan: Date): Date | null {
   if (!timestamp) return null;
   const normalized = timestamp.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  const parsed = parseNormalizedSignature(normalized);
+  if (!parsed) return null;
 
-  const dated = moment.tz(normalized, DATED_FORMATS, true, SIGNATURE_TIMEZONE);
-  if (dated.isValid()) return dated.toDate();
-
-  const yearless = moment.tz(normalized, YEARLESS_FORMATS, true, SIGNATURE_TIMEZONE);
-  if (!yearless.isValid()) return null;
-
-  yearless.year(moment.tz(noLaterThan, SIGNATURE_TIMEZONE).year());
-  if (yearless.toDate().getTime() > noLaterThan.getTime()) {
-    yearless.subtract(1, 'year');
+  if (parsed.year !== null) {
+    if (!isValidCalendarDay(parsed.year, parsed.month, parsed.day)) return null;
+    return zonedWallTimeToDate(
+      { year: parsed.year, month: parsed.month, day: parsed.day, hour: parsed.hour, minute: parsed.minute, second: parsed.second },
+      SIGNATURE_TIMEZONE,
+    );
   }
-  return yearless.toDate();
+
+  let candidateYear = getZonedParts(noLaterThan, SIGNATURE_TIMEZONE).year;
+  if (!isValidCalendarDay(candidateYear, parsed.month, parsed.day)) return null;
+  let candidate = zonedWallTimeToDate(
+    { year: candidateYear, month: parsed.month, day: parsed.day, hour: parsed.hour, minute: parsed.minute, second: parsed.second },
+    SIGNATURE_TIMEZONE,
+  );
+  if (candidate.getTime() > noLaterThan.getTime()) {
+    candidateYear -= 1;
+    if (!isValidCalendarDay(candidateYear, parsed.month, parsed.day)) return null;
+    candidate = zonedWallTimeToDate(
+      { year: candidateYear, month: parsed.month, day: parsed.day, hour: parsed.hour, minute: parsed.minute, second: parsed.second },
+      SIGNATURE_TIMEZONE,
+    );
+  }
+  return candidate;
 }
 
 export function parseModeratorNotes(notes: string | null | undefined, now: Date): ModeratorNoteEntry[] {

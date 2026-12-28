@@ -1,5 +1,5 @@
 import React from 'react';
-import moment from '../../lib/moment-timezone';
+import { formatDate } from '@/lib/utils/dates';
 
 /// A date, formatted for an email. Unlike FormatDate (which is used on regular
 /// pages), this doesn't have a tooltip (because that won't work in emails),
@@ -9,9 +9,6 @@ export const EmailFormatDate = ({date, format}: {
   date: Date,
   format?: string
 }) => {
-  if (format)
-    return <span>{moment(new Date(date)).format(format)}</span>
-  else
-    return <span>{moment(new Date(date)).format("LLL z").trim()}</span>
+  return <span>{formatDate(date, format ?? 'LLL z', 'UTC').trim()}</span>
 }
 

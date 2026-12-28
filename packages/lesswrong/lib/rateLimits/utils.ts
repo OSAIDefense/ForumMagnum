@@ -1,7 +1,7 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import groupBy from "lodash/groupBy"
 import uniq from "lodash/uniq"
-import moment from "moment"
+import { addTime, durationToHours, durationToMs, subtractTime } from "../utils/dates"
 import { forumSelect } from "../forumTypeUtils"
 import { autoCommentRateLimits, autoPostRateLimits } from "./constants"
 import { AutoRateLimit, RateLimitComparison, RateLimitFeatures, RateLimitInfo, RateLimitUser, RecentKarmaInfo, RecentVoteInfo, TimeframeUnitType, UserKarmaInfo, UserKarmaInfoWindow } from "./types"
@@ -19,13 +19,13 @@ export function getModRateLimitInfo(documents: Array<DbPost|DbComment>, modRateL
 
 export function getManualRateLimitIntervalHours(userRateLimit: DbUserRateLimit | null): number {
   if (!userRateLimit) return 0;
-  return moment.duration(userRateLimit.intervalLength, userRateLimit.intervalUnit).asHours();
+  return durationToHours(userRateLimit.intervalLength, userRateLimit.intervalUnit);
 }
 
 export function getMaxAutoLimitHours(rateLimits?: Array<AutoRateLimit>) {
   if (!rateLimits) return 0
   return Math.max(...rateLimits.map(({timeframeLength, timeframeUnit}) => {
-    return moment.duration(timeframeLength, timeframeUnit).asHours()
+    return durationToHours(timeframeLength, timeframeUnit)
   }))
 }
 
@@ -51,10 +51,10 @@ export function getManualRateLimitInfo(userRateLimit: DbUserRateLimit|null, docu
 export function getNextAbleToSubmitDate(documents: Array<DbPost|DbComment>, timeframeUnit: TimeframeUnitType, timeframeLength: number, itemsPerTimeframe: number): Date|null {
   // make sure documents are sorted by descending date
   const sortedDocs = documents.sort((a, b) => b.postedAt.getTime() - a.postedAt.getTime())
-  const docsInTimeframe = sortedDocs.filter(doc => doc.postedAt > moment().subtract(timeframeLength, timeframeUnit).toDate())
+  const docsInTimeframe = sortedDocs.filter(doc => doc.postedAt > subtractTime(new Date(), timeframeLength, timeframeUnit))
   const doc = docsInTimeframe[itemsPerTimeframe - 1]
   if (!doc) return null 
-  return moment(doc.postedAt).add(timeframeLength, timeframeUnit).toDate()
+  return addTime(doc.postedAt, timeframeLength, timeframeUnit)
 }
 
 export function getAutoRateLimitInfo(user: RateLimitUser, features: RateLimitFeatures, rateLimit: AutoRateLimit,  documents: Array<DbPost|DbComment>): RateLimitInfo|null {
@@ -97,7 +97,7 @@ export function calculateRecentKarmaInfo(userId: string, allVotes: RecentVoteInf
   const postVotes = nonuserIDallVotes.filter(vote => vote.collectionName === "Posts")
   const commentVotes = nonuserIDallVotes.filter(vote => vote.collectionName === "Comments")
 
-  const oneMonthAgo = moment().subtract(30, 'days').toDate();
+  const oneMonthAgo = subtractTime(new Date(), 30, 'days');
   const lastMonthVotes = nonUserIdTop20DocVotes.filter(vote => vote.postedAt > oneMonthAgo)
   const lastMonthKarma = lastMonthVotes.reduce((sum: number, vote: RecentVoteInfo) => sum + vote.power, 0)
 
@@ -151,14 +151,9 @@ export function getStrictestActiveRateLimitNames (user: UserKarmaInfo & { recent
 }
 
 function sortRateLimitsByTimeframe<T extends AutoRateLimit>(rateLimits: T[]) {
-  const now = Date.now();
-
   return [...rateLimits].sort((a, b) => (
-    moment(now)
-      .add(b.timeframeLength / b.itemsPerTimeframe, b.timeframeUnit)
-      .diff(
-        moment(now).add(a.timeframeLength / a.itemsPerTimeframe, a.timeframeUnit)
-      )
+    durationToMs(b.timeframeLength / b.itemsPerTimeframe, b.timeframeUnit) -
+    durationToMs(a.timeframeLength / a.itemsPerTimeframe, a.timeframeUnit)
   ));
 }
 
@@ -166,8 +161,6 @@ function areNewRateLimitsStricter<T extends AutoRateLimit>(newRateLimits: T[], o
   if (newRateLimits.length === 0) {
     return { isStricter: false };
   }
-
-  const now = Date.now();
 
   // Cast because we check that it's non-zero length above
   const strictestNewRateLimit = sortRateLimitsByTimeframe(newRateLimits).shift() as T;
@@ -180,10 +173,9 @@ function areNewRateLimitsStricter<T extends AutoRateLimit>(newRateLimits: T[], o
   const { timeframeLength: newLength, timeframeUnit: newUnit, itemsPerTimeframe: newItemsPerTimeframe } = strictestNewRateLimit;
   const { timeframeLength: oldLength, timeframeUnit: oldUnit, itemsPerTimeframe: oldItemsPerTimeframe } = strictestOldRateLimit;
 
-  const newRateLimitMoment = moment(now).add(newLength / newItemsPerTimeframe, newUnit);
-  const oldRateLimitMoment = moment(now).add(oldLength / oldItemsPerTimeframe, oldUnit);
-
-  const isStricter = newRateLimitMoment.isAfter(oldRateLimitMoment);
+  const isStricter =
+    durationToMs(newLength / newItemsPerTimeframe, newUnit) >
+    durationToMs(oldLength / oldItemsPerTimeframe, oldUnit);
   if (isStricter) {
     return { isStricter, strictestNewRateLimit };
   } else {

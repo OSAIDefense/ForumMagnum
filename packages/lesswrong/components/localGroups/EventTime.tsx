@@ -1,5 +1,5 @@
 import React from 'react';
-import moment from '../../lib/moment-timezone';
+import { formatCalendarDate, formatDate, isSamePeriod, parseDateInTimeZone } from '@/lib/utils/dates';
 import { useTimezone } from '../common/withTimezone';
 import { useCurrentTime } from '../../lib/utils/timeUtil';
 import TimeTag from "../common/TimeTag";
@@ -24,12 +24,12 @@ const EventTime = ({post, dense=false}: {
   post: PostsBase,
   dense?: boolean,
 }) => {
-  const now = moment(useCurrentTime())
+  const now = useCurrentTime();
   const { timezone } = useTimezone();
-  const start = post.startTime ? moment(post.startTime).tz(timezone) : undefined;
-  const end = post.endTime ? moment(post.endTime).tz(timezone) : undefined;
+  const start = post.startTime ? parseDateInTimeZone(post.startTime, timezone) : undefined;
+  const end = post.endTime ? parseDateInTimeZone(post.endTime, timezone) : undefined;
 
-  const isThisYear = now.isSame(start, 'year')
+  const isThisYear = start ? isSamePeriod(now, start, 'year', timezone) : false;
 
   // Date and time formats
   const timeFormat = 'h:mm a z'; // 11:30 am PDT
@@ -45,13 +45,13 @@ const EventTime = ({post, dense=false}: {
     return <>TBD</>;
   }
   // Start time specified, end time missing. Use
-  // moment.calendar, which has a bunch of its own special
+  // calendar formatting, which has a bunch of its own special
   // cases like "tomorrow".
   // (Or vise versa. Specifying end time without specifying start time makes
   // less sense, but users can enter silly things.)
   else if (!start || !end) {
     const eventTime = start ? start : end;
-    return eventTime ? <TimeTag dateTime={eventTime.toISOString()}>{eventTime!.calendar(calendarFormat)} {eventTime!.format('z')}</TimeTag> : <>TBD</>
+    return eventTime ? <TimeTag dateTime={eventTime.toISOString()}>{formatCalendarDate(eventTime, now, timezone, calendarFormat)} {formatDate(eventTime, 'z', timezone)}</TimeTag> : <>TBD</>
   }
   // Both start end end time specified
   else {
@@ -60,19 +60,19 @@ const EventTime = ({post, dense=false}: {
     // If they're on different dates, render it like:
     //   January 15, 19:00 to January 16 12:00 PDT
     // In both cases we avoid duplicating the timezone.
-    if (start.format("YYYY-MM-DD") === end.format("YYYY-MM-DD")) {
+    if (isSamePeriod(start, end, 'day', timezone)) {
       return <div>
         <TimeTag dateTime={start.toISOString()}>
-          <div>{start.format(dateFormat)}</div>
-          <div>{start.format(startTimeFormat) + ' – ' + end.format(timeFormat)}</div>
+          <div>{formatDate(start, dateFormat, timezone)}</div>
+          <div>{formatDate(start, startTimeFormat, timezone) + ' – ' + formatDate(end, timeFormat, timezone)}</div>
         </TimeTag>
       </div>
     } else {
       return (
         <span>
-          <TimeTag dateTime={start.toISOString()}>{start.calendar({}, calendarFormat)}</TimeTag> to{" "}
+          <TimeTag dateTime={start.toISOString()}>{formatCalendarDate(start, now, timezone, calendarFormat)}</TimeTag> to{" "}
           <TimeTag dateTime={end.toISOString()}>
-            {end.calendar({}, calendarFormat)} {end.format("z")}
+            {formatCalendarDate(end, now, timezone, calendarFormat)} {formatDate(end, "z", timezone)}
           </TimeTag>
         </span>
       );

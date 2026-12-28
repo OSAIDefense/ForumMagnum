@@ -4,7 +4,6 @@ import { getCostData, REVIEW_YEAR } from '../../lib/reviewUtils';
 import groupBy from 'lodash/groupBy';
 import { Posts } from '../../server/collections/posts/collection';
 import Users from '../../server/collections/users/collection';
-import moment from 'moment';
 import { getForumTheme } from '../../themes/forumTheme';
 import { forumTypeSetting } from '../../lib/instanceSettings';
 import fs from 'fs';
@@ -93,7 +92,7 @@ export default registerMigration({
       await Posts.find({
         reviewCount: {$gt: 0},
         finalReviewVoteScoreHighKarma: {$exists: true},
-        postedAt: {$gte: moment(`${REVIEW_YEAR}-01-01`).toDate()}
+        postedAt: {$gte: new Date(`${REVIEW_YEAR}-01-01T00:00:00Z`)}
       }, {sort: {finalReviewVoteScoreHighKarma: -1}}).fetch() :
       await Posts.aggregate([
         {$match: {reviewCount: {$gt: 0}, finalReviewVoteScoreHighKarma: {$exists: true}}},

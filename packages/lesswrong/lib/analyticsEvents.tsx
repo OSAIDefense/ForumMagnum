@@ -5,7 +5,7 @@ import React, { useContext, useEffect, useState, useRef, useCallback, ReactNode 
 import { isClient, isServer, isE2E } from './executionEnvironment';
 import { ColorHash } from './vendor/colorHash';
 import throttle from 'lodash/throttle';
-import moment from 'moment';
+import { formatDate } from './utils/dates';
 import { FeedItemSourceType, FeedItemType, FeedType, UltraFeedAnalyticsContext } from '@/components/ultraFeed/ultraFeedTypes';
 import type { RelevantTestGroupAllocation } from '@/components/common/sharedContexts';
 import { getShowAnalyticsDebug } from './analyticsDebugging';
@@ -414,7 +414,7 @@ function browserConsoleLogAnalyticsEvent(event: any, rateLimitExceeded: boolean)
   // Timestamp recorded on the server will differ. Obviously in part because of
   // the latency of the network, but also because we have a queue that we only
   // flush max once/second. And something something skew.
-  c.log('[[time of day]]', moment().format('HH:mm:ss.SSS'));
+  c.log('[[time of day]]', formatDate(new Date(), 'HH:mm:ss.SSS', 'UTC'));
   c.groupEnd();
 }
 
@@ -425,7 +425,7 @@ function serverConsoleLogAnalyticsEvent(event: any) {
   // eslint-disable-next-line no-console
   console.log(`Analytics event: ${colorEscapeSeq}${event.type}${endColorEscapeSeq}`, {
     ...event.props,
-    '[[time of day]]': moment().format('HH:mm:ss.SSS')
+    '[[time of day]]': formatDate(new Date(), 'HH:mm:ss.SSS', 'UTC')
   });
 }
 
