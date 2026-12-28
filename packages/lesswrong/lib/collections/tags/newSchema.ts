@@ -6,7 +6,7 @@ import {
   getDenormalizedCountOfReferencesGetValue
 } from "../../utils/schemaUtils";
 import { getWithLoader } from "../../loaders";
-import moment from "moment";
+import { subtractTime } from "@/lib/utils/dates";
 import { getDefaultViewSelector } from "../../utils/viewUtils";
 import { getArbitalLinkedPagesFieldResolver } from "../helpers/arbitalLinkedPagesField";
 import { getSummariesFieldResolver, getSummariesFieldSqlResolver } from "../helpers/summariesField";
@@ -560,9 +560,8 @@ const schema = {
         const { tagCommentsLimit, maxAgeHours = 18, af = false, tagCommentType = "DISCUSSION" } = args;
         const { currentUser, Comments } = context;
 
-        // `lastCommentTime` can be `null`, which produces <Invalid Date> when passed through moment, rather than the desired Date.now() default
-        const lastCommentTime = (tagCommentType === "SUBFORUM" ? tag.lastSubforumCommentAt : tag.lastCommentedAt) ?? undefined;
-        const timeCutoff = moment(lastCommentTime).subtract(maxAgeHours, "hours").toDate();
+        const lastCommentTime = (tagCommentType === "SUBFORUM" ? tag.lastSubforumCommentAt : tag.lastCommentedAt) ?? new Date();
+        const timeCutoff = subtractTime(lastCommentTime, maxAgeHours, "hours");
         const comments = await Comments.find({
           ...await getDefaultViewSelector(CommentsViews, context),
           tagId: tag._id,

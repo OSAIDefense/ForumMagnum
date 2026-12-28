@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import { ACCOUNT_DELETION_COOLING_OFF_DAYS } from '@/lib/collections/users/helpers';
 import { useDialog } from '@/components/common/withDialog';
 import { useFlashErrors } from '@/components/hooks/useFlashErrors';
@@ -43,7 +43,7 @@ const DeleteAccountSection = ({user}: {
   const getWarningMessage = () => {
     if (!user.permanentDeletionRequestedAt) return null;
 
-    const deletionDate = moment(user.permanentDeletionRequestedAt).add(ACCOUNT_DELETION_COOLING_OFF_DAYS, 'days').toDate();
+    const deletionDate = addTime(user.permanentDeletionRequestedAt, ACCOUNT_DELETION_COOLING_OFF_DAYS, 'days');
     return (
       <p className={classes.warningMessage}>
         Your account will be permanently deleted{" "}

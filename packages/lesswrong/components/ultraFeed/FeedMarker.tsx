@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import moment from 'moment';
+import { formatDate } from '@/lib/utils/dates';
+import { useTimezone } from '../common/withTimezone';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWTooltip from '../common/LWTooltip';
 import { ExpandedDate } from '../common/FormatDate';
@@ -29,13 +30,13 @@ interface FeedMarkerProps {
 
 const FeedMarker = ({ timestamp, markerType }: FeedMarkerProps) => {
   const classes = useStyles(styles);
+  const { timezone } = useTimezone();
   const formattedLabel = useMemo(() => {
-    const m = moment(timestamp);
     if (markerType === 'day') {
-      return m.format('dddd, MMMM D, h:mm A');
+      return formatDate(timestamp, 'dddd, MMMM D, h:mm A', timezone);
     }
-    return m.format('h:mm A');
-  }, [timestamp, markerType]);
+    return formatDate(timestamp, 'h:mm A', timezone);
+  }, [timestamp, markerType, timezone]);
 
   return (
     <div className={classes.root}>

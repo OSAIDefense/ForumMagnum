@@ -35,7 +35,7 @@ async function fetchArticleHtml(url: string): Promise<string> {
 }
 
 function getImportedPostedAt(published: string | undefined): Date {
-  const reviewPeriodStart = getReviewPeriodStart().toDate()
+  const reviewPeriodStart = getReviewPeriodStart()
   if (!published) {
     return reviewPeriodStart
   }

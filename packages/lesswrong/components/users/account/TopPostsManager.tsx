@@ -4,7 +4,8 @@ import React, { useState, useCallback, useRef, useEffect, useMemo } from "react"
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
-import moment from "moment";
+import { formatRelative } from "@/lib/utils/timeFormat";
+import { useCurrentTime } from "@/lib/utils/TimeProvider";
 import classNames from "classnames";
 import {
   DndContext,
@@ -358,6 +359,7 @@ function SortablePostRow({
   onSwapClick: (index: number, anchorEl: HTMLElement) => void;
 }) {
   const classes = useStyles(styles);
+  const now = useCurrentTime();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const {
     attributes,
@@ -408,7 +410,7 @@ function SortablePostRow({
             {post.title}
           </span>
           <div className={classes.postMeta}>
-            {post.baseScore} · {moment(new Date(post.postedAt)).fromNow()}
+            {post.baseScore} · {formatRelative(post.postedAt, now)}
           </div>
         </div>
         {showSwapButtons && (

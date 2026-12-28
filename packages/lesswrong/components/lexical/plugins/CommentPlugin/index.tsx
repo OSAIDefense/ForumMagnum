@@ -42,7 +42,8 @@ import {
   HISTORY_MERGE_TAG,
   SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
-import moment from 'moment';
+import { formatDate } from '@/lib/utils/dates';
+import { useTimezone } from '@/components/common/withTimezone';
 import {
   useCallback,
   useEffect,
@@ -832,6 +833,7 @@ function CommentsPanelListComment({
   actionButton?: React.ReactNode;
 }): JSX.Element {
   const classes = useStyles(styles);
+  const { timezone } = useTimezone();
   const [modal, showModal] = useModal();
 
   return (
@@ -842,7 +844,7 @@ function CommentsPanelListComment({
           {comment.author}
         </span>
         <span className={classes.commentTime}>
-          {moment(comment.timeStamp).format('MMMM DD, YYYY, h:mm A')}
+          {formatDate(comment.timeStamp, 'MMMM DD, YYYY, h:mm A', timezone)}
         </span>
       </div>
       <p
@@ -900,6 +902,7 @@ function CommentsPanelList({
   docked?: boolean;
 }): JSX.Element {
   const classes = useStyles(styles);
+  const { timezone } = useTimezone();
   const [editor] = useLexicalComposerContext();
   const { commentStore } = useCommentStoreContext();
   const [counter, setCounter] = useState(0);
@@ -1040,7 +1043,7 @@ function CommentsPanelList({
                             {suggestionSummaryComment.author}
                           </span>
                           <span className={classes.commentTime}>
-                            {moment(suggestionSummaryComment.timeStamp).format('MMMM DD, YYYY, h:mm A')}
+                            {formatDate(suggestionSummaryComment.timeStamp, 'MMMM DD, YYYY, h:mm A', timezone)}
                           </span>
                         </div>
                         <SuggestionStatusOrActions

@@ -22,7 +22,7 @@
 */
 
 import type { ForumTypeString } from "@/lib/instanceSettings";
-import moment from 'moment';
+import { endOf, formatDate, parseStrictDateString, startOf } from '@/lib/utils/dates';
 import fs from 'fs';
 import Papa from 'papaparse';
 import path from 'path';
@@ -127,15 +127,19 @@ export const exportLowKarma = async (
 }
 
 export const exportPostDetailsByMonth = async ({month, outputDir, outputFile, forumType}: {month: string, outputDir: string, outputFile?: string, forumType: ForumTypeString}) => {
-  const lastMonth = moment.utc(month, 'YYYY-MM').startOf('month')
-  outputFile = outputFile || `post_details_${lastMonth.format('YYYY-MM')}`
+  const parsedMonth = parseStrictDateString(month, ['YYYY-MM']);
+  if (!parsedMonth) {
+    throw new Error(`Invalid month format: ${month} (expected YYYY-MM)`);
+  }
+  const lastMonth = startOf(parsedMonth, 'month', 'UTC')
+  outputFile = outputFile || `post_details_${formatDate(lastMonth, 'YYYY-MM', 'UTC')}`
   //eslint-disable-next-line no-console
-  console.log(`Exporting all posts from ${lastMonth.format('MMM YYYY')}`)
+  console.log(`Exporting all posts from ${formatDate(lastMonth, 'MMM YYYY', 'UTC')}`)
   return await exportPostDetails({
     selector: {
       createdAt: {
-        $gte: lastMonth.toDate(), // first of prev month
-        $lte: moment.utc(lastMonth).endOf('month').toDate()
+        $gte: lastMonth, // first of prev month
+        $lte: endOf(lastMonth, 'month', 'UTC')
       }
     },
     outputFile,

@@ -12,7 +12,7 @@ import { afNonMemberDisplayInitialPopup, useAfNonMemberSuccessHandling } from ".
 import { TagCommentType } from '../../lib/collections/comments/types';
 import { commentDefaultToAlignment } from '../../lib/collections/comments/helpers';
 import { isInFuture, useCurrentTime } from '../../lib/utils/timeUtil';
-import moment from 'moment';
+import { subtractTime } from '@/lib/utils/dates';
 import { useTracking } from "../../lib/analyticsEvents";
 import { registerComponent } from "../../lib/vulcan-lib/components";
 import { getCommentsNewFormPadding } from '@/lib/collections/comments/constants';
@@ -160,7 +160,7 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   // comment anyways, and this avoids an awkward interaction with the 15-second
   // rate limit that's only supposed to be there to prevent accidental double posts.
   // TODO
-  const formDisabledDueToRateLimit = userNextAbleToComment?.nextEligible === null || (!!lastRateLimitExpiry && isInFuture(moment(lastRateLimitExpiry).subtract(1,'minutes').toDate()));
+  const formDisabledDueToRateLimit = userNextAbleToComment?.nextEligible === null || (!!lastRateLimitExpiry && isInFuture(subtractTime(lastRateLimitExpiry, 1, 'minutes')));
 
   const {flash} = useMessages();
   prefilledProps = {

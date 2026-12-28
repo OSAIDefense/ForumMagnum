@@ -2,7 +2,7 @@ import { purgeSpamUser } from "@/server/users/moderationUtils";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { compile } from "html-to-text";
-import moment from "moment";
+import { diffInUnit } from "@/lib/utils/dates";
 import { captureException } from "@/lib/sentryWrapper";
 import { userIsAdminOrMod } from "@/lib/vulcan-users/permissions";
 import { AUTO_PURGED_PROFILE_SPAM } from "@/lib/collections/moderatorActions/constants";
@@ -32,7 +32,7 @@ const MAX_ACCOUNT_AGE_DAYS = 7;
 
 function buildProfilePrompt(user: DbUser): string {
   return `Display name: ${user.displayName}
-Minutes between account creation and this profile edit: ${moment().diff(user.createdAt, "minutes")}
+Minutes between account creation and this profile edit: ${diffInUnit(new Date(), user.createdAt, "minutes")}
 Bio:
 ${bioToText(user.biography?.html ?? "").trim()}
 Map marker text:
@@ -60,7 +60,7 @@ async function classifyProfileSpam(user: DbUser): Promise<z.infer<typeof profile
 async function isEligibleForAutoPurge(user: DbUser, context: ResolverContext): Promise<boolean> {
   if (user.reviewedByUserId || user.deleted || userIsAdminOrMod(user)) return false;
   if (user.banned && new Date(user.banned) > new Date()) return false;
-  if (moment().diff(user.createdAt, "days", true) > MAX_ACCOUNT_AGE_DAYS) return false;
+  if (diffInUnit(new Date(), user.createdAt, "days", true) > MAX_ACCOUNT_AGE_DAYS) return false;
 
   const [post, comment] = await Promise.all([
     context.Posts.findOne({ userId: user._id }, {}, { _id: 1 }),

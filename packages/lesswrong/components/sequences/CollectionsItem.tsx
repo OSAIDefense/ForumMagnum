@@ -5,7 +5,7 @@ import { commentBodyStyles } from '../../themes/stylePiping';
 import { CoreReadingCollection } from './LWCoreReading';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import CloseIcon from '@/lib/vendor/@material-ui/icons/src/Close';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_COLLECTION_ITEM_PREFIX } from '../../lib/cookies/cookies';
 import { TooltipSpan } from '../common/FMTooltip';
@@ -120,7 +120,7 @@ export const CollectionsItem = ({showCloseIcon, collection}: {
   const hideBanner = () => setCookie(
     cookieName,
     "true", {
-    expires: moment().add(30, 'days').toDate(), //TODO: Figure out actual correct hiding behavior
+    expires: addTime(new Date(), 30, 'days'), //TODO: Figure out actual correct hiding behavior
     path: "/"
   });
 

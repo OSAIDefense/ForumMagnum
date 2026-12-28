@@ -2,7 +2,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import classNames from 'classnames';
-import moment from '@/lib/moment-timezone';
+import { formatDate } from '@/lib/utils/dates';
 import { useTimezone } from '@/components/common/withTimezone';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getConversationEventChunks, type ConversationEventChunk } from './conversationEventFormat';
@@ -155,7 +155,7 @@ export const ConversationEventRow = React.memo(function ConversationEventRow({
   const chunks = getConversationEventChunks(event);
   if (chunks.length === 0) return null;
 
-  const timestampTitle = moment(event.createdAt).tz(timezone).format('LLL z');
+  const timestampTitle = formatDate(event.createdAt, 'LLL z', timezone);
 
   if (event.kind === 'user') {
     return (

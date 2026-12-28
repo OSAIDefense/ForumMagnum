@@ -1,4 +1,4 @@
-import moment from "moment";
+import { subtractTime } from "@/lib/utils/dates";
 import difference from "lodash/difference";
 import groupBy from "lodash/groupBy";
 import intersection from "lodash/intersection";
@@ -166,7 +166,7 @@ export async function notifyUsersWhenVoteMakesCommentPassFilter({ newDocument, v
   const comment = await Comments.findOne({ _id: vote.documentId });
   if (!comment) throw new Error(`Could not find comment: ${vote.documentId}`);
 
-  const isInFilterWindow = moment(comment.postedAt).isAfter(moment().subtract(FILTER_WINDOW_DAYS, "days"));
+  const isInFilterWindow = new Date(comment.postedAt).getTime() > subtractTime(new Date(), FILTER_WINDOW_DAYS, "days").getTime();
   const isUnpublishedModelReply = !!comment.llmRunId && !comment.llmReplyPublishedAt;
   if (!isInFilterWindow || isUnpublishedModelReply || commentIsNotPublicForAnyReason(comment, context.forumType)) return;
 
@@ -207,7 +207,7 @@ export async function notifyUsersWhenVoteMakesCommentPassFilter({ newDocument, v
  */
 export async function getCommentNotificationFilterHistory(userId: string, context: ResolverContext): Promise<CommentNotificationFacts[]> {
   const { repos } = context;
-  const since = moment().subtract(FILTER_WINDOW_DAYS, "days").toDate();
+  const since = subtractTime(new Date(), FILTER_WINDOW_DAYS, "days");
   const [comments, followedAuthorIds] = await Promise.all([
     repos.comments.getCommentsInUsersDiscussionsSince({ userId, since }),
     repos.users.getFollowedAuthorIds(userId),

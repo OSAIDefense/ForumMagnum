@@ -8,7 +8,7 @@ import gql from 'graphql-tag';
 import type { EventProps } from '@/lib/analyticsEvents';
 import { getShowAnalyticsDebug } from '@/lib/analyticsDebugging';
 import { ColorHash } from '@/lib/vendor/colorHash';
-import moment from 'moment';
+import { formatDate, getLocalTimeZone } from '@/lib/utils/dates';
 import { backgroundTask } from '../utils/backgroundTask';
 
 export const serverId = randomId();
@@ -191,7 +191,7 @@ function serverConsoleLogAnalyticsEvent(event: any) {
   // eslint-disable-next-line no-console
   console.log(`Analytics event: ${colorEscapeSeq}${event.type}${endColorEscapeSeq}`, {
     ...event.props,
-    '[[time of day]]': moment().format('HH:mm:ss.SSS')
+    '[[time of day]]': formatDate(new Date(), 'HH:mm:ss.SSS', getLocalTimeZone())
   });
 }
 

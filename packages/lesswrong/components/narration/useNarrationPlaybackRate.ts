@@ -1,4 +1,4 @@
-import moment from "moment";
+import { addTime } from "@/lib/utils/dates";
 import { useCookiesWithConsent } from "@/components/hooks/useCookiesWithConsent";
 import { NARRATION_PLAYBACK_RATE_COOKIE } from "@/lib/cookies/cookies";
 
@@ -16,7 +16,7 @@ export function useNarrationPlaybackRate(): { playbackRate: number, setPlaybackR
   const setPlaybackRate = (newPlaybackRate: number) => {
     setCookie(NARRATION_PLAYBACK_RATE_COOKIE, String(newPlaybackRate), {
       path: "/",
-      expires: moment().add(2, "years").toDate(),
+      expires: addTime(new Date(), 2, "years"),
     });
   };
   return { playbackRate, setPlaybackRate };

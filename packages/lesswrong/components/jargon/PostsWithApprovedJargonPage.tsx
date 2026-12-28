@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from 'react';
-import moment from 'moment';
+import { isBeforePeriod, isSamePeriod, subtractTime } from '@/lib/utils/dates';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
+import { useTimezone } from '../common/withTimezone';
 import { NetworkStatus } from '@apollo/client';
 import { useQuery } from "@/lib/crud/useQuery"
 import { userIsAdmin } from '@/lib/vulcan-users/permissions.ts';
@@ -53,6 +55,8 @@ const PostListItemWithJargon = ({ post, jargonTerms }: {
   jargonTerms: JargonTerms[],
 }) => {
   const classes = useStyles(styles);
+  const now = useCurrentTime();
+  const { timezone } = useTimezone();
   return <div className={classes.post}>
     <PostsItem post={post}/>
     <div className={classes.jargonTerms}>
@@ -69,6 +73,8 @@ const PostListItemWithJargon = ({ post, jargonTerms }: {
 
 export const PostsWithApprovedJargonPage = () => {
   const classes = useStyles(styles);
+  const now = useCurrentTime();
+  const { timezone } = useTimezone();
   const [limit, setLimit] = useState(15);
   const pageSize = 20;
 
@@ -110,9 +116,10 @@ export const PostsWithApprovedJargonPage = () => {
   }
 
   // Group posts by ~publish date
-  const todaysPosts = postsWithJargon.filter(({ post }) => moment(post.postedAt).isSame(moment(), 'day'));
-  const yesterdaysPosts = postsWithJargon.filter(({ post }) => moment(post.postedAt).isSame(moment().subtract(1, 'day'), 'day'));
-  const olderPosts = postsWithJargon.filter(({ post }) => moment(post.postedAt).isBefore(moment().subtract(1, 'day'), 'day'));
+  const yesterday = subtractTime(now, 1, 'day', timezone);
+  const todaysPosts = postsWithJargon.filter(({ post }) => isSamePeriod(post.postedAt, now, 'day', timezone));
+  const yesterdaysPosts = postsWithJargon.filter(({ post }) => isSamePeriod(post.postedAt, yesterday, 'day', timezone));
+  const olderPosts = postsWithJargon.filter(({ post }) => isBeforePeriod(post.postedAt, yesterday, 'day', timezone));
 
   return <div className={classes.root}>
     <SingleColumnSection>

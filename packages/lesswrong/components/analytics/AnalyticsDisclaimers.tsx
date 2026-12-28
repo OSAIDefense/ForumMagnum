@@ -1,5 +1,5 @@
 import React from "react";
-import moment from "moment";
+import { toDate } from "@/lib/utils/dates";
 import { Typography } from "../common/Typography";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -14,7 +14,7 @@ const AnalyticsDisclaimers = ({earliestDate}: {
   const classes = useStyles(styles);
   return (
     <>
-      {moment(earliestDate) < moment("2021-05-01") && (
+      {toDate(earliestDate) < toDate("2021-05-01") && (
         <Typography variant="body1" gutterBottom className={classes.root}>
           <em>
             Note: For figures that rely on detecting unique devices, we were mistakenly not collecting that data from{" "}
@@ -22,7 +22,7 @@ const AnalyticsDisclaimers = ({earliestDate}: {
           </em>
         </Typography>
       )}
-      {moment(earliestDate) < moment("2020-02-19") && (
+      {toDate(earliestDate) < toDate("2020-02-19") && (
         <Typography variant="body1" gutterBottom className={classes.root}>
           <em>Note 2: Data collection began around the start of 2020.</em>
         </Typography>

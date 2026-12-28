@@ -1,7 +1,8 @@
 import React from 'react';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
-import moment from '../../lib/moment-timezone';
+import { formatCalendarDate } from '@/lib/utils/dates';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import { useTimezone } from '../common/withTimezone';
 import { truncate } from '../../lib/editor/ellipsize';
 import { twoLineEventsSidebarABTest } from '../../lib/abTests';
@@ -31,9 +32,9 @@ const PostsListMultiQuery = gql(`
   }
 `);
 
-const YESTERDAY_STRING = "[Yesterday]"
-const TODAY_STRING = "[Today]"
-const TOMORROW_STRING = "[Tomorrow]"
+const YESTERDAY_STRING = "Yesterday"
+const TODAY_STRING = "Today"
+const TOMORROW_STRING = "Tomorrow"
 const HIGHLIGHT_LENGTH = 600
 
 const styles = defineStyles("TabNavigationEventsList", (theme: ThemeType) => ({
@@ -159,9 +160,9 @@ const TabNavigationEventSingleLineInner = ({event, onClick}: {
 }) => {
   const classes = useStyles(styles);
   const { timezone } = useTimezone();
-  const startTime = event.startTime && moment(event.startTime).tz(timezone)
+  const now = useCurrentTime();
 
-  const displayTime = startTime ? startTime.calendar(undefined, {
+  const displayTime = event.startTime ? formatCalendarDate(event.startTime, now, timezone, {
     sameDay: `[${TODAY_STRING}]`,
     nextDay: `[${TOMORROW_STRING}]`,
     nextWeek: ' ',

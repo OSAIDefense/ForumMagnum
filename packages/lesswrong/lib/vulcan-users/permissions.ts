@@ -1,6 +1,5 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import intersection from 'lodash/intersection';
-import moment from 'moment';
 import { hideUnreviewedAuthorCommentsSettings } from '../instanceSettings';
 import { allUserGroupsByName } from '../permissions';
 
@@ -19,7 +18,7 @@ export const userGetGroups = (user: PermissionableUser|DbUser|null): Array<strin
   if (!user) { // guests user
     return ['guests'];
   }
-  if (user.banned && user.banned > moment().toDate()) { // banned users have no membership permissions
+  if (user.banned && user.banned > new Date()) { // banned users have no membership permissions
     return ['guests'];
   }
   let userGroups: Array<string> = ['members'];

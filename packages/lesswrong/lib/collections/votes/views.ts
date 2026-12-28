@@ -1,5 +1,5 @@
 import { CollectionViewSet } from '../../../lib/views/collectionViewSet';
-import moment from 'moment';
+import { toDate } from '@/lib/utils/dates';
 import type { ApolloClient } from '@apollo/client';
 
 declare global {
@@ -31,10 +31,10 @@ function userPostVotes(terms: VotesViewTerms, _: ApolloClient, context?: Resolve
   const { voteType, collectionName, after, before } = terms;
   const votedAtFilter = []
   if (after) {
-    votedAtFilter.push({votedAt: {$gte: moment(after).toDate()}})
+    votedAtFilter.push({votedAt: {$gte: toDate(after)}})
   }
   if (before) {
-    votedAtFilter.push({votedAt: {$lt: moment(before).toDate()}})
+    votedAtFilter.push({votedAt: {$lt: toDate(before)}})
   }
   
   return {

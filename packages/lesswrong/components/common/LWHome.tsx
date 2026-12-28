@@ -8,7 +8,7 @@ import { getReviewPhase, reviewIsActive, REVIEW_YEAR } from '../../lib/reviewUti
 import { lessWrongCommunityContentSetting, showReviewOnFrontPageIfActive, ultraFeedEnabledSetting } from '@/lib/instanceSettings';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { LAST_VISITED_FRONTPAGE_COOKIE } from '../../lib/cookies/cookies';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import { visitorGetsDynamicFrontpage } from '../../lib/betas';
 import { combineUrls, getSiteUrl } from "../../lib/vulcan-lib/utils";
 import { registerComponent } from "../../lib/vulcan-lib/components";
@@ -163,7 +163,7 @@ const UpdateLastVisitCookie = () => {
 
   useEffect(() => {
     if (visitorGetsDynamicFrontpage(null, forumType)) {
-      setCookie(LAST_VISITED_FRONTPAGE_COOKIE, new Date().toISOString(), { path: "/", expires: moment().add(1, 'year').toDate() });
+      setCookie(LAST_VISITED_FRONTPAGE_COOKIE, new Date().toISOString(), { path: "/", expires: addTime(new Date(), 1, 'year') });
     }
   }, [setCookie, forumType])
 

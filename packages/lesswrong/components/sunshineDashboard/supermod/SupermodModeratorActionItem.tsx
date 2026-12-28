@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import moment from 'moment';
+import { addTime, diffInUnit } from '@/lib/utils/dates';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -73,15 +73,12 @@ interface SupermodModeratorActionItemProps {
 
 function computeEndsAfterDays(endedAt: Date | string | null | undefined): number | undefined {
   if (!endedAt) return undefined;
-  const endedAtDate = moment(endedAt);
-  const today = moment(new Date());
-  return endedAtDate.diff(today, 'days');
+  return diffInUnit(endedAt, new Date(), 'days');
 }
 
 function computeNewEndDate(endsAfterDays: number | undefined): Date | null {
   if (endsAfterDays === undefined) return null;
-  const today = moment(new Date());
-  return today.add(endsAfterDays, 'days').toDate();
+  return addTime(new Date(), endsAfterDays, 'days');
 }
 
 const SupermodModeratorActionItem = ({

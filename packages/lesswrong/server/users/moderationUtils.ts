@@ -1,4 +1,4 @@
-import moment from "moment";
+import { addTime } from "@/lib/utils/dates";
 import { getAdminTeamAccount } from "@/server/utils/adminTeamAccount";
 import { appendToSunshineNotes } from "@/server/users/sunshineNotes";
 import { updateUser } from "@/server/collections/users/mutations";
@@ -161,7 +161,7 @@ export async function purgeSpamUser(
       needsReview: false,
       nullifyVotes: true,
       deleteContent: true,
-      banned: moment().add(1000, "years").toDate(),
+      banned: addTime(new Date(), 1000, "years"),
     },
   }, adminContext);
   await appendToSunshineNotes({

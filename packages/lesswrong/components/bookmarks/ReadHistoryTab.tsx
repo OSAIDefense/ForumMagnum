@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useCurrentUser } from '@/components/common/withUser'
-import moment from 'moment'
+import { isBeforePeriod, isSamePeriod, subtractTime } from '@/lib/utils/dates';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
+import { useTimezone } from '../common/withTimezone';
 import { gql } from "@/lib/generated/gql-codegen";
 import SectionTitle from "../common/SectionTitle";
 import Loading from "../vulcan-core/Loading";
@@ -75,6 +77,8 @@ const ReadHistoryTab = ({groupByDate = true, filter, sort}: {
 }) => {
   const classes = useStyles(styles);
   const currentUser = useCurrentUser()
+  const now = useCurrentTime();
+  const { timezone } = useTimezone();
   const defaultLimit = 30;
   const pageSize = 30;
   const [limit, setLimit] = useState(defaultLimit);
@@ -98,9 +102,10 @@ const ReadHistoryTab = ({groupByDate = true, filter, sort}: {
   }
   
   // group the posts by last read "Today", "Yesterday", and "Older"
-  const todaysPosts = readHistory.filter(post => moment(post.lastVisitedAt).isSame(moment(), 'day'))
-  const yesterdaysPosts = readHistory.filter(post => moment(post.lastVisitedAt).isSame(moment().subtract(1, 'day'), 'day'))
-  const olderPosts = readHistory.filter(post => moment(post.lastVisitedAt).isBefore(moment().subtract(1, 'day'), 'day'))
+  const yesterday = subtractTime(now, 1, 'day', timezone);
+  const todaysPosts = readHistory.filter(post => !!post.lastVisitedAt && isSamePeriod(post.lastVisitedAt, now, 'day', timezone))
+  const yesterdaysPosts = readHistory.filter(post => !!post.lastVisitedAt && isSamePeriod(post.lastVisitedAt, yesterday, 'day', timezone))
+  const olderPosts = readHistory.filter(post => !!post.lastVisitedAt && isBeforePeriod(post.lastVisitedAt, yesterday, 'day', timezone))
   
   return <AnalyticsContext pageSectionContext="readHistoryTab">
     {groupByDate ? (

@@ -1,5 +1,5 @@
 import React from 'react';
-import moment from '../../../lib/moment-timezone';
+import { addTime, formatDate, isBeforePeriod, isSamePeriod, toDate } from '@/lib/utils/dates';
 import TimeTag from "../../common/TimeTag";
 
 
@@ -24,31 +24,31 @@ export const PrettyEventDateTime = ({
   dense?: boolean;
 }) => {
   if (!post.startTime) return <>TBD</>;
-  let start = moment(post.startTime);
-  let end = post.endTime && moment(post.endTime);
+  let start = toDate(post.startTime);
+  let end = post.endTime ? toDate(post.endTime) : null;
   // if we have event times in the local timezone, use those instead
   const useLocalTimes = post.localStartTime && (!post.endTime || post.localEndTime);
 
   // prefer to use the provided timezone
-  let tz = ` ${start.format("[UTC]ZZ")}`;
+  let displayTimezone = 'UTC';
+  let tz = ` ${formatDate(start, "[UTC]ZZ", 'UTC')}`;
   if (timezone) {
-    start = start.tz(timezone);
-    end = end && end.tz(timezone);
-    tz = ` ${start.format("z")}`;
+    displayTimezone = timezone;
+    tz = ` ${formatDate(start, "z", timezone)}`;
   } else if (useLocalTimes) {
     // see postResolvers.ts for more on how local times work
-    start = moment(post.localStartTime).utc();
-    end = post.localEndTime && moment(post.localEndTime).utc();
+    start = toDate(post.localStartTime!);
+    end = post.localEndTime ? toDate(post.localEndTime) : null;
     tz = "";
   }
 
   // hide the year if it's reasonable to assume it
-  const sixMonthsFromNow = moment(now).add(6, "months");
-  const startYear = moment(now).isSame(start, "year") || start.isBefore(sixMonthsFromNow) ? "" : `, ${start.format("YYYY")}`;
+  const sixMonthsFromNow = addTime(now, 6, "months", displayTimezone);
+  const startYear = isSamePeriod(now, start, "year", displayTimezone) || isBeforePeriod(start, sixMonthsFromNow) ? "" : `, ${formatDate(start, "YYYY", displayTimezone)}`;
 
-  const startDate = dense ? start.format("MMM D") : start.format("ddd, MMM D");
-  const startTime = start.format("h:mm").replace(":00", "");
-  let startAmPm = ` ${start.format("A")}`;
+  const startDate = dense ? formatDate(start, "MMM D", displayTimezone) : formatDate(start, "ddd, MMM D", displayTimezone);
+  const startTime = formatDate(start, "h:mm", displayTimezone).replace(":00", "");
+  let startAmPm = ` ${formatDate(start, "A", displayTimezone)}`;
 
   if (!end) {
     // just a start time
@@ -61,13 +61,13 @@ export const PrettyEventDateTime = ({
     );
   }
 
-  const endTime = end.format("h:mm A").replace(":00", "");
+  const endTime = formatDate(end, "h:mm A", displayTimezone).replace(":00", "");
   // start and end time on the same day
   // ex: Mon, Jan 3 at 4:30 - 5:30 PM
   // ex: Mon, Jan 3, 2023 at 4:30 - 5:30 PM EST
-  if (start.isSame(end, "day")) {
+  if (isSamePeriod(start, end, "day", displayTimezone)) {
     // hide the start time am/pm if it's the same as the end time's
-    startAmPm = start.format("A") === end.format("A") ? "" : startAmPm;
+    startAmPm = formatDate(start, "A", displayTimezone) === formatDate(end, "A", displayTimezone) ? "" : startAmPm;
     return (
       <TimeTag dateTime={post.startTime}>
         {`${startDate}${startYear} at ${startTime}${startAmPm} – ${endTime}${tz}`}
@@ -78,8 +78,8 @@ export const PrettyEventDateTime = ({
   // start and end time on different days
   // ex: Mon, Jan 3 at 4:30 PM - Tues, Jan 4 at 5:30 PM
   // ex: Mon, Jan 3, 2023 at 4:30 PM - Tues, Jan 4, 2023 at 5:30 PM EST
-  const endDate = dense ? end.format("MMM D") : end.format("ddd, MMM D");
-  const endYear = moment(now).isSame(end, "year") || end.isBefore(sixMonthsFromNow) ? "" : `, ${end.format("YYYY")}`;
+  const endDate = dense ? formatDate(end, "MMM D", displayTimezone) : formatDate(end, "ddd, MMM D", displayTimezone);
+  const endYear = isSamePeriod(now, end, "year", displayTimezone) || isBeforePeriod(end, sixMonthsFromNow) ? "" : `, ${formatDate(end, "YYYY", displayTimezone)}`;
   return (
     <>
       <TimeTag dateTime={post.startTime}>{`${startDate}${startYear} at ${startTime}${startAmPm}`}</TimeTag>

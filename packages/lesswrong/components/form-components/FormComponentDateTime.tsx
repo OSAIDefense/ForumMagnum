@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import ReactDatePicker from "react-datepicker";
-import moment from '../../lib/moment-timezone';
+import { getTimeZoneName } from '@/lib/utils/dates';
+import { useTimezone } from '../common/withTimezone';
 import InputLabel from '@/lib/vendor/@material-ui/core/src/InputLabel';
 import FormControl from '@/lib/vendor/@material-ui/core/src/FormControl';
 import classNames from 'classnames';
@@ -814,9 +815,10 @@ export const DatePicker = ({label, name, value, below, placeholder="Select a dat
   onClear?: () => void,
 }) => {
   const classes = useStyles(styles);
+  const { timezone } = useTimezone();
   // since tz abbrev can depend on the date (i.e. EST vs EDT),
   // we try to use the selected date to determine the tz (and default to now)
-  const tzDate = value ? moment(value) : moment();
+  const tzDate = value ?? new Date();
   const [error, setError] = useState(false)
   const valueIsNullRef = useRef(!value)
 
@@ -856,7 +858,7 @@ export const DatePicker = ({label, name, value, below, placeholder="Select a dat
           [classes.error]: error,
         })}
       />
-      <span className={classes.timezone}>{tzDate.tz(moment.tz.guess()).zoneAbbr()}</span>
+      <span className={classes.timezone}>{getTimeZoneName(tzDate, timezone)}</span>
     </div>
   </FormControl>
 }

@@ -1,7 +1,7 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { checkNested } from '../vulcan-lib/utils';
 import { userGetDisplayName, userGetProfileUrl, userGetAbsoluteProfileUrl } from '../collections/users/helpers';
-import moment from 'moment';
+import { subtractTime } from '@/lib/utils/dates';
 
 export const userGetDisplayNameById = async function(userId: string, context: ResolverContext): Promise<string> {
   const user = await context.loaders.Users.load(userId);
@@ -64,12 +64,11 @@ export const userNumberOfItemsInPast24Hours = async function<N extends Collectio
   collection: CollectionBase<N>,
   filter?: MongoSelector<ObjectsByCollectionName[N]>,
 ): Promise<number> {
-  var mNow = moment();
   var items = collection.find({
     userId: user._id,
     ...filter,
     createdAt: {
-      $gte: mNow.subtract(24, 'hours').toDate(),
+      $gte: subtractTime(new Date(), 24, 'hours'),
     },
   });
   return await items.count();
@@ -81,12 +80,11 @@ export const userNumberOfItemsInPastTimeframe = function<N extends CollectionNam
   hours: number,
   filter?: MongoSelector<ObjectsByCollectionName[N]>,
 ): Promise<number> {
-  var mNow = moment();
   var items = collection.find({
     userId: user._id,
     ...filter,
     createdAt: {
-      $gte: mNow.subtract(hours, 'hours').toDate(),
+      $gte: subtractTime(new Date(), hours, 'hours'),
     },
   });
   return items.count();

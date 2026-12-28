@@ -10,7 +10,7 @@ import VisibilityOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/Visibili
 import ReportProblemIcon from '@/lib/vendor/@material-ui/icons/src/ReportProblem';
 import OutlinedFlagIcon from '@/lib/vendor/@material-ui/icons/src/OutlinedFlag';
 import classNames from 'classnames';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import FlagIcon from '@/lib/vendor/@material-ui/icons/src/Flag';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import { getCurrentContentCount, UserContentCountPartial } from '../../lib/collections/moderatorActions/helpers';
@@ -241,7 +241,7 @@ export const ModeratorActions = ({user, currentUser, refetch, comments, posts}: 
         reviewedByUserId: currentUser!._id,
         needsReview: false,
         reviewedAt: new Date(),
-        banned: moment().add(banMonths, 'months').toDate(),
+        banned: addTime(new Date(), banMonths, 'months'),
       }, "Ban")
     }
   }
@@ -255,7 +255,7 @@ export const ModeratorActions = ({user, currentUser, refetch, comments, posts}: 
         deleteContent: true,
         needsReview: false,
         reviewedAt: new Date(),
-        banned: moment().add(1000, 'years').toDate(),
+        banned: addTime(new Date(), 1000, 'years'),
       }, "Purge")
     }
   }

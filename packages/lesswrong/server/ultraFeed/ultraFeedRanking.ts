@@ -1,6 +1,6 @@
 import { FeedFullPost, FeedItemSourceType, ThreadEngagementStats } from '@/components/ultraFeed/ultraFeedTypes';
 import { generateThreadHash } from './ultraFeedThreadHelpers';
-import moment from 'moment';
+import { diffInUnit } from '@/lib/utils/dates';
 import uniq from 'lodash/uniq';
 import type {
   RankableItemType,
@@ -31,7 +31,7 @@ export function toPostRankable(
   }
 
   const sources = item.postMetaInfo?.sources;
-  const ageHrs = post.postedAt ? moment(now).diff(post.postedAt, 'hours') : 0;
+  const ageHrs = post.postedAt ? diffInUnit(now, post.postedAt, 'hours') : 0;
   const isRead = Boolean(item.postMetaInfo?.lastViewed || item.postMetaInfo?.lastInteracted);
   const userSubscribedToAuthor = sources.includes('subscriptionsPosts' as FeedItemSourceType);
 
@@ -59,7 +59,7 @@ export function toThreadRankable(
 
   const perComment: CommentRankableItem[] = thread.comments.map((c): CommentRankableItem => {
     const postedAt = c.metaInfo?.postedAt ?? null;
-    const ageHrs = postedAt ? moment(now).diff(postedAt, 'hours') : 0;
+    const ageHrs = postedAt ? diffInUnit(now, postedAt, 'hours') : 0;
     const isRead = !!(c.metaInfo?.lastViewed || c.metaInfo?.lastInteracted);
     const primarySource = (c.metaInfo?.sources?.[0] as FeedItemSourceType | undefined);
     const userSubscribedToAuthor = !!c.metaInfo?.fromSubscribedUser;
@@ -87,7 +87,7 @@ export function toThreadRankable(
     .filter((d): d is Date => !!d)
     .sort((a, b) => b.getTime() - a.getTime())[0] ?? null;
 
-  const ageHrs = mostRecentPostedAt ? moment(now).diff(mostRecentPostedAt, 'hours') : 0;
+  const ageHrs = mostRecentPostedAt ? diffInUnit(now, mostRecentPostedAt, 'hours') : 0;
   const commentCount = perComment.length;
   const unviewedCount = perComment.filter(c => !c.isRead).length;
   const hasShortform = allSources.includes('quicktakes' as FeedItemSourceType);

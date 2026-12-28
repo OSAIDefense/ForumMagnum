@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState } from "react";
 import { useCookiesWithConsent } from "../hooks/useCookiesWithConsent";
-import moment from "moment";
+import { addTime } from "@/lib/utils/dates";
 import { HIDE_FUNDRAISER_BANNER_COOKIE } from "@/lib/cookies/cookies";
 import ForumIcon from "./ForumIcon";
 import { useTracking } from "../../lib/analyticsEvents";
@@ -149,7 +149,7 @@ const FundraiserBanner = () => {
 
   const hideBanner = useCallback(() => {
     setCookie(HIDE_FUNDRAISER_BANNER_COOKIE, "true", {
-      expires: moment().add(6, "months").toDate(),
+      expires: addTime(new Date(), 6, "months"),
       path: "/",
     });
   }, [setCookie]);

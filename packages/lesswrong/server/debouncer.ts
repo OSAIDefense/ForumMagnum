@@ -1,7 +1,25 @@
 import type { ForumTypeString } from "@/lib/instanceSettings";
 import { captureException } from '@/lib/sentryWrapper';
 import { DebouncerEvents } from '../server/collections/debouncerEvents/collection';
-import moment from '../lib/moment-timezone';
+import { addTime, getZonedParts, zonedWallTimeToDate } from '@/lib/utils/dates';
+
+const DAY_OF_WEEK_INDEX: Record<string, number> = {
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+};
+
+function parseDayOfWeekIndex(dayName: string): number {
+  const index = DAY_OF_WEEK_INDEX[dayName.toLowerCase()];
+  if (index === undefined) {
+    throw new Error(`Invalid day of week: ${dayName}`);
+  }
+  return index;
+}
 import DebouncerEventsRepo from './repos/DebouncerEventsRepo';
 import { isAnyTest } from '../lib/executionEnvironment';
 
@@ -168,30 +186,32 @@ export class EventDebouncer<KeyType = string>
 // Get the earliest time after now which matches the given time of day. Limited
 // to one-minute precision.
 export const getDailyBatchTimeAfter = (now: Date, timeOfDayGMT: number) => {
-  let todaysBatch = moment(now).tz("GMT");
-  todaysBatch.set('hour', Math.floor(timeOfDayGMT));
-  todaysBatch.set('minute', 60*(timeOfDayGMT%1));
-  todaysBatch.set('second', 0);
-  todaysBatch.set('millisecond', 0);
-  
-  if (todaysBatch.isBefore(now)) {
-    return moment(todaysBatch).add(1, 'days').toDate();
+  const nowParts = getZonedParts(now, "GMT");
+  const todaysBatch = zonedWallTimeToDate({
+    year: nowParts.year,
+    month: nowParts.month,
+    day: nowParts.day,
+    hour: Math.floor(timeOfDayGMT),
+    minute: 60 * (timeOfDayGMT % 1),
+  }, "GMT");
+
+  if (todaysBatch.getTime() < now.getTime()) {
+    return addTime(todaysBatch, 1, 'days', 'GMT');
   } else {
-    return todaysBatch.toDate();
+    return todaysBatch;
   }
 }
 
 // Get the earliest time after now which matches the given time of day and day
 // of the week. One-minute precision.
 export const getWeeklyBatchTimeAfter = (now: Date, timeOfDayGMT: number, dayOfWeekGMT: string) => {
-  const nextDailyBatch = moment(getDailyBatchTimeAfter(now, timeOfDayGMT)).tz("GMT");
-  
+  const nextDailyBatch = getDailyBatchTimeAfter(now, timeOfDayGMT);
+
   // Target day of the week, as an integer 0-6
-  const nextDailyBatchDayOfWeekNum = nextDailyBatch.day();
-  const targetDayOfWeekNum = moment().day(dayOfWeekGMT).day();
+  const nextDailyBatchDayOfWeekNum = nextDailyBatch.getUTCDay();
+  const targetDayOfWeekNum = parseDayOfWeekIndex(dayOfWeekGMT);
   const daysOfWeekDifference = ((targetDayOfWeekNum - nextDailyBatchDayOfWeekNum ) + 7) % 7;
-  const nextWeeklyBatch = nextDailyBatch.add(daysOfWeekDifference, 'days');
-  return nextWeeklyBatch.toDate();
+  return addTime(nextDailyBatch, daysOfWeekDifference, 'days', 'GMT');
 }
 
 const dispatchEvent = async (event: DbDebouncerEvents) => {

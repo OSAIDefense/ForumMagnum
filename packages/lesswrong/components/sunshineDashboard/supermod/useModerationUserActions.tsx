@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import { useDialog } from '@/components/common/withDialog';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -188,7 +188,7 @@ export function useModerationUserActions({
       deleteContent: true,
       needsReview: false,
       reviewedAt: new Date(),
-      banned: moment().add(1000, 'years').toDate(),
+      banned: addTime(new Date(), 1000, 'years'),
     }, 'Purge', 'Purged');
   }, [selectedUser, currentUser, updateUserWithNote]);
 

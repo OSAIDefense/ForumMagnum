@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { cookiePreferencesChanged } from "../../lib/cookies/callbacks";
 import { getExplicitConsentRequiredAsync, getExplicitConsentRequiredSync } from "../common/CookieBanner/geolocation";
 import { useTracking } from "../../lib/analyticsEvents";
-import moment from "moment";
+import { addTime, diffInUnit } from "@/lib/utils/dates";
 import { disableCookiePreferenceAutoUpdateSetting } from '@/lib/instanceSettings';
 
 /** Global variable storing the last time the cookie preferences were updated automatically, to prevent several instances
@@ -58,12 +58,12 @@ export function useCookiePreferences(): {
     // turn this setting on. Remove this once the bug is definitely fixed.
     if (disableCookiePreferenceAutoUpdateSetting.get(forumType)) return
 
-    const canAutoUpdate = cookiePreferencesAutoUpdatedTime === null || moment().diff(cookiePreferencesAutoUpdatedTime, 'seconds') > 30
+    const canAutoUpdate = cookiePreferencesAutoUpdatedTime === null || diffInUnit(new Date(), cookiePreferencesAutoUpdatedTime, 'seconds') > 30
     if (!canAutoUpdate || explicitConsentRequired === "unknown" || explicitConsentGiven) return;
 
     if (JSON.stringify(fallbackPreferences) !== JSON.stringify(preferencesCookieValue)) {
       cookiePreferencesAutoUpdatedTime = new Date();
-      setCookie(COOKIE_PREFERENCES_COOKIE, cookiePreferences, { path: "/", expires: moment().add(2, 'years').toDate()  });
+      setCookie(COOKIE_PREFERENCES_COOKIE, cookiePreferences, { path: "/", expires: addTime(new Date(), 2, 'years') });
       cookiePreferencesChanged({ cookiePreferences, explicitlyChanged: false });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -74,8 +74,8 @@ export function useCookiePreferences(): {
       captureEvent("cookiePreferencesUpdated", {
         cookiePreferences: newPreferences,
       })
-      setCookie(COOKIE_CONSENT_TIMESTAMP_COOKIE, new Date(), { path: "/", expires: moment().add(2, 'years').toDate() });
-      setCookie(COOKIE_PREFERENCES_COOKIE, newPreferences, { path: "/", expires: moment().add(2, 'years').toDate() });
+      setCookie(COOKIE_CONSENT_TIMESTAMP_COOKIE, new Date(), { path: "/", expires: addTime(new Date(), 2, 'years') });
+      setCookie(COOKIE_PREFERENCES_COOKIE, newPreferences, { path: "/", expires: addTime(new Date(), 2, 'years') });
       void cookiePreferencesChanged({ cookiePreferences: newPreferences, explicitlyChanged: true });
     },
     [captureEvent, setCookie]

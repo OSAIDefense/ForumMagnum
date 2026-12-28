@@ -1,6 +1,7 @@
 import React from 'react';
 import FormatDate, { ExpandedDate } from '../common/FormatDate';
-import moment from '../../lib/moment-timezone';
+import { formatDate } from '@/lib/utils/dates';
+import { useTimezone } from '../common/withTimezone';
 import classNames from 'classnames';
 import { useCurrentTime } from '../../lib/utils/timeUtil';
 import { formatRelative } from '@/lib/utils/timeFormat';
@@ -82,6 +83,7 @@ const PostsItemDate = ({post, noStyles, includeAgo, useCuratedDate, emphasizeIfN
     : baseClasses;
 
   const now = useCurrentTime();
+  const { timezone } = useTimezone();
   if (post.isEvent && post.startTime) {
     return <LWTooltip
       placement={tooltipPlacement}
@@ -91,7 +93,7 @@ const PostsItemDate = ({post, noStyles, includeAgo, useCuratedDate, emphasizeIfN
       </span>}
     >
       <PostsItem2MetaInfo className={classes.startTime}>
-        {moment(post.startTime).format("YYYY")===moment(now).format("YYYY")
+        {formatDate(post.startTime, "YYYY", timezone) === formatDate(now, "YYYY", timezone)
           ? <FormatDate date={post.startTime} format={"MMM Do"} tooltip={false}/>
           : <FormatDate date={post.startTime} format={"YYYY MMM Do"} tooltip={false}/>
         }

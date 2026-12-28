@@ -14,7 +14,7 @@ import {
 import Checkbox from "@/lib/vendor/@material-ui/core/src/Checkbox";
 import Select from "@/lib/vendor/@material-ui/core/src/Select";
 import Input from "@/lib/vendor/@material-ui/core/src/Input";
-import moment from "moment";
+import { startOf, subtractTime } from "@/lib/utils/dates";
 import qs from "qs";
 import { useCurrentTime } from "../../lib/utils/timeUtil";
 import { useLocation, useNavigate } from "../../lib/routeUtil";
@@ -122,10 +122,11 @@ const RecommendationsSamplePage = () => {
     variables: {
       selector: {
         magic: {
-          after: moment(now).subtract(
-            frontpageDaysAgoCutoffSetting.get(forumType) * 24,
-            "hours",
-          ).startOf("hour").toISOString(),
+          after: startOf(
+            subtractTime(now, frontpageDaysAgoCutoffSetting.get(forumType) * 24, "hours", "UTC"),
+            "hour",
+            "UTC",
+          ).toISOString(),
           forum: true,
         }
       },

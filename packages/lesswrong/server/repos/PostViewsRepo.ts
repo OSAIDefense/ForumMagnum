@@ -1,6 +1,11 @@
 import { recordPerfMetrics } from "./perfMetricWrapper";
 import PostViews from "../../server/collections/postViews/collection";
-import moment from "moment";
+import { addTime, endOf, formatDate, startOf, toDate, toUtcIsoDateTimeString } from "@/lib/utils/dates";
+
+function toLocalWallClockUtcString(value: Date | string): string {
+  const date = toDate(value);
+  return toUtcIsoDateTimeString(addTime(date, -date.getTimezoneOffset(), "minutes", "UTC"));
+}
 import { getAnalyticsConnectionOrThrow } from "../analytics/postgresConnection";
 import IncrementalViewRepo, { IncrementalViewDataType } from "./IncrementalViewRepo";
 import { isE2E } from "../../lib/executionEnvironment";
@@ -25,8 +30,8 @@ class PostViewsRepo extends IncrementalViewRepo<"PostViews"> {
     }
 
     // Round startDate (endDate) down (up) to the nearest UTC date boundary
-    const startDateFormatted = moment.utc(startDate).startOf("day").format("YYYY-MM-DD HH:mm:ss");
-    const endDateFormatted = moment.utc(endDate).endOf("day").format("YYYY-MM-DD HH:mm:ss");
+    const startDateFormatted = formatDate(startOf(startDate, "day", "UTC"), "YYYY-MM-DD HH:mm:ss", "UTC");
+    const endDateFormatted = formatDate(endOf(endDate, "day", "UTC"), "YYYY-MM-DD HH:mm:ss", "UTC");
 
     const analyticsDb = getAnalyticsConnectionOrThrow();
 
@@ -63,14 +68,8 @@ class PostViewsRepo extends IncrementalViewRepo<"PostViews"> {
     //   2023-04-01 00:00:00+0100 (BST), which is wrong)
     const typedResults = results.map((views) => ({
       ...views,
-      windowStart: moment(views.windowStart)
-        .add(moment(views.windowStart).utcOffset(), "minutes")
-        .utc()
-        .format("YYYY-MM-DD HH:mm:ss"),
-      windowEnd: moment(views.windowEnd)
-        .add(moment(views.windowEnd).utcOffset(), "minutes")
-        .utc()
-        .format("YYYY-MM-DD HH:mm:ss"),
+      windowStart: toLocalWallClockUtcString(views.windowStart),
+      windowEnd: toLocalWallClockUtcString(views.windowEnd),
       viewCount: parseInt(views.viewCount),
       uniqueViewCount: parseInt(views.uniqueViewCount),
     }));
@@ -89,8 +88,8 @@ class PostViewsRepo extends IncrementalViewRepo<"PostViews"> {
     endDate: Date;
   }): Promise<void> {
     // Round startDate (endDate) down (up) to the nearest UTC date boundary
-    const startDateFormatted = moment.utc(startDate).startOf('day').format('YYYY-MM-DD HH:mm:ss');
-    const endDateFormatted = moment.utc(endDate).endOf('day').format('YYYY-MM-DD HH:mm:ss');
+    const startDateFormatted = formatDate(startOf(startDate, 'day', 'UTC'), 'YYYY-MM-DD HH:mm:ss', 'UTC');
+    const endDateFormatted = formatDate(endOf(endDate, 'day', 'UTC'), 'YYYY-MM-DD HH:mm:ss', 'UTC');
 
     await this.getRawDb().none(
       `

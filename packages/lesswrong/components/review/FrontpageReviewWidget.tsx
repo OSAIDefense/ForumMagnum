@@ -6,7 +6,8 @@ import {AnalyticsContext} from "../../lib/analyticsEvents";
 import type { RecommendationsAlgorithm } from '../../lib/collections/users/recommendationSettings';
 import classNames from 'classnames';
 import { forumTitleSetting } from '../../lib/instanceSettings';
-import moment from 'moment';
+import { formatDate } from '@/lib/utils/dates';
+import { formatRelative } from '@/lib/utils/timeFormat';
 import { eligibleToNominate, getReviewPhase, getReviewTitle, ReviewYear, REVIEW_YEAR, getNominationPhaseEnd, getReviewPhaseEnd, getReviewStart, reviewPostPath, getVotingPhaseEnd, getNominationPhaseEndDisplay, getReviewPhaseEndDisplay, getVotingPhaseEndDisplay } from '../../lib/reviewUtils';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import SectionTitle from "../common/SectionTitle";
@@ -172,8 +173,8 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
   }
 }))
 
-function isLastDay(now: Date, date: moment.Moment) {
-  return date.diff(now) < (24 * 60 * 60 * 1000)
+function isLastDay(now: Date, date: Date) {
+  return (date.getTime() - now.getTime()) < (24 * 60 * 60 * 1000)
 }
 
 /**
@@ -219,9 +220,9 @@ export function ReviewOverviewTooltip() {
   const reviewEndDateDisplay = getReviewPhaseEndDisplay(REVIEW_YEAR)
   const voteEndDateDisplay = getVotingPhaseEndDisplay(REVIEW_YEAR)
 
-  const nominationPhaseDateRange = <span>{nominationStartDate.format('MMM Do')} - {nominationEndDateDisplay.format('MMM Do')}</span>
-  const reviewPhaseDateRange = <span>{nominationEndDate.format('MMM Do')} - {reviewEndDateDisplay.format('MMM Do')}</span>
-  const votingPhaseDateRange = <span>{reviewEndDate.format('MMM Do')} - {voteEndDateDisplay.format('MMM Do')}</span>
+  const nominationPhaseDateRange = <span>{formatDate(nominationStartDate, 'MMM Do', 'UTC')} - {formatDate(nominationEndDateDisplay, 'MMM Do', 'UTC')}</span>
+  const reviewPhaseDateRange = <span>{formatDate(nominationEndDate, 'MMM Do', 'UTC')} - {formatDate(reviewEndDateDisplay, 'MMM Do', 'UTC')}</span>
+  const votingPhaseDateRange = <span>{formatDate(reviewEndDate, 'MMM Do', 'UTC')} - {formatDate(voteEndDateDisplay, 'MMM Do', 'UTC')}</span>
   
   return <div>
     <div>The {forumTitle} community is reflecting on the best posts from {REVIEW_YEAR}, in three phases:</div>
@@ -250,7 +251,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
   const voteEndDateDisplay = getVotingPhaseEndDisplay(reviewYear)
 
   // These should be calculated at render
-  const currentDate = moment(now)
+  const currentDate = now
   const activeRange = getReviewPhase(reviewYear)
   const isBeforeReviewPhase = activeRange === "NOMINATIONS"
   const isBeforeVotingPhase = activeRange === "REVIEWS" || activeRange === "NOMINATIONS"
@@ -263,26 +264,26 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
         <li>Any user registered before {reviewYear} can nominate posts for review</li>
         <li>Posts will need at least two positive votes to proceed to the Review Phase.</li>
       </ul>
-      {activeRange === "NOMINATIONS" && <div><em>{nominationEndDate.fromNow()} remaining</em></div>}
+      {activeRange === "NOMINATIONS" && <div><em>{formatRelative(nominationEndDate, now)} remaining</em></div>}
     </div>
 
   const reviewTooltip = <>
-      <div>Review posts for the {reviewYear} Review {isBeforeReviewPhase ? `(Opens ${nominationEndDate.format('MMM Do')})` : ''}</div>
+      <div>Review posts for the {reviewYear} Review {isBeforeReviewPhase ? `(Opens ${formatDate(nominationEndDate, 'MMM Do', 'UTC')})` : ''}</div>
       <ul>
         <li>Write reviews of posts nominated for the {reviewYear} Review</li>
         <li>Only posts with at least one review are eligible for the final vote</li>
       </ul>
-      {activeRange === "REVIEWS" && <div><em>{reviewEndDate.fromNow()} remaining</em></div>}
+      {activeRange === "REVIEWS" && <div><em>{formatRelative(reviewEndDate, now)} remaining</em></div>}
     </>
 
   const voteTooltip = <>
-      <div>Cast your final votes for the {reviewYear} Review. {isBeforeVotingPhase ? `(Opens ${reviewEndDate.format('MMM Do')})` : ''}</div>
+      <div>Cast your final votes for the {reviewYear} Review. {isBeforeVotingPhase ? `(Opens ${formatDate(reviewEndDate, 'MMM Do', 'UTC')})` : ''}</div>
       <ul>
         <li>Look over nominated posts and vote on them</li>
         <li>Any user registered before {reviewYear} can vote in the review</li>
         <li>The end result will be compiled into a canonical sequence</li>
       </ul>
-      {activeRange === "REVIEWS" && <div><em>{voteEndDate.fromNow()} remaining</em></div>}
+      {activeRange === "REVIEWS" && <div><em>{formatRelative(voteEndDate, now)} remaining</em></div>}
     </>
 
   if (!reviewPostPath) {
@@ -294,7 +295,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
     <div className={classes.nominationBlock}>
       <LWTooltip placement="bottom-start" title={nominationsTooltip} className={classNames(classes.progress, {[classes.activeProgress]: activeRange === "NOMINATIONS"})}>
         <div className={classNames(classes.blockText, classes.blockLabel)}>Nomination Voting</div>
-        <div className={classNames(classes.blockText, classes.hideOnMobile)}>{nominationEndDateDisplay.format('MMM Do')}</div>
+        <div className={classNames(classes.blockText, classes.hideOnMobile)}>{formatDate(nominationEndDateDisplay, 'MMM Do', 'UTC')}</div>
         {activeRange === "NOMINATIONS" && <div
           className={classes.coloredProgress}
           style={{width: `${dateFraction(currentDate, nominationStartDate, nominationEndDate)}%`}}
@@ -304,14 +305,14 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
     <div className={classes.reviewBlock}>     
       <LWTooltip placement="bottom-start" title={reviewTooltip} className={classNames(classes.progress, {[classes.activeProgress]: activeRange === "REVIEWS"})}>
         <div className={classNames(classes.blockText, classes.blockLabel)}>Discussion</div>
-        <div className={classNames(classes.blockText, classes.hideOnMobile)}>{reviewEndDateDisplay.format('MMM Do')}</div>
+        <div className={classNames(classes.blockText, classes.hideOnMobile)}>{formatDate(reviewEndDateDisplay, 'MMM Do', 'UTC')}</div>
         {activeRange === "REVIEWS" && <div className={classes.coloredProgress} style={{width: `${dateFraction(currentDate, nominationEndDate, reviewEndDate)}%`}}/>}
       </LWTooltip>   
     </div>
     <div className={classes.votingBlock}>
       <LWTooltip placement="bottom-start" title={voteTooltip} className={classNames(classes.progress, {[classes.activeProgress]: activeRange === "VOTING"})}>
         <div className={classNames(classes.blockText, classes.blockLabel)}>Final Voting</div>
-        <div className={classNames(classes.blockText, classes.hideOnMobile)}>{voteEndDateDisplay.format('MMM Do')}</div>
+        <div className={classNames(classes.blockText, classes.hideOnMobile)}>{formatDate(voteEndDateDisplay, 'MMM Do', 'UTC')}</div>
         {activeRange === "VOTING" && <div className={classes.coloredProgress} style={{width: `${dateFraction(currentDate, reviewEndDate, voteEndDate)}%`}}/>}
       </LWTooltip>
     </div>
@@ -324,7 +325,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       <ReviewProgressNominations reviewYear={REVIEW_YEAR}/>
     </span>}
     {showFrontpageItems && isLastDay(now, nominationEndDate) && <span className={classNames(classes.nominationTimeRemaining, classes.timeRemaining)}>
-      <div>{nominationEndDate.fromNow()} remaining to cast nomination votes</div>
+      <div>{formatRelative(nominationEndDate, now)} remaining to cast nomination votes</div>
       <div>(posts need two votes to proceed)</div>
     </span>}
     <LWTooltip className={classes.buttonWrapper} title={`Look over your favorite posts from ${reviewYear}, and nominate the ones that stand the tests of time.`}>
@@ -363,7 +364,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
     </LWTooltip>
     {/* If there's less than 24 hours remaining, show the remaining time */}
     {isLastDay(now, reviewEndDate) && <span className={classes.timeRemaining}>
-      {reviewEndDate.fromNow()} remaining
+      {formatRelative(reviewEndDate, now)} remaining
     </span>}
   </div>
 
@@ -381,7 +382,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
     </Link>
     {/* If there's less than 24 hours remaining, show the remaining time */}
     {isLastDay(now, voteEndDate) && <span className={classes.timeRemaining}>
-      {voteEndDate.fromNow()} remaining
+      {formatRelative(voteEndDate, now)} remaining
     </span>}  
   </div>
 
@@ -440,22 +441,22 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
 }
 
 /**
- * Given a moment datetime and a date range that contains it, return the fraction of the time through
+ * Given a datetime and a date range that contains it, return the fraction of the time through
  * the range which the date is, as a string from 0 to 100. Eg
  *    `dateFraction(2000-01-01, 2000-01-03, 2000-01-10)`
  * whould be ~30.
  *
  * If the date is outside the range, clips the result, returning 0 or 100.
  */
-const dateFraction = (fractionDate: moment.Moment, startDate: moment.Moment, endDate: moment.Moment) => {
+const dateFraction = (fractionDate: Date, startDate: Date, endDate: Date) => {
   if (fractionDate < startDate) return 0
   if (startDate >= endDate) {
     // eslint-disable-next-line no-console
     console.error(`In dateFraction: start and end dates are reversed`);
   }
   const result = (
-    (fractionDate.unix() - startDate.unix())
-    / (endDate.unix() - startDate.unix())
+    (fractionDate.getTime() - startDate.getTime())
+    / (endDate.getTime() - startDate.getTime())
   ) * 100;
   if (result > 100) {
     // eslint-disable-next-line no-console

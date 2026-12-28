@@ -1,5 +1,5 @@
 import React from 'react';
-import moment from 'moment-timezone';
+import { formatDate } from '@/lib/utils/dates';
 import { useTimezone } from '../common/withTimezone';
 import { formatRelative } from '../../lib/utils/timeFormat';
 import LWTooltip from "./LWTooltip";
@@ -29,12 +29,12 @@ const FormatDate = ({date, format, includeAgo, tooltip=true, granularity="dateti
   const now = useCurrentTime();
   const { timezone } = useTimezone();
   const dateToRender = date||now;
-  const dateTimeAttr = granularity === "datetime" ? dateToRender : moment(dateToRender).tz(timezone).format("YYYY-MM-DD")
+  const dateTimeAttr = granularity === "datetime" ? dateToRender : formatDate(dateToRender, "YYYY-MM-DD", timezone)
   let displayFormat = format;
 
   const formatted = (
     <TimeTag dateTime={dateTimeAttr} className={className}>
-      {displayFormat ? moment(dateToRender).tz(timezone).format(displayFormat) : formatRelative(dateToRender, now, includeAgo)}
+      {displayFormat ? formatDate(dateToRender, displayFormat, timezone) : formatRelative(dateToRender, now, includeAgo)}
     </TimeTag>
   );
 

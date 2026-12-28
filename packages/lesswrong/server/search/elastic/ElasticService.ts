@@ -7,7 +7,7 @@ import {
   QueryFilterOperator,
   getSearchOriginDate,
 } from "./ElasticQuery";
-import moment from "moment";
+import { subtractTime } from "@/lib/utils/dates";
 import type { SearchOptions, SearchQuery } from "@/lib/search/NativeSearchClient";
 
 type SanitizedIndexName = {
@@ -77,10 +77,11 @@ class ElasticService {
     const end = Date.now();
     const timeMS = end - start;
 
-    const pastDay = moment().subtract(24, "hours").valueOf();
-    const pastWeek = moment().subtract(7, "days").valueOf();
-    const pastMonth = moment().subtract(1, "months").valueOf();
-    const pastYear = moment().subtract(1, "years").valueOf();
+    const now = new Date();
+    const pastDay = subtractTime(now, 24, "hours").getTime();
+    const pastWeek = subtractTime(now, 7, "days").getTime();
+    const pastMonth = subtractTime(now, 1, "months").getTime();
+    const pastYear = subtractTime(now, 1, "years").getTime();
 
     return {
       hits: this.getHits(index, result.hits.hits),

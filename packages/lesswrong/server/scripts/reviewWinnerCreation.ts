@@ -14,7 +14,6 @@ import { createAdminContext } from "@/server/vulcan-lib/createContexts";
 import { createReviewWinner as createReviewWinnerMutator } from "@/server/collections/reviewWinners/mutations";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
 import { REVIEW_YEAR, ReviewWinnerCategory } from "@/lib/reviewUtils";
-import moment from "moment";
 
 // ── Category assignment ──────────────────────────────────────────────
 
@@ -55,8 +54,8 @@ function getPostCategory(post: DbPost, coreTags: DbTag[], aiStrategyTags: DbTag[
 async function getReviewWinnerPosts() {
   return await Posts.find({
     postedAt: {
-      $gte: moment(`${REVIEW_YEAR}-01-01`).toDate(),
-      $lt: moment(`${REVIEW_YEAR + 1}-01-01`).toDate()
+      $gte: new Date(`${REVIEW_YEAR}-01-01T00:00:00Z`),
+      $lt: new Date(`${REVIEW_YEAR + 1}-01-01T00:00:00Z`)
     },
     finalReviewVoteScoreAllKarma: {$gte: 1},
     reviewCount: {$gte: 1},

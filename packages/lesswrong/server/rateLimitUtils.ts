@@ -1,6 +1,6 @@
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { getActiveUserRateLimitSelector } from '@/lib/collections/userRateLimits/helpers';
-import moment from "moment"
+import { subtractTime } from "@/lib/utils/dates"
 import { getAverageContentKarma, getTimeframeForRateLimit } from "../lib/collections/moderatorActions/helpers"
 import { EXEMPT_FROM_RATE_LIMITS, MODERATOR_ACTION_TYPES, PostAndCommentRateLimitTypes, RATE_LIMIT_THREE_COMMENTS_PER_POST_PER_WEEK, STRICTER_COMMENT_AUTOMOD_RATE_LIMIT, STRICTER_POST_AUTOMOD_RATE_LIMIT, postAndCommentRateLimits } from "@/lib/collections/moderatorActions/constants"
 import { forumSelect } from "../lib/forumTypeUtils"
@@ -55,7 +55,7 @@ async function getPostsInTimeframe(user: DbUser, maxHours: number, context: Reso
     userId:user._id, 
     draft: false,
     isEvent: false, // I've never seen event-spam, and sometimes people need to make 100+ events for special occassions -- Ray
-    postedAt: {$gte: moment().subtract(maxHours, 'hours').toDate()}
+    postedAt: {$gte: subtractTime(new Date(), maxHours, 'hours')}
   }, {sort: {postedAt: -1}, projection: {postedAt: 1}}).fetch()
 }
 
@@ -146,7 +146,7 @@ async function getCommentsInTimeframe(userId: string, maxTimeframe: number, cont
   const commentsInTimeframe = await Comments.find(
     { userId: userId,
       draft: false,
-      postedAt: {$gte: moment().subtract(maxTimeframe, 'hours').toDate()},
+      postedAt: {$gte: subtractTime(new Date(), maxTimeframe, 'hours')},
       debateResponse: {$ne: true}
     }, {
       sort: {postedAt: -1}, 
@@ -344,7 +344,7 @@ export async function getRecentKarmaInfo(userId: string, context: ResolverContex
 }
 
 async function getVotesForComparison(userId: string, currentVotes: NonEmptyArray<RecentVoteInfo>, context: ResolverContext) {
-  currentVotes = currentVotes.sort((a, b) => moment(b.votedAt).diff(a.votedAt));
+  currentVotes = currentVotes.sort((a, b) => new Date(b.votedAt).getTime() - new Date(a.votedAt).getTime());
   const [mostRecentVoteInfo] = currentVotes;
 
   const comparisonVotes = [...currentVotes];

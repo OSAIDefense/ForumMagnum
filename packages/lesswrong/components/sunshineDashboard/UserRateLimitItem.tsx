@@ -1,5 +1,7 @@
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
+import { formatRelative } from '@/lib/utils/timeFormat';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import React, { useState } from 'react';
 import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear'
 import { useForm } from '@tanstack/react-form';
@@ -160,7 +162,7 @@ const DEFAULT_RATE_LIMITS: Record<string, (userId: string) => RateLimitInput> = 
     intervalLength: 1,
     intervalUnit: 'days',
     actionsPerInterval: 3,
-    endedAt: moment().add(3, 'weeks').toDate()
+    endedAt: addTime(new Date(), 3, 'weeks')
   }),
   [COMMENTS_ONE_PER_DAY]: (userId: string) => ({
     userId,
@@ -168,7 +170,7 @@ const DEFAULT_RATE_LIMITS: Record<string, (userId: string) => RateLimitInput> = 
     intervalLength: 1,
     intervalUnit: 'days',
     actionsPerInterval: 1,
-    endedAt: moment().add(3, 'weeks').toDate()
+    endedAt: addTime(new Date(), 3, 'weeks')
   }),
   [COMMENTS_ONE_PER_THREE_DAYS]: (userId: string) => ({
     userId,
@@ -176,7 +178,7 @@ const DEFAULT_RATE_LIMITS: Record<string, (userId: string) => RateLimitInput> = 
     intervalLength: 3,
     intervalUnit: 'days',
     actionsPerInterval: 1,
-    endedAt: moment().add(3, 'weeks').toDate()
+    endedAt: addTime(new Date(), 3, 'weeks')
   }),
   [POSTS_ONE_PER_WEEK]: (userId: string) => ({
     userId,
@@ -184,7 +186,7 @@ const DEFAULT_RATE_LIMITS: Record<string, (userId: string) => RateLimitInput> = 
     intervalLength: 1,
     intervalUnit: 'weeks',
     actionsPerInterval: 1,
-    endedAt: moment().add(6, 'weeks').toDate()
+    endedAt: addTime(new Date(), 6, 'weeks')
   })
 };
 
@@ -203,9 +205,9 @@ export const getKarmaLiftDescription = (rateLimit: UserRateLimitDisplay) => {
   return `lifts when last ${liftAverageKarmaCount} ${noun} average ≥ ${liftAtAverageKarma} karma`;
 };
 
-const getRemainingIntervalDescription = (rateLimit: UserRateLimitDisplay) => {
+const getRemainingIntervalDescription = (rateLimit: UserRateLimitDisplay, now: Date) => {
   if (!rateLimit.endedAt) return getKarmaLiftDescription(rateLimit) ?? 'no end date';
-  return moment(rateLimit.endedAt).fromNow();
+  return formatRelative(rateLimit.endedAt, now);
 };
 
 export const getRateLimitDescription = (rateLimit: UserRateLimitDisplay) => {
@@ -417,6 +419,7 @@ type UserRateLimitItemProps = {
 
 export const UserRateLimitItem = (props: UserRateLimitItemProps) => {
   const classes = useStyles(styles);
+  const now = useCurrentTime();
   const { showForm, showCustomForm, onCustomFormClose } = props;
 
   const userId = props.userId ?? props.user._id;
@@ -518,7 +521,7 @@ export const UserRateLimitItem = (props: UserRateLimitItemProps) => {
         Rate Limit ({getRateLimitDescription(existingRateLimit)})
         <span className={classes.clickToEdit} onClick={() => setEditingExistingRateLimitId(existingRateLimit._id)}>
           <LWTooltip>
-            <MetaInfo>{getRemainingIntervalDescription(existingRateLimit)}</MetaInfo>
+            <MetaInfo>{getRemainingIntervalDescription(existingRateLimit, now)}</MetaInfo>
           </LWTooltip>
         </span>
         <LWTooltip title="End this rate limit">

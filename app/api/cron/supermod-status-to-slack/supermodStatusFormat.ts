@@ -1,4 +1,4 @@
-import moment from '@/lib/moment-timezone';
+import { addTime, formatDate, getZonedParts, isSamePeriod, startOf, subtractTime } from '@/lib/utils/dates';
 import type { Block, RichTextBlock, SectionBlock } from '@slack/web-api';
 
 export const PACIFIC_TZ = 'America/Los_Angeles';
@@ -41,19 +41,20 @@ export interface SupermodStatusReport {
 }
 
 export function getMostRecentPacificReportTime(now: Date): Date {
-  const reportTime = moment.tz(now, PACIFIC_TZ).startOf('day').hour(9).minute(30);
-  if (reportTime.isAfter(now)) reportTime.subtract(1, 'day');
-  return reportTime.toDate();
+  const dayStart = startOf(now, 'day', PACIFIC_TZ);
+  const reportTime = addTime(addTime(dayStart, 9, 'hours', PACIFIC_TZ), 30, 'minutes', PACIFIC_TZ);
+  if (reportTime.getTime() > now.getTime()) return subtractTime(reportTime, 1, 'day', PACIFIC_TZ);
+  return reportTime;
 }
 
 // Vercel invokes both UTC candidates; only the one at 9:30 Pacific should send.
 export function isSupermodReportTime(now: Date): boolean {
-  const localTime = moment.tz(now, PACIFIC_TZ);
-  return localTime.hour() === 9 && localTime.minute() >= 30;
+  const localTime = getZonedParts(now, PACIFIC_TZ);
+  return localTime.hour === 9 && localTime.minute >= 30;
 }
 
 export function addPacificDays(reportTime: Date, days: number): Date {
-  return moment.tz(reportTime, PACIFIC_TZ).add(days, 'days').toDate();
+  return addTime(reportTime, days, 'days', PACIFIC_TZ);
 }
 
 export function formatPacificDate(date: Date): string {
@@ -67,9 +68,8 @@ export function formatPacificDate(date: Date): string {
 export function formatWeeklyDateRange(windowStart: Date, windowEnd: Date): string {
   const lastInclusiveDay = addPacificDays(windowEnd, -1);
   const start = formatPacificDate(windowStart);
-  const end = moment.tz(lastInclusiveDay, PACIFIC_TZ);
-  if (moment.tz(windowStart, PACIFIC_TZ).isSame(end, 'month')) {
-    return `${start}–${end.date()}`;
+  if (isSamePeriod(windowStart, lastInclusiveDay, 'month', PACIFIC_TZ)) {
+    return `${start}–${formatDate(lastInclusiveDay, 'D', PACIFIC_TZ)}`;
   }
   return `${start}–${formatPacificDate(lastInclusiveDay)}`;
 }

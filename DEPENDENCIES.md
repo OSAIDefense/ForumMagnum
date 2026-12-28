@@ -98,7 +98,7 @@ Router: only 241 of 1,665 component `.tsx` files start with `"use client"`.
 | Search UI | `react-instantsearch-dom`, `react-instantsearch-core`, `react-instantsearch` 6.40.4, over a custom client that implements the Algolia v3 interface and calls the app's own search endpoint | `components/common/SearchBar.tsx`, `lib/search/NativeSearchClient.ts` |
 | Maps | `react-map-gl` 5.2.13, `react-geosuggest`, `react-globe.gl` with `three` (undeclared) | `components/community/`, `components/localGroups/`, `components/seasonal/` |
 | Charts | `recharts` 2.1.4, one file | `components/analytics/AnalyticsGraph.tsx` |
-| Dates | `moment` (104 files), `moment-timezone`, `react-datepicker` 8 (forms), `react-day-picker` 9 and `date-fns` (Lexical date node; `date-fns` undeclared) | |
+| Dates | `@/lib/utils/dates` (`Intl.DateTimeFormat` + `Date`), `@/lib/utils/timeFormat`, `react-datepicker` 8 (forms), `react-day-picker` 9 and `date-fns` (Lexical date node; `date-fns` undeclared) | |
 | Math and code | `katex` (Lexical), MathJax 3.1.2 loaded from the jsDelivr CDN at runtime, `prismjs` | `components/editor/lexicalPlugins/math/loadMathJax.ts:104` |
 | Drag and drop | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` (undeclared) | `components/form-components/sortableList.tsx` |
 | AI chat UI | `@ai-sdk/react` (`useChat`, one component) | `components/common/HomeDesignChatPanel.tsx` |
@@ -112,7 +112,7 @@ Libraries that do the same job:
 | Job | Libraries |
 |---|---|
 | Positioning | `popper.js` 1, `@popperjs/core` 2 with `react-popper`, `@floating-ui/react` |
-| Dates | `moment`, `date-fns`; `react-datepicker`, `react-day-picker` |
+| Dates | `@/lib/utils/dates` (`Intl`), `date-fns`; `react-datepicker`, `react-day-picker` |
 | Math | KaTeX, `mathjax-full` (server), MathJax from a CDN (client) |
 | Diff | `diff` 8 (`app/api/agent/replaceWidget/route.ts`), `diff-match-patch`, vendored `node-htmldiff` |
 | Editors | Lexical, CKEditor, Markdown, and draft-js on the server for conversion |
@@ -276,8 +276,7 @@ Keep these, though they look unused:
   `@types/react-helmet` (the app uses `react-helmet-async`),
   `@types/react-no-ssr`, `@types/gapi`, `@types/google__maps`,
   `@types/cookie-parser`, `@types/cors`.
-- Not needed, because the runtime ships its own types: `@types/moment`,
-  `@types/diff`.
+- Not needed, because the runtime ships its own types: `@types/diff`.
 
 ## 9. Version currency
 
@@ -288,9 +287,9 @@ in the appendix.
 Deprecated on npm: `@apollo/server` 4 (end of life), `eslint` 8,
 `@playwright/test` 1.43, `recharts` 2, `react-instantsearch-dom`, `popper.js`,
 `react-geosuggest`, `mathjax-full`, `crypto-js`,
-`node-abort-controller`, `@types/moment`, and the two
+`node-abort-controller`, and the two
 `@babel/plugin-proposal-*` packages. Unmaintained but not flagged:
-`draft-js` (archived), `moment` (maintenance only), `lolex`
+`draft-js` (archived), `lolex`
 (renamed `@sinonjs/fake-timers`).
 
 Upgrades that need care:
@@ -503,8 +502,6 @@ configs or npm scripts shows as none.
 | `markdown-it-sup` | dep | `^1.0.0` | 1.0.0 | 2.0.0 | lib 1 | major behind |
 | `mathjax-full` | dep | `^3.2.2` | 3.2.2 | 3.2.1 | srv 2 | deprecated |
 | `md5` | dep | `^2.3.0` | 2.3.0 | 2.3.0 | srv 3, lib 1 |  |
-| `moment` | dep | `^2.31.0` | 2.31.0 | 2.31.0 | ui 49, srv 37, lib 14, test 3, app 1 |  |
-| `moment-timezone` | dep | `^0.5.46` | 0.5.46 | 0.6.6 | ui 2, lib 1, srv 1 | major behind |
 | `mysql2` | dep | `^3.23.1` | 3.23.1 | 3.26.6 | srv 2 |  |
 | `next` | dep | `^16.4.6` | 16.4.6 | 16.5.1 | app 133, srv 128, ui 28, lib 10, tool 3, test 3, vend 1 |  |
 | `node-abort-controller` | dep | `^3.1.1` | 3.1.1 | 3.1.1 | test 2 | deprecated |

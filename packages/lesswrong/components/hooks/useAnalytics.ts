@@ -2,7 +2,7 @@ import { type ErrorLike } from "@apollo/client";
 import { useQuery } from "@/lib/crud/useQuery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TupleSet, UnionOf } from "../../lib/utils/typeGuardUtils";
-import moment from "moment";
+import { addTime, diffInUnit, endOf, startOf, subtractTime, toDate } from "@/lib/utils/dates";
 import { generateDateSeries } from "../../lib/helpers";
 import stringify from "json-stringify-deterministic";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -156,8 +156,8 @@ export const useAnalyticsSeries = (props: UseAnalyticsSeriesProps): {
 } => {
   const { userId, postIds, startDate: propsStartDate, endDate: propsEndDate } = props;
   // Convert to UTC to ensure args passed to useQuery are consistent between SSR and client
-  const utcPropsStartDate = propsStartDate ? moment(propsStartDate).utc().toDate() : null;
-  const utcPropsEndDate = moment(propsEndDate).utc().toDate();
+  const utcPropsStartDate = propsStartDate ? toDate(propsStartDate) : null;
+  const utcPropsEndDate = toDate(propsEndDate);
 
   const fetchDateRef = useRef({ startDate: utcPropsStartDate, endDate: utcPropsEndDate });
 
@@ -199,9 +199,9 @@ export const useAnalyticsSeries = (props: UseAnalyticsSeriesProps): {
   useEffect(() => {
     // Once one fetch has returned, set the active variables to trigger a second fetch with the dates padded by 180 days on either side
     if (data && !variablesAreActive) {
-      const endOfToday = moment().utc().endOf("day").toDate();
-      const paddedStartDate = startDate ? moment(startDate).utc().subtract(180, "days").startOf("day").toDate() : null;
-      const maxPaddedEndDate = moment(endDate).utc().add(180, "days").endOf("day").toDate();
+      const endOfToday = endOf(new Date(), "day", "UTC");
+      const paddedStartDate = startDate ? startOf(subtractTime(startDate, 180, "days", "UTC"), "day", "UTC") : null;
+      const maxPaddedEndDate = endOf(addTime(endDate, 180, "days", "UTC"), "day", "UTC");
       const paddedEndDate = maxPaddedEndDate > endOfToday ? endOfToday : maxPaddedEndDate;
       fetchDateRef.current = { startDate: paddedStartDate, endDate: paddedEndDate };
 
@@ -229,8 +229,8 @@ export const useAnalyticsSeries = (props: UseAnalyticsSeriesProps): {
 
     if (truncatedStartDate === utcPropsStartDate && truncatedEndDate === utcPropsEndDate) return truncated;
 
-    const startPaddingLength = Math.floor(moment.duration(moment(truncatedStartDate).utc().diff(utcPropsStartDate)).asDays());
-    const endPaddingLength = Math.floor(moment.duration(moment(utcPropsEndDate).utc().diff(truncatedEndDate)).asDays());
+    const startPaddingLength = utcPropsStartDate ? Math.floor(diffInUnit(truncatedStartDate, utcPropsStartDate, "days", true)) : 0;
+    const endPaddingLength = Math.floor(diffInUnit(utcPropsEndDate, truncatedEndDate, "days", true));
 
     const dateSeries = generateDateSeries(utcPropsStartDate ?? truncatedStartDate, utcPropsEndDate);
     const startSeries = dateSeries.slice(0, startPaddingLength).map((date) => ({ date: new Date(date), views: 0, reads: 0, karma: 0, comments: 0 }));

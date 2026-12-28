@@ -1,4 +1,4 @@
-import moment from '@/lib/moment-timezone';
+import { getZonedParts } from '@/lib/utils/dates';
 import countBy from 'lodash/countBy';
 import groupBy from 'lodash/groupBy';
 import keyBy from 'lodash/keyBy';
@@ -199,7 +199,7 @@ export async function getSupermodStatus(
   daily: SupermodStatusReport;
   weekly?: { report: SupermodStatusReport; lastTwoMonths: SupermodStatusReport };
 }> {
-  const includeWeekly = moment.tz(windowEnd, PACIFIC_TZ).isoWeekday() === 1;
+  const includeWeekly = getZonedParts(windowEnd, PACIFIC_TZ).weekday === 1;
   const dailyStart = addPacificDays(windowEnd, -1);
   const twoMonthStart = addPacificDays(windowEnd, -60);
   const start = includeWeekly ? twoMonthStart : dailyStart;

@@ -16,7 +16,8 @@ import {
 import React, { useCallback, useContext, useMemo, useState } from 'react';
 import * as ReactDOM from 'react-dom';
 import classNames from 'classnames';
-import moment from 'moment';
+import { formatRelative } from '@/lib/utils/timeFormat';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import { useMessages } from '@/components/common/withMessages';
 import { EditorUserModeContext } from '@/components/common/sharedContexts';
 import { EditorUserMode } from '@/components/editor/lexicalPlugins/suggestions/EditorUserMode';
@@ -126,6 +127,7 @@ interface MentionTypeaheadPluginProps {
 export function MentionTypeaheadPlugin({ projectId }: MentionTypeaheadPluginProps) {
   const [editor] = useLexicalComposerContext();
   const classes = useStyles(styles);
+  const now = useCurrentTime();
   const [queryString, setQueryString] = useState<string | null>(null);
   const { flash } = useMessages();
   const externalModeContext = useContext(EditorUserModeContext);
@@ -155,7 +157,7 @@ export function MentionTypeaheadPlugin({ projectId }: MentionTypeaheadPluginProp
       id: d._id,
       title: d.title && d.title.length > 0 ? d.title : KIND_UNTITLED_LABEL.doc,
       rankAt: new Date(d.createdAt).getTime(),
-      metaText: `Document · ${moment(d.createdAt).fromNow()}`,
+      metaText: `Document · ${formatRelative(d.createdAt, now)}`,
     }));
     const convs = (data?.researchConversations?.results ?? []).map<MentionOption>((c) => {
       const lastActivityAt = c.lastActivityAt ?? new Date(0);
@@ -164,11 +166,11 @@ export function MentionTypeaheadPlugin({ projectId }: MentionTypeaheadPluginProp
         id: c._id,
         title: c.title && c.title.length > 0 ? c.title : KIND_UNTITLED_LABEL.conv,
         rankAt: new Date(lastActivityAt).getTime(),
-        metaText: `Conversation · ${moment(lastActivityAt).fromNow()}`,
+        metaText: `Conversation · ${formatRelative(lastActivityAt, now)}`,
       };
     });
     return [...docs, ...convs].sort((a, b) => b.rankAt - a.rankAt);
-  }, [data]);
+  }, [data, now]);
 
   const options = useMemo<MentionMenuOption[]>(() => {
     const filtered = !queryString

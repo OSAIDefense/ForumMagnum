@@ -1,4 +1,4 @@
-import moment from 'moment';
+import { subtractTime } from '@/lib/utils/dates';
 import { hideUnreviewedAuthorCommentsSettings } from '@/lib/instanceSettings';
 import { ReviewYear } from '../../reviewUtils';
 import pick from 'lodash/pick';
@@ -397,7 +397,7 @@ function rejected(terms: CommentsViewTerms) {
 
 // As of 2021-10, JP is unsure if this is used
 function recentDiscussionThread(terms: CommentsViewTerms) {
-  const eighteenHoursAgo = moment().subtract(18, 'hours').toDate();
+  const eighteenHoursAgo = subtractTime(new Date(), 18, 'hours');
   return {
     selector: {
       postId: terms.postId,
@@ -410,7 +410,7 @@ function recentDiscussionThread(terms: CommentsViewTerms) {
 }
 
 function afRecentDiscussionThread(terms: CommentsViewTerms) {
-  const sevenDaysAgo = moment().subtract(7, 'days').toDate();
+  const sevenDaysAgo = subtractTime(new Date(), 7, 'days');
   return {
     selector: {
       postId: terms.postId,
@@ -545,7 +545,7 @@ function shortform(terms: CommentsViewTerms) {
 }
 
 function shortformFrontpage(terms: CommentsViewTerms, _: ApolloClient, context: ResolverContext) {
-  const twoHoursAgo = moment().subtract(2, 'hours').toDate();
+  const twoHoursAgo = subtractTime(new Date(), 2, 'hours');
   const maxAgeDays = terms.maxAgeDays ?? 5;
   const currentUserId = context.currentUser?._id;
   const tagFilters = classifyTagFilters(terms.filterSettings?.tags ?? [], context.forumType);
@@ -561,7 +561,7 @@ function shortformFrontpage(terms: CommentsViewTerms, _: ApolloClient, context: 
       deleted: false,
       rejected: {$ne: true},
       parentCommentId: viewFieldNullOrMissing,
-      postedAt: {$gt: moment().subtract(maxAgeDays, 'days').toDate()},
+      postedAt: {$gt: subtractTime(new Date(), maxAgeDays, 'days')},
       $and: [
         ...tagFilters.required.map(tag => ({relevantTagIds: tag.tagId})),
         ...tagFilters.hidden.map(tag => ({relevantTagIds: {$ne: tag.tagId}})),

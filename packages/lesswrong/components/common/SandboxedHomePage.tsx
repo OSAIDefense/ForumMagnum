@@ -10,7 +10,7 @@ import { useLocation, useNavigate } from '@/lib/routeUtil';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useApolloClient } from '@apollo/client/react';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import HomeDesignChatPanel from './HomeDesignChatPanel';
 import { UnreadNotificationCountsQuery, useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import { NotificationsListMultiQuery } from '../notifications/NotificationsListMultiQuery';
@@ -516,7 +516,7 @@ function SandboxedHomePageContent() {
         designChat.setIsOpen(false);
         setCookie(HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE, HOME_DESIGN_DEFAULT_CLASSIC_VALUE, {
           path: '/',
-          expires: moment().add(2, 'years').toDate(),
+          expires: addTime(new Date(), 2, 'years'),
         });
         const url = new URL(window.location.href);
         url.searchParams.delete('theme');

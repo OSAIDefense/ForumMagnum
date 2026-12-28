@@ -1,6 +1,6 @@
 'use client';
 
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import Transition from 'react-transition-group/Transition';
 import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
@@ -72,7 +72,7 @@ const DismissibleSpotlightItem = ({ spotlight, refetchSpotlight }: {
     setCookie(
       cookieName,
       "true", {
-        expires: moment().add(30, 'days').toDate(), //TODO: Figure out actual correct hiding behavior
+        expires: addTime(new Date(), 30, 'days'), //TODO: Figure out actual correct hiding behavior
         path: "/"
       });
     captureEvent("spotlightItemHideItemClicked", { document: spotlightDocument })

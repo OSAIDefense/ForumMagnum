@@ -1,4 +1,4 @@
-import moment from 'moment';
+import { subtractTime } from '@/lib/utils/dates';
 import groupBy from 'lodash/groupBy';
 import mapValues from 'lodash/mapValues';
 import sumBy from 'lodash/sumBy';
@@ -186,8 +186,8 @@ export async function onCastVoteAsync(voteDocTuple: VoteDocTuple, collection: Co
 export const collectionsThatAffectKarma = ["Posts", "Comments", "Revisions"]
 
 function votesCanTriggerReview(content: DbPost | DbComment) {
-  const sixMonthsAgo = moment().subtract(6, 'months');
-  return moment(content.postedAt).isAfter(sixMonthsAgo);
+  const sixMonthsAgo = subtractTime(new Date(), 6, 'months');
+  return new Date(content.postedAt).getTime() > sixMonthsAgo.getTime();
 }
 
 async function onAuthorKarmaGranted({newDocument, vote}: VoteDocTuple, context: ResolverContext) {
@@ -208,7 +208,7 @@ async function onAuthorKarmaGranted({newDocument, vote}: VoteDocTuple, context: 
 
 async function userKarmaChangedFrom(userId: string, oldKarma: number, newKarma: number, context: ResolverContext) {
   if (userSmallVotePower(oldKarma, 1) < userSmallVotePower(newKarma, 1)) {
-    const yesterday = moment().subtract(1, 'days').toDate();
+    const yesterday = subtractTime(new Date(), 1, 'days');
     const existingNotificationCount = await Notifications.find({userId, type: 'karmaPowersGained', createdAt: {$gt: yesterday}}).count();
     if (existingNotificationCount === 0) {
       await createNotification({

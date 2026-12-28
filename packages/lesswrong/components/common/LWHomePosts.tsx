@@ -6,7 +6,7 @@ import { useLocation } from '../../lib/routeUtil';
 import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
 import { FilterSettings } from '../../lib/filterSettings';
 import { useFilterSettings } from '../hooks/useFilterSettings';
-import moment from '../../lib/moment-timezone';
+import { startOf, subtractTime } from '@/lib/utils/dates';
 import { useCurrentTime } from '../../lib/utils/timeUtil';
 import { AllowHidingFrontPagePostsContext } from '../dropdowns/posts/PostActions';
 import classNames from 'classnames';
@@ -610,7 +610,7 @@ const LWHomePosts = ({ children, }: {
     settings = recombeeSettingsElement;
   }
 
-  const dateCutoff = moment(now).subtract(frontpageDaysAgoCutoffSetting.get(forumType)*24, 'hours').startOf('hour').toISOString();
+  const dateCutoff = startOf(subtractTime(now, frontpageDaysAgoCutoffSetting.get(forumType)*24, 'hours', 'UTC'), 'hour', 'UTC').toISOString();
 
   const recentPostsTerms: PostsViewTerms = {
     filterSettings,

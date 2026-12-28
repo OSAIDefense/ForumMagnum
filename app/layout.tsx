@@ -1,5 +1,3 @@
-import "@/components/momentjs";
-
 import React, { Suspense } from "react";
 import ClientAppGenerator from "@/components/layout/ClientAppGenerator";
 import ClientIDAssigner from "@/components/analytics/ClientIDAssigner";

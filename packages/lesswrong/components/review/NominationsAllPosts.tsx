@@ -1,7 +1,7 @@
 import React, { Ref, useState } from 'react';
 import { useLocation } from '@/lib/routeUtil';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import moment from '@/lib/moment-timezone';
+import { parseDateInTimeZone } from '@/lib/utils/dates';
 import type { ReviewYear } from '@/lib/reviewUtils';
 import { DEFAULT_LOW_KARMA_THRESHOLD, MAX_LOW_KARMA_THRESHOLD, POST_SORTING_MODES } from '@/lib/collections/posts/views';
 import { getSortOrderOptions } from '@/lib/collections/posts/dropdownOptions';
@@ -94,12 +94,12 @@ const NominationsAllPosts = ({reviewYear}: {reviewYear: ReviewYear}) => {
           />
         </AnimatedCollapse>
         {timeBlockStartDates.map((date, index) => {
-          const startDate = moment.tz(date, timezone);
+          const startDate = parseDateInTimeZone(date, timezone);
           const { before, after } = timeframeToRange({startDate, timeBlock, timezone});
           return <PostsTimeBlock
             key={`${currentTimeframe}-${date}`}
             dateForTitle={startDate}
-            getTitle={(size) => getTimeBlockTitle(startDate, currentTimeframe, size)}
+            getTitle={(size) => getTimeBlockTitle(startDate, currentTimeframe, size, timezone)}
             before={before}
             after={after}
             timeframe={currentTimeframe}

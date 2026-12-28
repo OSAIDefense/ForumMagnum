@@ -1,7 +1,7 @@
 import { registerMigration, forEachDocumentBatchInCollection } from './migrationUtils';
 import { Posts } from '../../server/collections/posts/collection';
 import { postStatuses } from '../../lib/collections/posts/constants';
-import moment from 'moment'
+import { parseDateInTimeZone, parseStrictDateString, subtractTime } from '@/lib/utils/dates';
 import { ForumOptions, forumSelect, forumTypeSetting } from '../../lib/forumTypeUtils';
 
 export const LOW_KARMA_THRESHOLD = 5
@@ -18,8 +18,8 @@ const launchDate = () => forumSelect(launchDateByForum, forumTypeSetting.get())
 export function makeLowKarmaSelector (karmaThreshold: number): MongoSelector<DbPost> {
   return {
     postedAt: {
-      $gt: moment.utc(launchDate()).toDate(),
-      $lt: moment.utc().subtract(1, 'year').toDate()
+      $gt: parseDateInTimeZone(launchDate(), 'UTC'),
+      $lt: subtractTime(new Date(), 1, 'year', 'UTC')
     },
     isEvent: {$ne: true},
     isFuture: false,
@@ -34,7 +34,7 @@ export default registerMigration({
   dateWritten: "2020-05-13",
   idempotent: true,
   action: async () => {
-    if (!moment(launchDate(), dateFormat, true).isValid()) {
+    if (!parseStrictDateString(launchDate(), [dateFormat])) {
       throw new Error('Need to specify launch date for this forum')
     }
     await forEachDocumentBatchInCollection({

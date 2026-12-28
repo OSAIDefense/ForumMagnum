@@ -8,7 +8,8 @@ import Select from '@/lib/vendor/@material-ui/core/src/Select';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import { useTimezone } from '../common/withTimezone';
 import withErrorBoundary from '../common/withErrorBoundary';
-import moment from '../../lib/moment-timezone';
+import { getTimeZoneName } from '@/lib/utils/dates';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import { convertTimeOfWeekTimezone } from '../../lib/utils/timeUtil';
 import { karmaChangeNotifierDefaultSettings, KarmaChangeUpdateFrequency, type KarmaChangeSettingsType } from '../../lib/collections/users/helpers';
 import { FieldValueBinding } from '@/components/tanstack-form-components/BaseAppForm';
@@ -119,6 +120,7 @@ const KarmaChangeNotifierSettings = ({
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const { timezone } = useTimezone();
+  const now = useCurrentTime();
   const settings = field.state.value;
 
   if (!settings || typeof settings.timeOfDayGMT !== 'number' || !settings.dayOfWeekGMT) {
@@ -173,7 +175,7 @@ const KarmaChangeNotifierSettings = ({
           }
         </Select>
         
-        {moment().tz(timezone).format("z")}
+        {getTimeZoneName(now, timezone)}
         
         { settings.updateFrequency==="weekly" && <React.Fragment>
             {" on "}<Select value={dayOfWeek}

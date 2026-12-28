@@ -10,7 +10,7 @@ import { getCommentSubtree } from '../utils/commentTreeUtils';
 import { Comments } from '../../server/collections/comments/collection';
 import { Users } from '../../server/collections/users/collection';
 import { Posts } from '../../server/collections/posts/collection';
-import moment from 'moment';
+import { addTime, subtractTime } from '@/lib/utils/dates';
 import uniq from 'lodash/uniq';
 import countBy from 'lodash/countBy';
 import groupBy from 'lodash/groupBy';
@@ -132,9 +132,9 @@ export const moderationGqlMutations = {
     }
     const commentsInThread: DbComment[] = await getCommentSubtree(rootComment);
     
-    const farFuture = moment().add(1000, 'years').toDate();
+    const farFuture = addTime(new Date(), 1000, 'years');
     const expiryDate = args.until
-      ? moment(args.until).toDate()
+      ? new Date(args.until)
       : farFuture;
     
     // Mark them all as replies-locked
@@ -484,7 +484,7 @@ export const moderationGqlQueries = {
       throw new Error("Only admins and moderators can see moderation template usage");
     }
 
-    const since = moment().subtract(MODERATION_TEMPLATE_USAGE_WINDOW_DAYS, 'days').toDate();
+    const since = subtractTime(new Date(), MODERATION_TEMPLATE_USAGE_WINDOW_DAYS, 'days');
     const events = await LWEvents.find({
       name: MODERATION_TEMPLATE_USED_EVENT,
       createdAt: { $gt: since },

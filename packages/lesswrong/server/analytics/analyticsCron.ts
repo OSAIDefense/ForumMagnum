@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import moment from "moment";
+import { addTime, endOf, startOf, subtractTime } from "@/lib/utils/dates";
 import PostViewsRepo from "../repos/PostViewsRepo";
 import PostViewTimesRepo from "../repos/PostViewTimesRepo";
 import IncrementalViewRepo from "../repos/IncrementalViewRepo";
@@ -29,10 +29,10 @@ async function updateDailyAnalyticsCollection<N extends CollectionNameString>({
   // that are not already covered by the range [`earliestWindowStart`, `latestWindowEnd`)
   const ranges: {startDate: Date, endDate: Date}[] = []
 
-  let currentDate = moment(earliestStartDate).startOf('day').toDate();
+  let currentDate = startOf(earliestStartDate, 'day', 'UTC');
 
   // Ensure we cover the endDate if it's the same as latestWindowEnd
-  const inclusiveEndDate = latestWindowEnd && moment(latestWindowEnd).subtract(1, 'day').toDate();
+  const inclusiveEndDate = latestWindowEnd && subtractTime(latestWindowEnd, 1, 'day', 'UTC');
 
   while (currentDate <= latestEndDate) {
     // Skip dates for which we already have the data
@@ -43,12 +43,12 @@ async function updateDailyAnalyticsCollection<N extends CollectionNameString>({
       currentDate < earliestWindowStart ||
       currentDate >= inclusiveEndDate
     ) {
-      const startOfDay = moment(currentDate).utc().startOf("day").toDate();
-      const endOfDay = moment(currentDate).utc().endOf("day").toDate();
+      const startOfDay = startOf(currentDate, "day", "UTC");
+      const endOfDay = endOf(currentDate, "day", "UTC");
       ranges.push({ startDate: startOfDay, endDate: endOfDay });
     }
     // Move to the next day
-    currentDate = moment(currentDate).utc().add(1, 'day').toDate();
+    currentDate = addTime(currentDate, 1, 'day', 'UTC');
   }
 
   // Reverse ranges so the most recent days are done first
@@ -107,9 +107,9 @@ export async function updateAnalyticsCollections(props: {startDate?: string, end
   const { startDate, endDate, force, dryRun } = props ?? {}
 
   // If no explicit start date is given, only go back 1 week to avoid this being slow
-  const earliestStartDate = startDate ? moment(startDate).utc().startOf('day').toDate() : moment().utc().subtract(1, 'week').startOf('day').toDate();
+  const earliestStartDate = startDate ? startOf(startDate, 'day', 'UTC') : startOf(subtractTime(new Date(), 1, 'week', 'UTC'), 'day', 'UTC');
   // endDate is the end of the current day unless specified
-  const latestEndDate = endDate ? moment(endDate).utc().endOf('day').toDate() : moment().utc().endOf('day').toDate();
+  const latestEndDate = endDate ? endOf(endDate, 'day', 'UTC') : endOf(new Date(), 'day', 'UTC');
 
   logger(`Starting updateAnalyticsCollections. startDate (given): ${startDate}, earliestStartDate: ${earliestStartDate}, endDate: ${latestEndDate}`)
 

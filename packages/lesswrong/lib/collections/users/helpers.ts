@@ -6,7 +6,7 @@ import { TupleSet, UnionOf } from '@/lib/utils/typeGuardUtils';
 import type { ForumIconName } from '@/components/common/ForumIcon';
 import type { EditablePost } from '../posts/helpers';
 import { maybeDate } from '@/lib/utils/dateUtils';
-import moment from 'moment';
+import { formatDate } from '@/lib/utils/dates';
 import { isE2E } from '@/lib/executionEnvironment';
 import { userHasNarration } from '@/lib/betas';
 
@@ -324,7 +324,7 @@ export const userIsAllowedToComment = (user: UsersCurrent|DbUser|null, post: Per
   const lockDate = maybeDate(post.commentsLockedToAccountsCreatedAfter)
   const userCreatedDate = maybeDate(user.createdAt);
   if (lockDate && lockDate < userCreatedDate) {
-    const formattedLockDate = moment.utc(lockDate).format("MMMM D, YYYY");
+    const formattedLockDate = formatDate(lockDate, "MMMM D, YYYY", "UTC");
     return { canComment: false, reason: `Comments on this post are disabled for accounts created after ${formattedLockDate}.` };
   }
 

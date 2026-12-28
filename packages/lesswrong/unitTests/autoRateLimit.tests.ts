@@ -1,7 +1,7 @@
 import sum from "lodash/sum";
 import groupBy from "lodash/groupBy";
 import range from "lodash/range";
-import moment from "moment";
+import { subtractTime } from "../lib/utils/dates";
 import { CommentAutoRateLimit, RecentVoteInfo, UserKarmaInfo, IsActiveFunction, RateLimitFeatures } from "../lib/rateLimits/types";
 import { calculateRecentKarmaInfo, getDownvoteRatio } from "../lib/rateLimits/utils";
 
@@ -82,18 +82,18 @@ describe("calculateRecentKarmaInfo", function () {
     ...range(20).map(k =>  createCommentVote({
       documentId: `comment${k}`,
       power: 1,
-      postedAt: moment().subtract(k, 'days').toDate()
+      postedAt: subtractTime(new Date(), k, 'days')
     })),
     ...range(6).map(k =>  createCommentVote({
       documentId: `comment${k}`,
       power: -1,
-      postedAt: moment().subtract(k, 'days').toDate(),
+      postedAt: subtractTime(new Date(), k, 'days'),
       userId: `downvoter${k}`,
     })),
     ...range(2).map(k =>  createCommentVote({
       documentId: `comment${k}`,
       power: -1,
-      postedAt: moment().subtract(k, 'days').toDate(),
+      postedAt: subtractTime(new Date(), k, 'days'),
       userId: `downvoterA`,
     }))
   ];
@@ -104,18 +104,18 @@ describe("calculateRecentKarmaInfo", function () {
     ...range(20).map(k =>  createPostVote({
       documentId: `post${k}`,
       power: 2, 
-      postedAt: moment().subtract(k+1, 'weeks').toDate()
+      postedAt: subtractTime(new Date(), k+1, 'weeks')
     })),
     ...range(9).map(k =>  createPostVote({
       documentId: `post${k}`,
       power: -2, 
-      postedAt: moment().subtract(k+1, 'weeks').toDate(),
+      postedAt: subtractTime(new Date(), k+1, 'weeks'),
       userId: `downvoter${k}`
     })),
     ...range(3).map(k =>  createPostVote({
       documentId: `post${k}`,
       power: -2, 
-      postedAt: moment().subtract(k+1, 'weeks').toDate(),
+      postedAt: subtractTime(new Date(), k+1, 'weeks'),
       userId: `postDownvoterB`
     }))
   ];
@@ -165,7 +165,7 @@ describe("shouldRateLimitApply", function () {
   const commentUpvotes = range(20).map(k => createCommentVote())
   const postDownVotes = range(20).map(k => createPostVote({power: -1}))
   const commentDownVotes = range(20).map(k => createCommentVote({power: -1}))
-  const oldCommentDownvotes = range(20).map(k => createCommentVote({power: -1, postedAt: moment().subtract(5, 'weeks').toDate()}))
+  const oldCommentDownvotes = range(20).map(k => createCommentVote({power: -1, postedAt: subtractTime(new Date(), 5, 'weeks')}))
 
   it("returns true IFF user karma is less than karma threshold", () => {
     const rateLimit = createCommentRateLimit(user => user.karma <= 0)

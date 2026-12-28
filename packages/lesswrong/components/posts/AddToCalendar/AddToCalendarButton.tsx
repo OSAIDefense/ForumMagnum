@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import moment from '../../../lib/moment-timezone';
+import { addTime } from '@/lib/utils/dates';
 import { useTracking } from "../../../lib/analyticsEvents";
 import makeUrls from './makeUrls';
 import classNames from 'classnames';
@@ -119,15 +119,17 @@ const AddToCalendarButtonInner = ({post, label, hideTooltip, hideIcon, iconClass
     eventDetails = post.contents.plaintextDescription || eventDetails;
   }
   
-  const endTime = post.endTime ? moment(post.endTime) : moment(post.startTime).add(1, 'hour')
+  if (!post.startTime) return null;
+  const startTime = new Date(post.startTime);
+  const endTime = post.endTime ? new Date(post.endTime) : addTime(startTime, 1, 'hour')
   
   // build the links for different calendars
   const urls = makeUrls({
     name: post.title,
     details: eventDetails,
     location: (post.onlineEvent ? post.joinEventLink : post.location) ?? null,
-    startsAt: moment(post.startTime).format(),
-    endsAt: endTime.format()
+    startsAt: startTime.toISOString(),
+    endsAt: endTime.toISOString()
   })
   
   const calendarIconNode = (

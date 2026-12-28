@@ -5,7 +5,8 @@ import classNames from 'classnames';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMutation } from '@apollo/client/react';
-import moment from '@/lib/moment-timezone';
+import { formatDate } from '@/lib/utils/dates';
+import { useTimezone } from '../common/withTimezone';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import { useCurrentUser } from '../common/withUser';
@@ -545,11 +546,12 @@ function ProjectListItem({
   onOpen: () => void;
 }) {
   const classes = useStyles(styles);
+  const { timezone } = useTimezone();
   return (
     <li className={classes.item} onClick={onOpen}>
       <span className={classes.itemTitle}>{project.title}</span>
       <span className={classes.itemDescription}>{project.description ?? ''}</span>
-      <span className={classes.itemDate}>{moment(project.createdAt).format('MMM D')}</span>
+      <span className={classes.itemDate}>{formatDate(project.createdAt, 'MMM D', timezone)}</span>
     </li>
   );
 }

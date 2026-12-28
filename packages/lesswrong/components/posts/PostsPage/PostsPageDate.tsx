@@ -1,7 +1,5 @@
 import React from 'react';
 import FormatDate, { ExpandedDate } from '../../common/FormatDate';
-import moment from 'moment';
-import { useCurrentTime } from '../../../lib/utils/timeUtil';
 import PostsRevisionSelector from "./PostsRevisionSelector";
 import LWTooltip from "../../common/LWTooltip";
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -26,7 +24,6 @@ const PostsPageDate = ({ post, hasMajorRevision }: {
   hasMajorRevision: boolean,
 }) => {
   const classes = useStyles(styles);
-  const now = moment(useCurrentTime())
   const tooltip = (<div>
     <div>Posted on <ExpandedDate date={post.postedAt}/></div>
     

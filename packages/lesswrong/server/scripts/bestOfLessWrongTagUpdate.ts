@@ -1,4 +1,4 @@
-import moment from "moment";
+import { formatDate, getLocalTimeZone } from "@/lib/utils/dates";
 import { Posts } from "../../server/collections/posts/collection";
 import { addOrUpvoteTag } from "../tagging/tagsGraphQL";
 import Tags from "../../server/collections/tags/collection";
@@ -22,7 +22,7 @@ export async function bestOfLessWrongTagUpdate () {
     
     posts.forEach((post, i) => {
       // eslint-disable-next-line no-console
-      console.log(i, post.title, moment(post.postedAt).format("YYYY-MM-DD"))
+      console.log(i, post.title, formatDate(post.postedAt, "YYYY-MM-DD", getLocalTimeZone()))
     })
     await Promise.all(posts.map((post) => addOrUpvoteTag({tagId: tag._id, postId:post._id, currentUser: user, context})))
   }

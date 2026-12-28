@@ -4,7 +4,8 @@ import type { ChangeMetrics } from '../../server/collections/revisions/collectio
 import { tagGetUrl, tagGetDiscussionUrl, tagGetHistoryUrl } from '../../lib/collections/tags/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
 import { ExpandedDate } from '../common/FormatDate';
-import moment from 'moment';
+import { formatRelative } from '@/lib/utils/timeFormat';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import AllPostsPageTagDocDeletionItem, { DocumentDeletion } from './AllPostsPageTagDocDeletionItem';
 import ChangeMetricsDisplay from "./ChangeMetricsDisplay";
 import PostsItemComments from "../posts/PostsItemComments";
@@ -113,6 +114,7 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
   collapsedClassName?: string,
 }) => {
   const classes = useStyles(styles);
+  const now = useCurrentTime();
   const [expanded,setExpanded] = useState(false);
   documentDeletions ??= [];
 
@@ -126,7 +128,7 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
       {/* Show lastRevised date with tooltip*/}
       {lastRevisedAt
         ? <LWTooltip placement="right" title={<ExpandedDate date={lastRevisedAt}/>} >
-            <PostsItem2MetaInfo className={classes.postedAt}> {moment(new Date(lastRevisedAt)).fromNow()} </PostsItem2MetaInfo>
+            <PostsItem2MetaInfo className={classes.postedAt}> {formatRelative(lastRevisedAt, now)} </PostsItem2MetaInfo>
           </LWTooltip>
         : null
       }

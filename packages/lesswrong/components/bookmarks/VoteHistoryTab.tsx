@@ -1,6 +1,8 @@
 import React from 'react';
 import {AnalyticsContext} from "../../lib/analyticsEvents";
-import moment from 'moment';
+import { isBeforePeriod, isSamePeriod, subtractTime } from '@/lib/utils/dates';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
+import { useTimezone } from '../common/withTimezone';
 import { commentsNodeRootMarginBottom } from '../../themes/globalStyles/globalStyles';
 import { breakpoints } from '@/lib/breakpoints';
 import Loading from "../vulcan-core/Loading";
@@ -52,6 +54,8 @@ const styles = defineStyles('VoteHistoryTab', (theme: ThemeType) => ({
 
 const VoteHistoryTab = () => {
   const classes = useStyles(styles);
+  const now = useCurrentTime();
+  const { timezone } = useTimezone();
   const defaultLimit = 10;
   const pageSize = 30;
 
@@ -99,9 +103,10 @@ const VoteHistoryTab = () => {
   }
   
   // group the posts/comments by when the user voted on them ("Today", "Yesterday", and "Older")
-  const todaysContent = votes.filter(v => moment(v.votedAt).isSame(moment(), 'day'))
-  const yesterdaysContent = votes.filter(v => moment(v.votedAt).isSame(moment().subtract(1, 'day'), 'day'))
-  const olderContent = votes.filter(v => moment(v.votedAt).isBefore(moment().subtract(1, 'day'), 'day'))
+  const yesterday = subtractTime(now, 1, 'day', timezone);
+  const todaysContent = votes.filter(v => !!v.votedAt && isSamePeriod(v.votedAt, now, 'day', timezone))
+  const yesterdaysContent = votes.filter(v => !!v.votedAt && isSamePeriod(v.votedAt, yesterday, 'day', timezone))
+  const olderContent = votes.filter(v => !!v.votedAt && isBeforePeriod(v.votedAt, yesterday, 'day', timezone))
   
   return <AnalyticsContext pageSectionContext="voteHistoryTab">
     {!!todaysContent.length && <SectionTitle title="Today"/>}

@@ -20,7 +20,9 @@ import PublishDesignDialog from './PublishDesignDialog';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useApolloClient } from '@apollo/client/react';
-import moment from 'moment';
+import { addTime } from '@/lib/utils/dates';
+import { formatRelative } from '@/lib/utils/timeFormat';
+import { useCurrentTime } from '@/lib/utils/TimeProvider';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import Loading from '../vulcan-core/Loading';
 import { HOME_DESIGN_DEFAULT_BUILT_IN_VALUE, HOME_DESIGN_DEFAULT_CLASSIC_VALUE, HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE } from '@/lib/cookies/cookies';
@@ -658,6 +660,7 @@ const HomeDesignChatPanel = () => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
+  const now = useCurrentTime();
   const { isOpen, setIsOpen, applyDesign, useDefaultDesign, setUseDefaultDesign, publicId, setPublicId } = useHomeDesignChat();
   const { flash } = useMessages();
   const [cookies, setCookie] = useCookiesWithConsent([HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE]);
@@ -841,7 +844,7 @@ const HomeDesignChatPanel = () => {
   const handleRevertToBuiltInDefault = useCallback(() => {
     setCookie(HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE, HOME_DESIGN_DEFAULT_CLASSIC_VALUE, {
       path: '/',
-      expires: moment().add(2, 'years').toDate(),
+      expires: addTime(new Date(), 2, 'years'),
     });
     setPublicId(null);
     applyDesign(null);
@@ -856,7 +859,7 @@ const HomeDesignChatPanel = () => {
   const handleSetBuiltInThemeAsDefault = useCallback(() => {
     setCookie(HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE, HOME_DESIGN_DEFAULT_BUILT_IN_VALUE, {
       path: '/',
-      expires: moment().add(2, 'years').toDate(),
+      expires: addTime(new Date(), 2, 'years'),
     });
     const url = new URL(window.location.href);
     url.searchParams.delete('theme');
@@ -923,7 +926,7 @@ const HomeDesignChatPanel = () => {
                       >
                         <span className={classes.itemTitle}>{summary.title}</span>
                         <span className={classes.historyItemDate}>
-                          {moment(new Date(summary.createdAt)).fromNow()}
+                          {formatRelative(summary.createdAt, now)}
                         </span>
                       </div>
                     ))
@@ -1006,7 +1009,7 @@ const HomeDesignChatPanel = () => {
                               onClick={() => {
                                 setCookie(HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE, toolPublicId, {
                                   path: '/',
-                                  expires: moment().add(2, 'years').toDate(),
+                                  expires: addTime(new Date(), 2, 'years'),
                                 });
                               }}
                             >

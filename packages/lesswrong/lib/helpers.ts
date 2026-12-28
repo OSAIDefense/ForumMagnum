@@ -1,4 +1,4 @@
-import moment from 'moment';
+import { addTime, formatDate, toDate } from './utils/dates';
 
 
 // Get relative link to conversation of message (conversations are only linked to relatively)
@@ -56,12 +56,13 @@ export async function timedFunc<O>(label: string, func: () => O) {
   return result;
 }
 
-export const generateDateSeries = (startDate: moment.Moment | Date, endDate: moment.Moment | Date) => {
-  const dateSeries = [];
-  let currentDate = moment(startDate);
-  while (currentDate.isBefore(endDate)) {
-    dateSeries.push(currentDate.format("YYYY-MM-DD"));
-    currentDate = currentDate.add(1, "days");
+export const generateDateSeries = (startDate: Date | string | number, endDate: Date | string | number) => {
+  const dateSeries: string[] = [];
+  let currentDate = toDate(startDate);
+  const end = toDate(endDate).getTime();
+  while (currentDate.getTime() < end) {
+    dateSeries.push(formatDate(currentDate, "YYYY-MM-DD", "UTC"));
+    currentDate = addTime(currentDate, 1, "days", "UTC");
   }
   return dateSeries;
 };

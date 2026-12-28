@@ -1,6 +1,6 @@
 import Migrations from '../../server/collections/migrations/collection';
 import { availableMigrations } from './migrationUtils';
-import moment from 'moment';
+import { formatDate } from '@/lib/utils/dates';
 import gql from 'graphql-tag';
 import groupBy from 'lodash/groupBy';
 import sortBy from 'lodash/sortBy';
@@ -60,8 +60,9 @@ const makeMigrationStatus = (name: string, runsByMigration: AnyBecauseTodo) => {
 
   let lastRun = ''
   if (runs.length) {
-    const startDates = runs.map((run: AnyBecauseTodo) => run.started)
-    lastRun = moment.utc(max(startDates)).format('YYYY-MM-DD')
+    const startDates: Date[] = runs.map((run: AnyBecauseTodo) => run.started)
+    const latestStart = max(startDates)
+    lastRun = latestStart ? formatDate(latestStart, 'YYYY-MM-DD', 'UTC') : ''
   }
 
   const result = {

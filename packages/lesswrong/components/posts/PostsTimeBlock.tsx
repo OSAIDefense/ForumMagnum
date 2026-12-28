@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import moment from 'moment-timezone';
+import { addTime, formatDate } from '@/lib/utils/dates';
+import { useTimezone } from '../common/withTimezone';
 import { timeframeToTimeBlock, TimeframeType } from './timeframeUtils'
 import { QueryLink } from '../../lib/reactRouterWrapper';
 import ContentType, { ContentTypeString } from './PostsPage/ContentType';
@@ -103,10 +104,10 @@ export type PostsTimeBlockShortformOption = "all" | "none" | "frontpage";
 const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, before, after, hideIfEmpty, isMostRecent, timeframe, shortform = "all", includeTags=true, groupByPostType=true, showDivider=true, showTagFilter, linkTitle=true}: {
   terms: PostsViewTerms,
   timeBlockLoadComplete: () => void,
-  dateForTitle: moment.Moment,
+  dateForTitle: Date,
   getTitle: (size: 'xsDown'|'smUp'|null) => string,
-  before: moment.Moment,
-  after: moment.Moment,
+  before: Date,
+  after: Date,
   hideIfEmpty: boolean,
   isMostRecent: boolean,
   timeframe: TimeframeType,
@@ -118,6 +119,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
   linkTitle?: boolean,
 }) => {
   const classes = useStyles(styles);
+  const { timezone } = useTimezone();
   const [noShortform, setNoShortform] = useState(false);
   const [noTags, setNoTags] = useState(false);
 
@@ -197,8 +199,8 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
     <div className={classes.root}>
       {linkTitle
         ? <QueryLink merge rel="nofollow" query={{
-            after: after.format("YYYY-MM-DD"),
-            before: moment(before).add(1, 'd').format("YYYY-MM-DD"),
+            after: formatDate(after, "YYYY-MM-DD", timezone),
+            before: formatDate(addTime(before, 1, 'd', timezone), "YYYY-MM-DD", timezone),
             limit: 100
           }}>
             {title}
@@ -210,7 +212,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
         { noPosts && <div className={classes.noPosts}>
           No posts for {
           timeframe === 'daily'
-            ? dateForTitle.format('MMMM Do YYYY')
+            ? formatDate(dateForTitle, 'MMMM Do YYYY', timezone)
               // Should be pretty rare. Basically people running off the end of
               // the Forum history on yearly
             : `this ${timeBlock}`
@@ -259,8 +261,8 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
         />}
 
         {timeframe==="daily" && includeTags && <TagEditsTimeBlock
-          before={before.toDate()}
-          after={after.toDate()}
+          before={before}
+          after={after}
           reportEmpty={reportEmptyTags}
         />}
       </div>

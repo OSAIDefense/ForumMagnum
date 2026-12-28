@@ -1,4 +1,4 @@
-import moment from '../../lib/moment-timezone';
+import { addTime, DateBlockUnit, diffInUnit, endOf, formatDate, parseDateInTimeZone, parseStrictDateString, startOf, subtractTime } from '@/lib/utils/dates';
 import { SettingsOption } from '../../lib/collections/posts/dropdownOptions';
 
 export const timeframes = ["daily", "weekly", "monthly", "yearly"] as const;
@@ -15,7 +15,7 @@ export const timeframeLabels: Record<TimeframeSettingType,SettingsOption> = {
   exponential: { label: "Exponential" },
 }
 
-export const timeframeToTimeBlock: Record<TimeframeType,moment.unitOfTime.DurationAs> = {
+export const timeframeToTimeBlock: Record<TimeframeType,DateBlockUnit> = {
   daily: 'day',
   weekly: 'week',
   monthly: 'month',
@@ -31,7 +31,7 @@ export const loadMoreTimeframeMessages = {
 
 // Locally valid. Moment supports seconds, but that's not how these functions
 // work.
-type TimeBlockString = moment.unitOfTime.DurationAs
+type TimeBlockString = DateBlockUnit
 const VALID_TIME_BLOCKS: Array<TimeBlockString> = [
   'days', 'day',
   'weeks', 'week',
@@ -50,20 +50,19 @@ const VALID_TIME_BLOCKS: Array<TimeBlockString> = [
 // date-math), but this is just a convenient fiction that doesn't effect the
 // result.
 export function getDateRange (after: string|Date, before: string|Date, timeBlock: TimeBlockString) {
-  // true for strict parsing
-  const mAfter = moment.utc(after, 'YYYY-MM-DD', true)
-  const mBefore = moment.utc(before, 'YYYY-MM-DD', true)
-  if (!mAfter.isValid()) {
+  const mAfter = typeof after === 'string' ? parseStrictDateString(after, ['YYYY-MM-DD']) : startOf(after, 'day', 'UTC');
+  const mBefore = typeof before === 'string' ? parseStrictDateString(before, ['YYYY-MM-DD']) : startOf(before, 'day', 'UTC');
+  if (!mAfter) {
     throw new Error(`Invalid after '${after}', expected 'YYYY-MM-DD'`)
   }
-  if (!mBefore.isValid()) {
+  if (!mBefore) {
     throw new Error(`Invalid before '${before}', expected 'YYYY-MM-DD'`)
   }
   if (!VALID_TIME_BLOCKS.includes(timeBlock)) {
     throw new Error(`Invalid timeBlock '${timeBlock}'`)
   }
   // true for decimal result
-  const rawDiff = mBefore.diff(mAfter, timeBlock, true)
+  const rawDiff = diffInUnit(mBefore, mAfter, timeBlock, true)
   if (rawDiff < 0) {
     throw new Error(`getDateRange got after date (${after}) after the before date (${before})`)
   }
@@ -74,11 +73,9 @@ export function getDateRange (after: string|Date, before: string|Date, timeBlock
     // after
   }
   const numTimeBlocks = Math.ceil(rawDiff)
-  const greatestDateInRange = mBefore.subtract(1, timeBlock)
+  const greatestDateInRange = subtractTime(mBefore, 1, timeBlock, 'UTC')
   return Array.from({ length: numTimeBlocks }, (_, i) =>
-    greatestDateInRange.clone()
-      .subtract(i, timeBlock)
-      .format('YYYY-MM-DD')
+    formatDate(subtractTime(greatestDateInRange, i, timeBlock, 'UTC'), 'YYYY-MM-DD', 'UTC')
   )
 }
 
@@ -95,8 +92,9 @@ export function getAfterDefault ({numTimeBlocks, timeBlock, timezone, before}: {
   before?: string,
 }) {
   if (!numTimeBlocks || !timeBlock || !timezone) throw new Error("Missing argument in getAfterDefault");
-  const startCurrentTimeBlock = moment(before).tz(timezone).startOf(timeBlock)
-  return startCurrentTimeBlock.subtract(numTimeBlocks - 1, timeBlock).format('YYYY-MM-DD')
+  const baseDate = before ? parseDateInTimeZone(before, timezone) : new Date();
+  const startCurrentTimeBlock = startOf(baseDate, timeBlock, timezone)
+  return formatDate(subtractTime(startCurrentTimeBlock, numTimeBlocks - 1, timeBlock, timezone), 'YYYY-MM-DD', timezone)
 }
 
 // Calculates the initial value for before, as used by PostsTimeframeList. Note that
@@ -110,17 +108,19 @@ export function getBeforeDefault ({timeBlock, timezone, after}: {
   after?: string,
 }) {
   if (!timeBlock) throw new Error("Missing argument in getBeforeDefault");
-  const startNextTimeBlock = moment(after).tz(timezone).startOf(timeBlock).add(after ? 3 : 1, timeBlock)
-  return startNextTimeBlock.format('YYYY-MM-DD')
+  const baseDate = after ? parseDateInTimeZone(after, timezone) : new Date();
+  const startNextTimeBlock = addTime(startOf(baseDate, timeBlock, timezone), after ? 3 : 1, timeBlock, timezone)
+  return formatDate(startNextTimeBlock, 'YYYY-MM-DD', timezone)
 }
 
 export function timeframeToRange({startDate, timeBlock, timezone}: {
-  startDate: moment.Moment,
-  timeBlock: moment.unitOfTime.DurationAs,
+  startDate: Date | string,
+  timeBlock: DateBlockUnit,
   timezone: string,
 }) {
+  const date = parseDateInTimeZone(startDate, timezone);
   return {
-    after: moment.tz(startDate, timezone).startOf(timeBlock),
-    before: moment.tz(startDate, timezone).endOf(timeBlock),
+    after: startOf(date, timeBlock, timezone),
+    before: endOf(date, timeBlock, timezone),
   }
 }

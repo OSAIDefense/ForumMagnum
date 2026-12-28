@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import isEqual from 'lodash/isEqual';
-import moment from '../../lib/moment-timezone';
+import { addTime, formatDate, parseDateInTimeZone, subtractTime } from '@/lib/utils/dates';
 import classNames from 'classnames';
 import { getDateRange, loadMoreTimeframeMessages, timeframeToRange, timeframeToTimeBlock, TimeframeType } from './timeframeUtils'
 import { useTimezone } from '../common/withTimezone';
@@ -71,16 +71,20 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
     const newDisplayedNumTimeBlocks = displayedNumTimeBlocks + pageSize;
     if (reverse) {
       // If the list is reversed, down means going later in time
-      const loadMoreBefore = moment(beforeState, 'YYYY-MM-DD')
-        .add(numTimeBlocks, timeBlock)
-        .format('YYYY-MM-DD');
+      const loadMoreBefore = formatDate(
+        addTime(parseDateInTimeZone(beforeState, 'UTC'), numTimeBlocks, timeBlock, 'UTC'),
+        'YYYY-MM-DD',
+        'UTC',
+      );
       setBeforeState(loadMoreBefore);
       setDisplayedNumTimeBlocks(newDisplayedNumTimeBlocks);
     } else {
       // Otherwise, go back earlier in time
-      const loadMoreAfter = moment(afterState, 'YYYY-MM-DD')
-        .subtract(numTimeBlocks, timeBlock)
-        .format('YYYY-MM-DD');
+      const loadMoreAfter = formatDate(
+        subtractTime(parseDateInTimeZone(afterState, 'UTC'), numTimeBlocks, timeBlock, 'UTC'),
+        'YYYY-MM-DD',
+        'UTC',
+      );
       setAfterState(loadMoreAfter);
       setDisplayedNumTimeBlocks(newDisplayedNumTimeBlocks);
     }
@@ -103,12 +107,12 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
   return (
     <div className={classNames({[classes.loading]: dim})}>
       {orderedDates.slice(0, displayedNumTimeBlocks).map((date, index) => {
-        const startDate = moment.tz(date, timezone);
+        const startDate = parseDateInTimeZone(date, timezone);
         const { before, after } = timeframeToRange({startDate, timeBlock, timezone});
         return <PostsTimeBlock
           key={date.toString()+postListParameters?.limit}
           dateForTitle={startDate}
-          getTitle={(size) => getTimeBlockTitle(startDate, timeframe, size)}
+          getTitle={(size) => getTimeBlockTitle(startDate, timeframe, size, timezone)}
           before={before} after={after}
           timeframe={timeframe}
           terms={{
@@ -135,23 +139,22 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
   )
 };
 
-const isToday = (date: moment.Moment) => date.isSameOrAfter(moment(0, "HH"));
-
 export const getTimeBlockTitle = (
-  startDate: moment.Moment,
+  startDate: Date,
   timeframe: TimeframeType,
   size: 'xsDown' | 'smUp' | null,
+  timezone = 'UTC',
 ) => {
   if (timeframe === 'yearly') {
-    return startDate.format('YYYY');
+    return formatDate(startDate, 'YYYY', timezone);
   }
   if (timeframe === 'monthly') {
-    return startDate.format('MMMM YYYY');
+    return formatDate(startDate, 'MMMM YYYY', timezone);
   }
 
   const result = size === 'smUp'
-    ? startDate.format('ddd, MMM Do YYYY')
-    : startDate.format('dddd, MMMM Do YYYY');
+    ? formatDate(startDate, 'ddd, MMM Do YYYY', timezone)
+    : formatDate(startDate, 'dddd, MMMM Do YYYY', timezone);
   if (timeframe === 'weekly') {
     return `Week Of ${result}`;
   }

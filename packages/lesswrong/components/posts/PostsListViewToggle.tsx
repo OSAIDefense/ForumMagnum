@@ -3,7 +3,7 @@ import { isPostsListViewType, usePostsListView } from "../hooks/usePostsListView
 import { useTracking } from "../../lib/analyticsEvents";
 import { useCookiesWithConsent } from "../hooks/useCookiesWithConsent";
 import { NEW_POSTS_LIST_VIEW_TOGGLE_COOKIE } from "../../lib/cookies/cookies";
-import moment from "moment";
+import { addTime, isAfterPeriod } from "@/lib/utils/dates";
 import ForumDropdown from "../common/ForumDropdown";
 import { useCurrentTime } from "@/lib/utils/timeUtil";
 import { defineStyles } from '@/components/hooks/defineStyles';
@@ -108,7 +108,7 @@ const PostsListViewToggle = () => {
 
   const now = useCurrentTime();
   const showFlag = data.viewCount < 4 &&
-    moment(data.firstViewedAt).add(1, "month").isAfter(moment()) &&
+    isAfterPeriod(addTime(data.firstViewedAt, 1, "month"), now) &&
     now < new Date("2024-05-31");
 
   const {getView, setView} = usePostsListView();
