@@ -1,4 +1,4 @@
-import { WebClient, KnownBlock, Block } from "@slack/web-api";
+import type { WebClient, KnownBlock, Block } from "@slack/web-api";
 
 const slackChannels = {
   agentFeedback: "AGENT_FEEDBACK_SLACK_CHANNEL_ID",
@@ -24,15 +24,18 @@ interface PostMessageArgs {
 
 let cachedClient: WebClient | null = null;
 
-function getSlackClient(): WebClient | null {
+async function getSlackClient(): Promise<WebClient | null> {
   const token = process.env.AMANUENSIS_SLACK_BOT_TOKEN;
   if (!token) return null;
-  if (!cachedClient) cachedClient = new WebClient(token);
+  if (!cachedClient) {
+    const { WebClient } = await import("@slack/web-api");
+    cachedClient = new WebClient(token);
+  }
   return cachedClient;
 }
 
 export async function postMessage({ text, channelName, options }: PostMessageArgs) {
-  const slack = getSlackClient();
+  const slack = await getSlackClient();
   if (!slack) {
     // eslint-disable-next-line no-console
     console.error("AMANUENSIS_SLACK_BOT_TOKEN is not set");

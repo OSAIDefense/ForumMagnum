@@ -1,4 +1,4 @@
-import { Sandbox, Snapshot } from "@vercel/sandbox";
+import type { Sandbox } from "@vercel/sandbox";
 import { signSupervisorToken } from "./supervisor/auth";
 import { CLAUDE_DIR, SANDBOX_HOME_DIR } from "./sandboxLayout";
 import {
@@ -115,6 +115,7 @@ async function scrubAgentSession(clone: Sandbox): Promise<void> {
 }
 
 async function createCloneFromSnapshot(snapshotId: string): Promise<Sandbox> {
+  const { Sandbox } = await import("@vercel/sandbox");
   return Sandbox.create({
     source: { type: "snapshot", snapshotId },
     persistent: false,
@@ -173,6 +174,7 @@ export async function buildEnvironmentSnapshot(args: {
       const intermediate = await running.snapshot({ expiration: SNAPSHOT_EXPIRATION_MS });
       cloneSourceSnapshotId = intermediate.snapshotId;
     } else {
+      const { Snapshot } = await import("@vercel/sandbox");
       cloneSourceSnapshotId = await Snapshot.fromSandbox(sandboxName);
     }
     clone = await createCloneFromSnapshot(cloneSourceSnapshotId);

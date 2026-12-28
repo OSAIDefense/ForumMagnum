@@ -24,7 +24,7 @@
  * assets (never run from the snapshot), so a snapshot taken today still runs
  * today's platform code after future deploys.
  */
-import { Sandbox, APIError } from "@vercel/sandbox";
+import type { Sandbox, APIError } from "@vercel/sandbox";
 import { randomId, randomSecret } from "@/lib/random";
 import { sleep } from "@/lib/utils/asyncUtils";
 import { mintSupervisorCallbackToken } from "../../../../../app/api/research/agent/researchAgentAuth";
@@ -162,8 +162,8 @@ interface SupervisorLaunchEnv {
   devProxySecret: string;
 }
 
-function isNotFoundError(err: unknown): boolean {
-  return err instanceof APIError && err.response.status === 404;
+function isNotFoundError(err: unknown, APIErrorClass: typeof APIError): boolean {
+  return err instanceof APIErrorClass && err.response.status === 404;
 }
 
 interface ApiErrorJson {
@@ -172,8 +172,8 @@ interface ApiErrorJson {
 function asApiErrorJson(value: unknown): ApiErrorJson | null {
   return typeof value === "object" && value !== null ? (value as ApiErrorJson) : null;
 }
-function isSnapshotNotFoundError(err: unknown): boolean {
-  if (!(err instanceof APIError) || err.response.status !== 410) return false;
+function isSnapshotNotFoundError(err: unknown, APIErrorClass: typeof APIError): boolean {
+  if (!(err instanceof APIErrorClass) || err.response.status !== 410) return false;
   return asApiErrorJson(err.json)?.error?.code === "snapshot_not_found";
 }
 
@@ -705,6 +705,7 @@ export async function getOrCreateSandbox(
     // passed explicitly because the SDK omits the `resume` query param entirely
     // when it's left undefined, and the backend in that case hands back a
     // stopped-session handle rather than starting a new session.
+    const { Sandbox } = await import("@vercel/sandbox");
     sandbox = await Sandbox.getOrCreate({
       name: sandboxName,
       // The SDK types `getOrCreate`'s `source` as git/tarball only, but at
@@ -773,11 +774,12 @@ export async function getOrCreateSandbox(
 }
 
 async function getExistingSandbox(conversationId: string): Promise<Sandbox | null> {
+  const { Sandbox, APIError } = await import("@vercel/sandbox");
   const name = sandboxNameForConversation(conversationId);
   try {
     return await Sandbox.get({ name, resume: false });
   } catch (err) {
-    if (isNotFoundError(err) || isSnapshotNotFoundError(err)) return null;
+    if (isNotFoundError(err, APIError) || isSnapshotNotFoundError(err, APIError)) return null;
     throw err;
   }
 }

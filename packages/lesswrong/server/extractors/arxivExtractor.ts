@@ -1,4 +1,4 @@
-import { XMLParser } from 'fast-xml-parser'
+import type { XMLParser } from 'fast-xml-parser'
 
 interface ArxivPaperData {
   title: string
@@ -12,7 +12,7 @@ interface ArxivPaperData {
 
 export class ArxivExtractor {
   private static readonly API_BASE_URL = 'http://export.arxiv.org/api/query'
-  private static readonly parser = new XMLParser({ ignoreAttributes: false })
+  private static parser: XMLParser | null = null
 
   /**
    * Extracts the arXiv ID from a URL
@@ -46,7 +46,11 @@ export class ArxivExtractor {
   /**
    * Parses the XML response from arXiv into a structured format
    */
-  private static parseArxivResponse(xmlData: string): ArxivPaperData {
+  private static async parseArxivResponse(xmlData: string): Promise<ArxivPaperData> {
+    if (!this.parser) {
+      const { XMLParser } = await import('fast-xml-parser')
+      this.parser = new XMLParser({ ignoreAttributes: false })
+    }
     const parsed = this.parser.parse(xmlData)
     const entry = parsed.feed.entry
 

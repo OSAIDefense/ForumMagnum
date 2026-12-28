@@ -1,5 +1,5 @@
 import { ZodType, z } from "zod";
-import jwt, { VerifyErrors } from "jsonwebtoken";
+import type { VerifyErrors } from "jsonwebtoken";
 import { InvalidPayloadError, MissingSecretError } from "../fmCrosspost/errors";
 
 class CrosspostingToken<
@@ -13,7 +13,8 @@ class CrosspostingToken<
 
   constructor(private schema: Schema) {}
 
-  create(data: Data): Promise<string> {
+  async create(data: Data): Promise<string> {
+    const { default: jwt } = await import("jsonwebtoken");
     return new Promise((resolve, reject) => {
       jwt.sign(data, this.getSecret(), this.signingOptions, (err, token) => {
         if (token) {
@@ -25,7 +26,8 @@ class CrosspostingToken<
     });
   }
 
-  verify(token: string): Promise<z.infer<Schema>> {
+  async verify(token: string): Promise<z.infer<Schema>> {
+    const { default: jwt } = await import("jsonwebtoken");
     return new Promise((resolve, reject) => {
       jwt.verify(
         token,

@@ -27,7 +27,6 @@ import { resetHocuspocusDocument } from '../hocuspocus/hocuspocusCallbacks';
 import { getStoredOriginalContentsForRevision } from '@/lib/collections/revisions/helpers';
 import { htmlToYjsStateFromHtml } from '../editor/htmlToYjsState';
 import { throwError } from '../vulcan-lib/errors';
-import jwt from 'jsonwebtoken';
 import uniq from 'lodash/uniq';
 import without from 'lodash/without';
 
@@ -467,6 +466,7 @@ export const postGqlQueries = {
       throw new Error(`Unauthorized: You do not have access to collaborate on this ${collectionName === 'Posts' ? 'post' : 'document'}`);
     }
 
+    const { default: jwt } = await import('jsonwebtoken');
     const token = jwt.sign(
       {
         userId: currentUser?._id ?? clientId,

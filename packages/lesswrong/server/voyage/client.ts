@@ -2,8 +2,7 @@ import { htmlToTextDefault } from "@/lib/htmlToText";
 import { createAdminContext } from "@/server/vulcan-lib/createContexts";
 import { isAnyTest } from "@/lib/executionEnvironment";
 import mapValues from "lodash/mapValues";
-import { VoyageAIClient } from "voyageai";
-import { EmbedResponseDataItem } from "voyageai/api/types";
+import type { EmbedResponseDataItem } from "voyageai/api/types";
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -45,9 +44,10 @@ const commentsForEmbeddingsQuery = gql(`
 
 type EmbeddingCommentInfo = CommentsForEmbeddingsQuery_comments_MultiCommentOutput_results_Comment;
 
-const getVoyageClient = () => {
+const getVoyageClient = async () => {
   const apiKey = process.env.VOYAGE_API_KEY;
   if (!apiKey) return null;
+  const { VoyageAIClient } = await import("voyageai");
   return new VoyageAIClient({ apiKey });
 };
 
@@ -64,7 +64,7 @@ const getEmbeddingsFromVoyage = async <T extends string | Record<string, string>
     };
   }
 
-  const client = getVoyageClient();
+  const client = await getVoyageClient();
   if (!client) {
     throw new Error("Voyage client is not configured");
   }

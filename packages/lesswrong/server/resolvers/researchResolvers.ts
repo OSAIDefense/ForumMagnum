@@ -36,7 +36,6 @@ import { createResearchDocument } from "@/server/collections/researchDocuments/m
 import { encryptUserSecret } from "@/server/research/userSecretsCrypto";
 import { buildEnvironmentSnapshot } from "@/server/research/sandbox/saveEnvironment";
 import { randomId } from "@/lib/random";
-import { Snapshot } from "@vercel/sandbox";
 import { isPostgresUniqueViolation } from "@/server/utils/postgresErrors";
 
 /**
@@ -739,6 +738,7 @@ export const researchResolversMutations = {
         createdAt: new Date(),
       });
     } catch (err) {
+      const { Snapshot } = await import("@vercel/sandbox");
       await Snapshot.get({ snapshotId: built.vercelSnapshotId })
         .then((s) => s.delete())
         .catch(() => {});

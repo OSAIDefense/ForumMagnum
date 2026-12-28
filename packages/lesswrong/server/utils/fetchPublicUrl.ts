@@ -1,6 +1,6 @@
 import dns from "node:dns";
 import { BlockList, isIP, type LookupFunction } from "node:net";
-import { Agent, fetch as undiciFetch, type RequestInit, type Response } from "undici";
+import type { Agent, RequestInit, Response } from "undici";
 
 const MAX_REDIRECTS = 5;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
@@ -164,16 +164,25 @@ const publicOnlyLookup: LookupFunction = (hostname, options, callback) => {
   });
 };
 
-const publicOnlyAgent = new Agent({
-  connect: { lookup: publicOnlyLookup },
-});
+let publicOnlyAgentPromise: Promise<{ agent: Agent; undiciFetch: typeof import("undici").fetch }> | null = null;
+
+function getPublicOnlyClient() {
+  if (!publicOnlyAgentPromise) {
+    publicOnlyAgentPromise = import("undici").then(({ Agent, fetch: undiciFetch }) => ({
+      agent: new Agent({ connect: { lookup: publicOnlyLookup } }),
+      undiciFetch,
+    }));
+  }
+  return publicOnlyAgentPromise;
+}
 
 async function fetchWithoutRedirects(url: URL, options: Pick<RequestInit, "headers" | "signal">): Promise<Response> {
+  const { agent, undiciFetch } = await getPublicOnlyClient();
   try {
     return await undiciFetch(url, {
       ...options,
       redirect: "manual",
-      dispatcher: publicOnlyAgent,
+      dispatcher: agent,
     });
   } catch (err) {
     // undici reports connection failures (including publicOnlyLookup rejecting

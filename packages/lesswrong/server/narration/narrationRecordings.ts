@@ -1,4 +1,3 @@
-import { del } from "@vercel/blob";
 import NarrationRecordingAlignments from "@/server/collections/narrationRecordingAlignments/collection";
 import NarrationRecordings from "@/server/collections/narrationRecordings/collection";
 import Posts from "@/server/collections/posts/collection";
@@ -60,5 +59,6 @@ export async function removeNarrationRecording(postId: string): Promise<void> {
   const timingsUrls = alignments.flatMap(alignment => alignment.timingsUrl ? [alignment.timingsUrl] : []);
   await NarrationRecordingAlignments.rawRemove({ narrationRecordingId: recording._id });
   await NarrationRecordings.rawRemove({ _id: recording._id });
+  const { del } = await import("@vercel/blob");
   await del([recording.audioUrl, ...timingsUrls]);
 }

@@ -1,4 +1,3 @@
-import { generateText, Output } from "ai";
 import { z } from "zod";
 import keyBy from "lodash/keyBy";
 import mapValues from "lodash/mapValues";
@@ -76,6 +75,7 @@ async function getTruncatedBodyText(document: { contents_latest: string | null }
 }
 
 async function generateAutoTagDecisions(systemPrompt: string, input: Record<string, string | null>): Promise<AutoTagDecisions> {
+  const { generateText, Output } = await import("ai");
   const { output } = await generateText({
     model: AUTO_TAG_MODEL,
     system: systemPrompt,

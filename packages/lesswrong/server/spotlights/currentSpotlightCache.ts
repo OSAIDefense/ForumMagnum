@@ -3,7 +3,7 @@ import { print } from "graphql";
 import { gql } from "@/lib/generated/gql-codegen";
 import type { ForumTypeString } from "@/lib/instanceSettings";
 import { normalizeQueryResult } from "@/lib/utils/jsonUtils";
-import { runQuery } from "@/server/vulcan-lib/query";
+import { loadCurrentSpotlight } from "./loadCurrentSpotlight";
 
 const CURRENT_SPOTLIGHT_CACHE_TAG = "current-spotlight";
 
@@ -16,8 +16,7 @@ const DisplaySpotlightQuery = gql(`
 `);
 
 async function fetchCurrentSpotlight(forumType: ForumTypeString): Promise<SpotlightDisplay | null> {
-  const { data } = await runQuery(DisplaySpotlightQuery, {}, { forumType });
-  return normalizeQueryResult(data?.currentSpotlight ?? null);
+  return normalizeQueryResult(await loadCurrentSpotlight(forumType));
 }
 
 /**

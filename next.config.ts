@@ -23,10 +23,13 @@ const serverExternalPackages = [
   // module instance in each server layer (app-rsc, app-ssr, app-route), so it
   // needs to be external so that they all share a single copy.
   'yjs',
+  'linkedom',
+  '@extractus/article-extractor',
+  'undici',
 ];
 
 const webpackExternalPackages = [
-  '@extractus/article-extractor', 'linkedom', 'canvas', 'mz',
+  'canvas', 'mz',
   'pg', 'pg-promise', 'pg-cloudflare'
 ];
 

@@ -1,7 +1,6 @@
 import gql from "graphql-tag";
 import { getUserEmail } from "@/lib/collections/users/helpers";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
-import { generateAiDigestIssue, notifyAiDigestReady } from "@/server/aiDigest/aiDigestGenerateIssue";
 import { clearAiDigestRecommendationHistory } from "@/server/aiDigest/aiDigestHistory";
 import AiDigestIssueGenerations from "@/server/collections/aiDigestIssueGenerations/collection";
 import AiDigestIssues from "@/server/collections/aiDigestIssues/collection";
@@ -33,6 +32,7 @@ async function aiDigestReader(currentUser: DbUser, userSlug: string | null | und
 async function generateIssueForReader(reader: DbUser, currentUser: DbUser, countsTowardHistory: boolean): Promise<string> {
   const isOwnIssue = reader._id === currentUser._id;
   const readerContext = computeContextFromUser({ user: reader, isSSR: false });
+  const { generateAiDigestIssue, notifyAiDigestReady } = await import("@/server/aiDigest/aiDigestGenerateIssue");
   const { issueId, spec } = await generateAiDigestIssue({
     user: reader,
     context: readerContext,

@@ -1,4 +1,3 @@
-const { extractFromHtml } = require('@extractus/article-extractor')
 import { ArxivExtractor } from '../extractors/arxivExtractor'
 import { getLatestContentsRevision } from '@/server/collections/revisions/helpers';
 import { fetchFragmentSingle } from '../fetchFragment'
@@ -116,6 +115,7 @@ export async function importUrlAsDraftPost(url: string, context: ResolverContext
     }
   } else {
     const html = await fetchArticleHtml(url)
+    const { extractFromHtml } = require('@extractus/article-extractor')
     extractedData = html ? await extractFromHtml(html, url) : null
     if (!extractedData) {
       throw new Error('Failed to extract data from URL')
